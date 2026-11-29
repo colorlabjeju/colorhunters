@@ -306,6 +306,8 @@ main.about{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 .swaprow .sl,.swaprow .sr{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
 .swaprow .sr{margin-left:auto}
 .swaprow .link{font-size:15px;padding:8px 4px}
+#verbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#224653;color:#fff;font-size:16px;line-height:1.4;box-shadow:0 -2px 12px rgba(0,0,0,.2)}
+#verbar .btn{flex:none;min-height:44px}
 .zbar{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;z-index:4;line-height:1}
 .zbar button{min-width:40px;height:40px;border-radius:999px;border:0;background:rgba(36,42,38,.84);color:#fff;font:700 20px/1 inherit;padding:0 12px;cursor:pointer}
 .zbar button[disabled]{opacity:.35;cursor:default}
@@ -829,12 +831,18 @@ const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.use
 /* ================= 오프라인 대기열 (IndexedDB) ================= */
 const idb = (() => {
   let dbp;
-  function db(){ if(!dbp) dbp=new Promise((ok,no)=>{ const r=indexedDB.open('colorhunters',1); r.onupgradeneeded=()=>r.result.createObjectStore('queue',{keyPath:'id'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); return dbp; }
-  async function tx(mode, fn){ const d=await db(); return new Promise((ok,no)=>{ const t=d.transaction('queue',mode); const st=t.objectStore('queue'); const r=fn(st); t.oncomplete=()=>ok(r&&r.result); t.onerror=()=>no(t.error); }); }
+  /* 버전 2: 작성 중인 기록을 넣어 두는 'draft' 저장소를 더한다. 이미 있는 'queue'(오프라인 대기열)는 그대로 둔다 */
+  function db(){ if(!dbp) dbp=new Promise((ok,no)=>{ const r=indexedDB.open('colorhunters',2);
+    r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains('queue')) d.createObjectStore('queue',{keyPath:'id'}); if(!d.objectStoreNames.contains('draft')) d.createObjectStore('draft',{keyPath:'id'}); };
+    r.onsuccess=()=>{ const d=r.result; d.onversionchange=()=>{ d.close(); dbp=null; }; ok(d); }; r.onerror=()=>{ dbp=null; no(r.error); }; r.onblocked=()=>{ dbp=null; no(new Error('blocked')); }; }); return dbp; }
+  async function tx(mode, fn, store='queue'){ const d=await db(); return new Promise((ok,no)=>{ const t=d.transaction(store,mode); const st=t.objectStore(store); const r=fn(st); t.oncomplete=()=>ok(r&&r.result); t.onerror=()=>no(t.error); t.onabort=()=>no(t.error); }); }
   return {
     put: item => tx('readwrite', st => st.put(item)),
     del: id => tx('readwrite', st => st.delete(id)),
-    all: () => tx('readonly', st => st.getAll())
+    all: () => tx('readonly', st => st.getAll()),
+    dput: item => tx('readwrite', st => st.put(item), 'draft'),
+    dget: id => tx('readonly', st => st.get(id), 'draft'),
+    ddel: id => tx('readwrite', st => st.delete(id), 'draft')
   };
 })();
 
@@ -1779,12 +1787,15 @@ async function render(){
     if(isAnonUser()){ v.innerHTML = vUpgrade(); bindUpgrade(); return; }
     if(!S.me.consent_at && S.me.role!=='admin'){ v.innerHTML = vConsent(); bindConsent(); return; }
   }
-  if(r==='new'){ if(!S.draft) S.draft = newDraft(); v.innerHTML = vDraft(); bindDraft(); return; }
+  if(r==='new'){ if(!S.draft) S.draft = newDraft();
+    if(S.draft.mode==='new'){ if(S.savedFor!==saveKey()) await loadSaved(); if(draftHasContent(S.draft)) saveDraftSoon(); }
+    v.innerHTML = vDraft(); bindDraft(); return; }
   if(r.startsWith('edit/')){ const id=r.slice(5); if(!S.draft || S.draft.id!==id){ const rec=S.records.find(x=>x.id===id); if(!rec){ go(''); return; } S.draft = draftFrom(rec); } v.innerHTML=vDraft(); bindDraft(); return; }
   if(r.startsWith('rec/')){ v.innerHTML = vRecord(r.slice(4)); return; }
   if(r==='mine'){ v.innerHTML = vMine(); return; }
   if(r==='done'){ v.innerHTML = vDone(); return; }
   if(r.startsWith('admin')){ if(!S.me || S.me.role!=='admin'){ go(''); return; } await renderAdmin(); return; }
+  if(S.savedFor!==saveKey()) await loadSaved();   /* 작성 중이던 기록이 있으면 카드로 알린다 */
   v.innerHTML = vHome();
 }
 
@@ -2333,6 +2344,7 @@ function vHome(){
   ${(()=>{ const empty=S.records.filter(r=>!r.is_memory && (r.status==='pending'||r.status==='approved') && !(r.story||'').trim()); return (CUR.conditions && empty.length) ? `<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>이야기가 비어 있는 기록 ${empty.length}건</b><br><span class="muted">현장에서는 빨리 올리고, 이야기는 컴퓨터로 차분히 채워도 돼요.</span></span><button class="btn light sm" data-fill="${h(empty[0].id)}">채우러 가기</button></div>` : ''; })()}
   ${CUR.stamps?vStamps():''}
   ${CUR.mode==='invite' && S.me && !isAnonUser() && (S.renaming || (isNumberNick(S.me.nickname) && S.me.role!=='admin')) ? vNickForm(S.renaming?'이름 바꾸기':'이름을 정해 주세요 — 지금은 번호로 되어 있어요') : ''}
+  ${vSavedCard()}
   <button class="btn main block" style="min-height:64px;font-size:20px" id="start">＋ 기록 남기기</button>
   <details class="card"><summary class="h3" style="cursor:pointer">무엇을 기록하나요?</summary>
     <div class="stack" style="margin-top:10px">${CUR.cats.map(x=>`<div><b>${h(x.v)}</b> <span class="muted small">— ${h(x.ex)}</span></div>`).join('')}
@@ -2660,6 +2672,82 @@ const OTHER_AREA='__other';
 /* ① 단계를 넘어가려면: 새 사진이면 키링·대상을 모두 짚어야 하고, 고치기에서 예전 사진을 그대로 두면 바로 넘어간다 */
 const p1Ready = d => d.p1 ? (!CUR.taps || !!(d.p1.kxy && d.p1.txy)) : !!d.oldP1;
 const areaIsOther = d => !!d.areaOther || (!!d.area && !S.places.some(p=>p.name===d.area));
+/* ================= 작성 중 임시 저장 (기기 안 IndexedDB 'draft') =================
+   휴대폰에서 카메라를 열면 브라우저가 페이지를 새로 고치는 일이 있다. 그때 기록하기가 처음부터 다시 시작되지 않게
+   새 기록(mode 'new')을 바뀔 때마다 기기에 넣어 두고, 같은 사람이 7일 안에 돌아오면 이어서 하게 한다.
+   넣는 것: 글·선택 값, 사진 Blob, 짚은 값, «내가 본 색»·«함께 보인 색»의 Lab. 계산 결과(px·cx·near·acc·url)는 넣지 않고 다시 만든다 */
+const SAVE = {days:7, wait:500, t:0, busy:null};
+const saveUid = () => (S.user && S.user.id) || (S.me && S.me.id) || '';
+const saveKey = () => saveUid() + ':' + CUR.slug;
+const PHOTO_KEEP = ['blob','sblob','full','kblob','file','exif','w','h','ow','oh','bytes','sent','type','fromCamera','kxy','txy','kbox','r','ts','crop','zv','atap'];
+function packPhoto(p){
+  if(!p) return null; const o={}; PHOTO_KEEP.forEach(k=>{ if(p[k]!==undefined) o[k]=p[k]; });
+  const live = p.cx && p.cmain!=null;
+  /* 색은 칸 번호가 아니라 Lab으로 — 다시 찾은 다섯 칸에서 가장 가까운 칸으로 잇는다. 아직 다시 찾는 중이면 받아 둔 값을 그대로 */
+  o.mainPoint = live ? p.cmain==='point' : !!p.keepPoint;
+  o.mainLab = live ? (p.cmain==='point' ? p.cx.point.lab : p.cx.clusters[p.cmain].lab) : (p.keepLab||null);
+  o.keepLab = live ? (p.keepLab||null) : (p.wasKeep ? p.wasKeep.lab : null); o.keepPoint = live ? !!p.keepPoint : !!(p.wasKeep && p.wasKeep.point);
+  o.subLabs = live ? subLabsOf(p) : (p.waitSubs||[]);
+  o.cacc = live ? (p.cacc==null ? null : p.cacc) : (p.waitAcc==null ? (p.cacc==='tap'?'tap':null) : p.waitAcc);
+  return o;
+}
+const draftHasContent = d => !!(d && d.mode==='new' && (d.category || d.p1 || d.p2 || d.local_name || d.story || d.usage || d.area));
+function packDraft(d){ const o={}; Object.keys(d).forEach(k=>{ if(k!=='p1' && k!=='p2' && k!=='error') o[k]=d[k]; }); o.p1=packPhoto(d.p1); o.p2=packPhoto(d.p2); return o; }
+async function saveDraftNow(){
+  clearTimeout(SAVE.t); SAVE.t=0; const d=S.draft, uid=saveUid();
+  if(!uid || !draftHasContent(d) || d.ed!==CUR.slug) return false;
+  try{ const rec={id:saveKey(), uid, ed:CUR.slug, at:Date.now(), d:packDraft(d)}; await idb.dput(rec); S.saved=rec; S.savedFor=rec.id; return true; }catch(e){ return false; }
+}
+function saveDraftSoon(){ clearTimeout(SAVE.t); SAVE.t=setTimeout(()=>{ saveDraftNow(); }, SAVE.wait); }
+async function dropSaved(){ clearTimeout(SAVE.t); SAVE.t=0; const k=saveKey(); S.saved=null; S.savedFor=k; if(saveUid()) await idb.ddel(k).catch(()=>{}); }
+/* 넣어 둔 기록을 한 번 읽어 둔다(사람·미션마다). 7일이 지났거나 다른 사람 것이면 없는 것으로 */
+async function loadSaved(){
+  const uid=saveUid(), k=saveKey(); if(!uid){ S.saved=null; S.savedFor=''; return null; }
+  if(S.savedFor===k) return S.saved;
+  let rec=null; try{ rec=await idb.dget(k); }catch(e){}
+  if(rec && (rec.uid!==uid || !rec.d || Date.now()-rec.at > SAVE.days*86400000)){ idb.ddel(k).catch(()=>{}); rec=null; }
+  S.saved=rec||null; S.savedFor=k; return S.saved;
+}
+const agoText = t => { const m=Math.max(0, Math.round((Date.now()-t)/60000)); return m<1 ? '방금 전' : m<60 ? m+'분 전' : m<1440 ? Math.floor(m/60)+'시간 전' : Math.floor(m/1440)+'일 전'; };
+/* «작성 중이던 기록이 있어요» 카드 — 첫 화면과, 기록하기에 막 들어온 때(아직 아무것도 고르지 않았을 때) */
+function vSavedCard(){
+  const rec=S.saved; if(!rec || rec.id!==saveKey()) return ''; const d=rec.d, n=(d.p1?1:0)+(d.p2?1:0);
+  if(sub()==='new' && S.draft && S.draft.id===d.id && draftHasContent(S.draft)) return '';   /* 지금 이어서 하고 있는 그 기록 */
+  const what=(d.local_name||'').trim() || d.category || '분류 고르기 전';
+  return `<div class="notice stack" style="gap:10px" id="savedcard"><div><b>작성 중이던 기록이 있어요</b> <span class="small">(${h(what)} · 사진 ${n}장 · ${agoText(rec.at)})</span></div>
+    <div class="rings" style="grid-template-columns:1fr 1fr"><button type="button" class="btn main" data-resume>이어서 하기</button><button type="button" class="btn light" data-dropsaved>지우고 새로 시작</button></div></div>`;
+}
+function unpackPhoto(o){
+  if(!o || !o.blob) return null; const p=Object.assign({}, o);
+  ['mainLab','mainPoint','subLabs'].forEach(k=>delete p[k]);
+  p.url=URL.createObjectURL(o.blob); p.cx=null; p.cmain=null; p.px=null; p.hiPx=null; p.near=[]; p.acc=[]; p.csubs=[]; p.amode=false; p.cerr=false;
+  /* 색 다시 찾기가 끝나면 Lab에 가장 가까운 칸으로 잇는다(restoreMain·keepSubs). 그 뒤 «기억해 둔 색»은 저장 때의 값으로 되돌린다 */
+  p.wasKeep={lab:o.keepLab||null, point:!!o.keepPoint}; p.keepLab=o.mainLab||null; p.keepPoint=!!o.mainPoint;
+  p.waitSubs=o.subLabs||[]; p.waitAcc=(typeof o.cacc==='number') ? o.cacc : null; p.cacc=(o.cacc==='tap' && o.atap) ? 'tap' : null; if(p.cacc!=='tap' && !o.atap) p.atap=null;
+  return p;
+}
+async function recolor(d, p, key){
+  if(!p || !p.txy) return; const pt=p.txy;
+  await findColors(p); if(S.draft!==d || p.txy!==pt) return;
+  if(p.cx){ if(p.waitSubs && p.waitSubs.length) keepSubs(p, p.waitSubs);
+    if(p.waitAcc!=null && p.acc && p.acc[p.waitAcc]) p.cacc=p.waitAcc;
+    if(p.wasKeep){ p.keepLab=p.wasKeep.lab; p.keepPoint=p.wasKeep.point; } }
+  p.waitSubs=null; p.waitAcc=null; p.wasKeep=null;
+  if(sub()==='new' && steps(d)[d.step-1]===key) render();
+}
+function resumeSaved(){
+  const rec=S.saved; if(!rec || rec.id!==saveKey()) return; const o=rec.d;
+  const d=Object.assign(newDraft(), o, {error:'', mode:'new', ed:CUR.slug}); d.p1=unpackPhoto(o.p1); d.p2=unpackPhoto(o.p2);
+  d.step=Math.max(1, Math.min(steps(d).length, +d.step||1));
+  S.draft=d; if(sub()==='new') render(); else go('new');
+  recolor(d, d.p1, 'p1'); recolor(d, d.p2, 'p2');
+}
+/* 글을 적는 동안에는 화면을 다시 그리지 않으므로, 입력이 있을 때도 저장을 예약한다 */
+['input','change'].forEach(t=>document.addEventListener(t, ()=>{ if(sub()==='new' && S.draft && S.draft.mode==='new') saveDraftSoon(); }, true));
+document.addEventListener('click', async e=>{
+  if(e.target.closest('[data-resume]')){ e.preventDefault(); resumeSaved(); return; }
+  if(e.target.closest('[data-dropsaved]')){ e.preventDefault(); await dropSaved(); S.draft=newDraft(); if(sub()==='new') render(); else go('new'); }
+});
 function newDraft(){ return {toolNote:'', ed:CUR.slug, id:crypto.randomUUID(), mode:'new', step:1, category:'', sub:'', keyring:CUR.keyring||'', p1:null, p2:null, lat:null, lng:null, acc:null, locMethod:'', area:'', areaOther:false, local_name:'', usage:'', story:'', when:newWhen(), weather:'', share:true, chip:'', noMatch:false, error:''}; }
 function draftFrom(r){ return {ed:CUR.slug, id:r.id, mode:'edit', step:1, category:catOf(r), sub:subOf(r), keyring:r.keyring||(!r.photo1_path&&!r.is_memory?'없음':''), toolNote:r.tool_note||'', p1:null, p2:null, oldP1:r.photo1_path, oldP2:r.photo2_path, lat:r.lat, lng:r.lng, acc:r.gps_accuracy_m, locMethod:r.loc_method, area:r.area||r.place_name||'', local_name:r.local_name||r.color_name||'', usage:r.usage||'', story:r.story||'', when:whenFrom(r), weather:r.weather||'', share:r.share, memo:r.review_memo, reasons:r.review_reasons||[], chip:r.chip_code||'', noMatch:!!r.no_match, error:''}; }
 const isMemory = d => d.category==='기억 카드';
@@ -2672,7 +2760,8 @@ function vDraft(){
   const d=S.draft; const st=steps(d); const k=st[d.step-1];
   const prog=`<div class="progress">${st.map((_,i)=>`<i class="${i<d.step?'on':''}"></i>`).join('')}</div>`;
   const head=`<div class="row between"><button class="link" id="back">← 이전으로</button><span class="small muted">${d.step} / ${st.length}</span></div>${prog}
-    ${d.mode==='edit'?`<div class="notice small"><b>보완 요청</b> ${h(d.memo||'')} ${h((d.reasons||[]).join(', '))}</div>`:''}`;
+    ${d.mode==='edit'?`<div class="notice small"><b>보완 요청</b> ${h(d.memo||'')} ${h((d.reasons||[]).join(', '))}</div>`:''}
+    ${d.mode==='new' && !draftHasContent(d) ? vSavedCard() : ''}`;
   let body='', foot='';
   if(k==='what'){
     const tiles = CUR.cats.every(x=>x.s);
@@ -2815,6 +2904,7 @@ function bindDraft(){
     if(d.step>1){ d.step--; render(); return; }
     const typed = d.mode==='new' && !!(d.p1 || d.p2 || d.area || d.local_name || d.usage || d.story || d.tod || d.weather || d.chip);
     if(typed && !confirm('앞 화면으로 돌아갈까요? 넣은 사진과 글은 사라져요.')) return;
+    if(d.mode==='new' && (!S.saved || S.saved.d.id===d.id)) dropSaved();   /* 기록하기를 아예 나가면 넣어 둔 것도 지운다 */
     S.draft=null;
     if(NAV>0) history.back(); else go(d.mode==='edit' ? 'rec/'+d.id : '');
   };
@@ -2951,13 +3041,13 @@ async function submitDraft(){
       const {error}=await sb.from('records').insert(Object.assign({id:d.id}, row)); if(error && error.code!=='23505') throw error;
     }
     await idb.del(d.id).catch(()=>{});
-    S.busy=false; S.lastDone={queued:false, mode:d.mode}; S.draft=null;
+    S.busy=false; S.lastDone={queued:false, mode:d.mode}; S.draft=null; if(d.mode==='new') await dropSaved();
     await loadMine(); go('done');
   }catch(e){
     console.warn(e);
     S.busy=false;
     const offline = !navigator.onLine || /fetch|network|Failed|timeout/i.test(String(e.message||e));
-    if(offline){ S.lastDone={queued:true, mode:d.mode}; S.draft=null; S.queue=await idb.all().catch(()=>[]); go('done'); setTimeout(()=>processQueue(), 60000); }
+    if(offline){ S.lastDone={queued:true, mode:d.mode}; S.draft=null; if(d.mode==='new') await dropSaved(); S.queue=await idb.all().catch(()=>[]); go('done'); setTimeout(()=>processQueue(), 60000); }
     else { d.error='올리지 못했어요: '+(e.message||e)+' — 잠시 뒤 다시 눌러 주세요. 입력한 내용은 그대로 있어요.'; render(); }
   }
 }
@@ -3339,6 +3429,30 @@ async function boot(){
     $('#view').innerHTML=`<div class="card stack"><h1 class="h2">불러오지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요.</p><p class="xs muted">${h(e.message||e)}</p></div>`;
   }
 }
+/* ================= 새 버전 알림 =================
+   열어 둔 탭에 예전 화면이 계속 남는 일을 막는다. 처음 열 때 이 파일의 ETag(없으면 Last-Modified)를 기억해 두고,
+   10분마다·화면이 다시 보일 때 다시 물어 달라졌으면 아래에 띠를 띄운다. 저절로 새로 고치지는 않는다. 확인이 안 되면(오프라인 등) 조용히 넘어간다 */
+const VER = {tag:null, shown:false, every:10*60*1000};
+async function verTag(){
+  try{ const r=await fetch(location.pathname, {method:'HEAD', cache:'no-store'}); if(!r.ok) return null; return r.headers.get('ETag') || r.headers.get('Last-Modified') || null; }catch(e){ return null; }
+}
+function verBar(){
+  if(VER.shown) return; VER.shown=true;
+  const b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
+  const writing = sub()==='new' && S.draft && S.draft.mode==='new' && draftHasContent(S.draft);
+  b.innerHTML=`<div><b>새 버전이 나왔어요</b>${writing?'<br><span class="small">작성 중인 내용은 저장돼 있어요</span>':''}</div><button type="button" class="btn light sm" id="verreload">새로 고침</button>`;
+  document.body.appendChild(b);
+  document.body.style.paddingBottom=(b.offsetHeight+8)+'px';   /* 띠가 맨 아래 단추를 가리지 않게 */
+  b.querySelector('#verreload').onclick=async ()=>{ try{ await saveDraftNow(); }catch(e){} location.reload(); };
+}
+async function verCheck(){
+  if(VER.shown) return; const t=await verTag(); if(!t) return;
+  if(VER.tag==null){ VER.tag=t; return; }
+  if(t!==VER.tag) verBar();
+}
+verCheck(); setInterval(verCheck, VER.every);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') verCheck(); });
+
 boot();
 </script>
 </body>
