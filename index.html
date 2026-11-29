@@ -842,13 +842,15 @@ const idb = (() => {
 async function readExif(file){
   const out = {taken:null, lat:null, lng:null, make:'', model:'', raw:null};
   try{
-    const x = await window.exifr.parse(file, {tiff:true, exif:true, gps:true, ifd1:false, xmp:false, icc:false, iptc:false, jfif:false, ihdr:false});
+    /* icc: 사진의 색 공간 이름(ProfileDescription — Display P3, sRGB IEC61966-2.1 …)을 남긴다. ICC를 읽다 실패하면 ICC 없이 한 번 더 */
+    const opt = icc => ({tiff:true, exif:true, gps:true, ifd1:false, xmp:false, icc, iptc:false, jfif:false, ihdr:false});
+    let x; try{ x = await window.exifr.parse(file, opt(true)); }catch(e){ x = await window.exifr.parse(file, opt(false)); }
     if(x){
       const dt = x.DateTimeOriginal || x.CreateDate || x.ModifyDate;
       if(dt instanceof Date && !isNaN(dt)) out.taken = dt.toISOString();
       if(typeof x.latitude==='number' && typeof x.longitude==='number' && !isNaN(x.latitude)){ out.lat=x.latitude; out.lng=x.longitude; }
       out.make=x.Make||''; out.model=x.Model||'';
-      const keep=['DateTimeOriginal','OffsetTimeOriginal','Make','Model','LensModel','ExposureTime','FNumber','ISOSpeedRatings','ISO','WhiteBalance','ExposureBiasValue','Flash','ColorSpace','latitude','longitude','GPSAltitude','GPSHPositioningError','Software'];
+      const keep=['DateTimeOriginal','OffsetTimeOriginal','Make','Model','LensModel','ExposureTime','FNumber','ISOSpeedRatings','ISO','WhiteBalance','ExposureBiasValue','Flash','ColorSpace','ProfileDescription','latitude','longitude','GPSAltitude','GPSHPositioningError','Software'];
       const raw={}; keep.forEach(k=>{ if(x[k]!==undefined && x[k]!==null) raw[k]=x[k]; });
       out.raw = JSON.parse(JSON.stringify(raw));
     }
@@ -1023,7 +1025,7 @@ async function cropKeyring(file, nx, ny, frac){
 /* ================= «내가 본 색» — 사진의 대상 둘레에서 색 뽑기 (키링 보정 전) =================
    400px 미리보기에서 짚은 곳 둘레(짧은 변의 24%) 픽셀을 CIELAB으로 옮기고, 밝기(L*)에 0.5를 곱해
    k-means 5개로 묶는다. 너무 어둡거나 날아간 픽셀은 빼고, 군집마다 중심에 가까운 80%만 평균한다. */
-const COLORS = {method:'kmeans5-lab', k:5, weightL:0.5, roi:0.24, keep:0.8, minL:6, maxL:97, minDE:5};
+const COLORS = {v:2, method:'kmeans5-lab', k:5, weightL:0.5, roi:0.24, keep:0.8, minL:6, maxL:97, minDE:5};
 function rgb2lab(r,g,b){
   const f=v=>{ v/=255; return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
   const R=f(r), G=f(g), B=f(b);
@@ -1101,7 +1103,10 @@ function buildColors(ex, main, roi, accent, subs, near){
      subs가 없을 때(예전 기록을 운영진이 한꺼번에 채울 때)만 넓은 순 자동(이미 넣은 색과 ΔE00 5 미만은 건너뜀) */
   if(Array.isArray(subs)) subs.forEach(c=>{ if(c && out.length<3) out.push({role:'sub', from:'near', hex:c.hex, lab:c.lab, share:c.share}); });
   else ex.clusters.forEach((c,i)=>{ if(out.length>=3 || i===main) return; if(out.some(o=>deltaE00(o.lab,c.lab)<COLORS.minDE)) return; out.push(Object.assign({role:'sub', from:'cluster'}, c)); });
-  return Object.assign({method:COLORS.method, calibrated:false, weightL:COLORS.weightL, roi:{photo:roi.photo, x:roi.x, y:roi.y, r:roi.r||COLORS.roi}, colors:out, clusters5:ex.clusters},
+  /* v: 색을 고르는 방법의 판(2 = 대상과 비슷한 칸 짚기·확대해 짚기·함께 보인 색 직접 고르기). 그 전 기록에는 v가 없다.
+     roi.z: 대상을 짚을 때의 확대 배율(1이면 생략) */
+  const z = +roi.z>1 ? {z:+(+roi.z).toFixed(2)} : {};
+  return Object.assign({v:COLORS.v, method:COLORS.method, calibrated:false, weightL:COLORS.weightL, roi:Object.assign({photo:roi.photo, x:roi.x, y:roi.y, r:roi.r||COLORS.roi}, z), colors:out, clusters5:ex.clusters},
     near && near.length ? {near5:near.map(({hex,lab,share})=>({hex,lab,share}))} : {});
 }
 /* ---------- 포인트 색: 넓지는 않지만 눈에 띄는 색 (단풍 든 잎끝, 열매, 꽃술 …) ----------
@@ -1337,7 +1342,7 @@ async function findColors(p){
     if(p.txy===pt){ p.px=px; p.cx=ex; p.cmain=ex.pick; restoreMain(p); if(keepTap){ p.atap=keepTap; p.cacc='tap'; } refreshAccents(p); } }
   catch(e){ if(p.txy===pt) p.cerr=true; }
 }
-const draftColors = (p, photo) => (p && p.txy && p.cx && p.cmain!=null) ? buildColors(p.cx, p.cmain, {photo, x:p.txy.x, y:p.txy.y, r:p.r}, accentOf(p), subsOf(p), p.near) : null;
+const draftColors = (p, photo) => (p && p.txy && p.cx && p.cmain!=null) ? buildColors(p.cx, p.cmain, {photo, x:p.txy.x, y:p.txy.y, r:p.r, z:p.ts}, accentOf(p), subsOf(p), p.near) : null;
 /* 정사각 카드로 자를 때 가운데가 아니라 짚은 대상을 기준으로 */
 const focusStyle = f => { f=okXY(f); return f ? ` style="object-position:${(f.x*100).toFixed(1)}% ${(f.y*100).toFixed(1)}%"` : ''; };
 /* 3색 띠 (내가 본 색 2 : 함께 보인 색 1 : 1) */
@@ -1355,7 +1360,7 @@ function colorBlock(c, plain){
   return `<div class="cblock"><div class="row between"><b>이 기록의 색</b>${calTag(c, plain)}</div>
     ${colorBand(c, 44)}
     <div class="clabs">${cs.map((x,i)=>{ const role=roleOf(x,i); return `<span style="flex:${i?1:2}"><b>${ROLE_KO[role]}</b><br><span class="xs muted">${h(x.hex)}${role==='accent'?'':pct(x)}</span></span>`; }).join('')}</div>
-    <p class="xs muted">${plain?'색 잣대 없이 찍은 기록이라 보정하지 않아요. 사진 그대로의 색이에요.':c.calibrated?'키링에 견주어 보정한 색이에요.':'사진 그대로의 색이에요. 키링 보정이 끝나면 «보정됨»으로 바뀌고 숫자가 조금 달라질 수 있어요.'}</p></div>`;
+    <p class="xs muted">${plain?'색 잣대 없이 찍은 기록이라 보정하지 않아요. 사진 그대로의 색이에요.':c.calibrated?'키링에 견주어 보정한 색이에요.':'사진 그대로의 색이에요. 색 잣대 보정이 끝나면 «보정됨»으로 바뀌고 숫자가 조금 달라질 수 있어요.'}</p></div>`;
 }
 /* 색을 뽑은 곳: 짚은 점(작은 원)과 둘레(점선 원). 사진 폭·높이를 알아야 원이 동그랗게 그려진다 */
 function roiMarks(pt, w, hh, r){
@@ -1370,6 +1375,7 @@ function vColorPick(p, photo, cat){
   const cl=p.cx.clusters, out=draftColors(p, photo);
   return `<div class="stack" style="gap:10px" id="cpick">
     <div class="notice small" style="margin:0">${p.keepLost?'처음 고른 색이 새로 짚은 자리에는 없어요. <b>눈으로 본 색</b>에 가장 가까운 칸을 다시 눌러 주세요.':`짚은 곳 둘레(점선)에서 ${cl.length}가지 색을 찾았어요. <b>눈으로 본 색</b>에 가장 가까운 칸을 눌러 주세요.`}</div>
+    <p class="xs muted" style="margin:-4px 0 0">화면 밝기를 높이고, 야간 모드·눈 보호 모드는 끄고 골라 주세요</p>
     <div class="cchips">${cl.map((c,i)=>`<button type="button" data-cmain="${i}" aria-pressed="${p.cmain===i}" aria-label="${h(c.hex)} ${Math.round(c.share*100)}%"><i style="background:${h(c.hex)}"></i><span>${p.cmain===i?'내가 본 색':Math.round(c.share*100)+'%'}</span></button>`).join('')}</div>
     <div class="cband" style="height:6px">${cl.map(c=>`<i style="flex:${Math.max(c.share,0.01)};background:${h(c.hex)}"></i>`).join('')}</div>
     ${vAccentRow(p, cat)}
@@ -1390,6 +1396,7 @@ function mb(n){ return n>=1024*1024 ? (n/1048576).toFixed(1)+'MB' : Math.max(1,M
 /* 사진이 없을 때: 큰 단추 둘. 사진이 있으면: 사진 아래 작은 한 줄(왼쪽 다시 짚기 등 · 오른쪽 사진 바꾸기) */
 const pickBtns = n => `<div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn dark" data-pick="${n}" data-cap="1">카메라로 찍기</button><button class="btn light" data-pick="${n}" data-cap="0">앨범에서 선택</button></div>`;
 const swapRow = (n, left) => `<div class="swaprow"><span class="sl">${left||''}</span><span class="sr"><span class="xs muted">사진 바꾸기</span><button type="button" class="link" data-pick="${n}" data-cap="1">다시 찍기</button><span class="muted" aria-hidden="true">·</span><button type="button" class="link" data-pick="${n}" data-cap="0">앨범에서</button></span></div>`;
+/* 주민 화면에는 보이지 않는다(크기가 커져도 «축소»라고 나오고, 필요 없는 정보) — 부르는 곳 없음 */
 function sizeNote(p){ return p ? `<p class="xs muted">원본 ${mb(p.bytes)} → 올릴 크기 ${mb(p.sent)} (${p.ow}×${p.oh}px, 색 비교용으로 자동 축소)</p>` : ''; }
 function withTimeout(promise, ms){ return Promise.race([promise, new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')), ms))]); }
 
@@ -2699,8 +2706,8 @@ function vDraft(){
         ? `${mt===tl?'사진에서':`사진 속 ${h(tl)}에서`} <b>찍은 대상과 가장 비슷한 ${h(mt)}</b>${josa(mt,'을','를')} 한 번 눌러 주세요. 이 ${h(jo(mt,'이','가'))} 색을 맞추는 기준이 돼요.`
         : `사진에서 <b>${h(tapW)}</b>${josa(tapW,'을','를')} 한 번 눌러 주세요. 이 ${h(jo(tw,'이','가'))} 색을 맞추는 기준이 돼요.`)
       : !d.p1.txy ? '이제 <b>기록할 대상</b>을 한 번 눌러 주세요'
-      : mt ? `잘 짚었어요. 고른 ${h(mt)}의 원래 색과 사진 속 색이 얼마나 다른지 보고, 대상의 색을 현장에서 본 색에 가깝게 되돌려요. 다시 하려면 «다시 짚기»`
-      : `잘 짚었어요. 사진 속 ${h(tl)}의 색이 원래 색과 얼마나 다른지 보고, 대상의 색을 현장에서 본 색에 가깝게 되돌려요. 다시 하려면 «다시 짚기»`;
+      : mt ? `잘 짚었어요. 고른 ${h(mt)}의 원래 색과 사진 속 색이 얼마나 다른지 보고, 대상의 색을 현장에서 본 색에 가깝게 되돌릴 수 있어요. 다시 하려면 «다시 짚기»`
+      : `잘 짚었어요. 사진 속 ${h(tl)}의 색이 원래 색과 얼마나 다른지 보고, 대상의 색을 현장에서 본 색에 가깝게 되돌릴 수 있어요. 다시 하려면 «다시 짚기»`;
     /* ${TOOL_WORD}가 하는 일 — 한 번 읽으면 되니 접어 둔다 */
     const why = CUR.tools ? `<details class="card why"><summary><b>왜 ${h(tw)}를 함께 찍나요?</b></summary>
       <p class="small">휴대폰마다 카메라가 색을 조금씩 다르게 담아요. 찍는 휴대폰은 달라도, <b>색을 미리 재 둔 ${h(tw)}</b>(톤파인더·컬러칩·컬러프레임)를 대상 옆에 함께 찍으면
@@ -2714,10 +2721,9 @@ function vDraft(){
       <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${d.p1.w}/${d.p1.h};touch-action:${zTouch(d.p1)}"><div class="zin" style="${zinStyle(d.p1)}"><img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 ${h(jo(tl,'과','와'))} 대상을 짚어요" draggable="false">${d.p1.txy?roiMarks(d.p1.txy, d.p1.ow, d.p1.oh):''}${mark(d.p1.kxy,'k')}${mark(d.p1.txy,'t')}${accMark(d.p1)}</div><span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">① ${h(jo(tl,'과','와'))} 함께</span>${zbarHtml(d.p1)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(d.p1)}</p>
       ${swapRow(1, d.p1.kxy?'<button class="link" id="retap">다시 짚기</button>':'')}
-      ${sizeNote(d.p1)}
       ${vColorPick(d.p1, 1, d.category)}`
       :`<div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진"><span class="badge">① ${h(jo(tl,'과','와'))} 함께</span>`:d.oldP1?'<span class="muted small">이미 올린 사진이 있어요 (바꾸려면 다시 찍기)</span>':'<span class="muted">아직 사진이 없어요</span>'}</div>
-      ${has1?swapRow(1,'')+sizeNote(d.p1):''}`}
+      ${has1?swapRow(1,''):''}`}
       ${has1?'':pickBtns(1)}
       ${has1?'<details class="card why"><summary><b>다시 찍을 때 살펴볼 것</b></summary><ul class="tips" style="margin-top:10px">':'<div class="card"><ul class="tips">'}${isFrame
         ? `<li>프레임 <b>창 안에 대상</b>이 보이게, 흰 테두리가 다 나오게</li><li>프레임과 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)</li><li>흰 테두리에 그림자가 지지 않게</li><li>플래시·필터는 끄고</li>`
@@ -2737,7 +2743,6 @@ function vDraft(){
       ${d.p2&&okCrop(d.p2.crop)?`<div class="cropv" style="border-radius:14px;${fitStyle(d.p2.crop)}">${fitImg(d.p2.url, d.p2.crop, toolShort(d)+' 없이 찍은 사진')}<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">② ${h(toolShort(d))} 없이</span></div>`:`<div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="${h(toolShort(d))} 없이 찍은 사진"><span class="badge">② ${h(toolShort(d))} 없이</span>`:(d.oldP2?'<span class="muted small">이미 올린 사진이 있어요</span>':'<span class="muted">아직 사진이 없어요</span>')}</div>`}`;
     body+=`
       ${(d.p2||d.oldP2)?swapRow(2, (noRing(d)&&d.p2&&d.p2.txy?'<button class="link" id="retap2">다시 짚기</button>':'')+(d.p2?'<button type="button" class="link" id="refit">사진 맞추기 다시</button>':'')):pickBtns(2)}
-      ${sizeNote(d.p2)}
       ${noRing(d)&&d.p2?vColorPick(d.p2, 2, d.category):''}
       ${gap!=null && gap>GAP_WARN_MIN?`<div class="notice">두 사진을 찍은 시간이 <b>${Math.round(gap)}분</b> 차이 나요. 빛이 바뀌었을 수 있으니, 가능하면 같은 자리에서 다시 이어서 찍어 주세요.</div>`:''}`;
     foot = (CUR.chips && !(S.edition&&S.edition.photo2_required))
@@ -3074,7 +3079,7 @@ async function openRepick(r){
   const wrap=box.querySelector('#rpwrap'), roi=box.querySelector('#rproi'), panel=box.querySelector('#rpanel');
   const marks=pt=>{ roi.style.left=(pt.x*100)+'%'; roi.style.top=(pt.y*100)+'%'; roi.style.width=(2*q.r*Math.min(W,H)/W*100)+'%'; box.querySelector('#rpacc').innerHTML=accMark(q); };
   const draw=()=>{
-    const out=buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r}, accentOf(q), subsOf(q), q.near), cl=q.cx.clusters;
+    const out=buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, accentOf(q), subsOf(q), q.near), cl=q.cx.clusters;
     panel.innerHTML=`<div class="notice small" style="margin:0">${q.keepLost?'전에 고른 색이 새 원 안에는 없어요. <b>«내가 본 색»</b>으로 둘 칸을 다시 눌러 주세요.':`원 안에서 ${cl.length}가지 색을 찾았어요. <b>«내가 본 색»</b>으로 둘 칸을 눌러 주세요.`}</div>
       <div class="cchips" id="cpick">${cl.map((c,i)=>`<button type="button" data-cmain="${i}" aria-pressed="${q.cmain===i}" aria-label="${h(c.hex)} ${Math.round(c.share*100)}%"><i style="background:${h(c.hex)}"></i><span>${q.cmain===i?'내가 본 색':Math.round(c.share*100)+'%'}</span></button>`).join('')}</div>
       <button type="button" class="link" data-cmain="point" style="align-self:flex-start">${q.cmain==='point'?'✓ 원 가운데 점의 색 그대로':'딱 맞는 색이 없어요 (원 가운데 점의 색 그대로)'} <i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid var(--line);background:${h(q.cx.point.hex)}"></i></button>
@@ -3106,7 +3111,7 @@ async function openRepick(r){
     if(e.target.id==='rpsave'){
       const b=e.target; b.disabled=true; b.innerHTML='<span class="spinner"></span> 저장 중…';
       const prev = r.colors ? (({prev, ...rest})=>rest)(r.colors) : null;   /* 이전 색(그 안의 더 이전 기록은 빼고)과 고친 시각 */
-      const colors=Object.assign(buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r}, accentOf(q), subsOf(q), q.near), {by:'staff', at:'target', prev:{colors:prev, at:new Date().toISOString()}});
+      const colors=Object.assign(buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, accentOf(q), subsOf(q), q.near), {by:'staff', at:'target', prev:{colors:prev, at:new Date().toISOString()}});
       const {data, error}=await sb.from('records').update({colors, target_xy:{x:q.txy.x, y:q.txy.y}}).eq('id', r.id).select('colors,target_xy').single();
       if(error || !data){ toast('저장하지 못했어요'+(error?': '+error.message:'')); b.disabled=false; b.textContent='저장하기'; return; }
       Object.assign(r, data); delete S.gallery[S.adm.ed]; close(); toast('색을 다시 짚어 저장했어요'); admReview();
