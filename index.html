@@ -305,6 +305,15 @@ main.about{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 .zbar .zlv{background:rgba(36,42,38,.84);color:#fff;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:600}
 .zbox.zoomed{cursor:grab}
 .zbox.zoomed .zmt{background:transparent!important}
+/* 사진을 고른 뒤: 큰 «찍기·고르기» 대신 작은 «사진 바꾸기» 줄 */
+.photoacts{display:flex;justify-content:space-between;align-items:center;gap:0 10px;flex-wrap:wrap;margin-top:-6px}
+.photoacts .pa-l{display:inline-flex;gap:6px;flex-wrap:wrap}
+.photoacts .pa-r{display:inline-flex;align-items:center;gap:2px;margin-left:auto;color:var(--ink3)}
+.photoacts .link{font-size:15px;padding:8px 3px}
+details.tipsd summary{cursor:pointer;list-style:none}
+details.tipsd summary::-webkit-details-marker{display:none}
+details.tipsd summary::after{content:' ▸';color:var(--ink3)}
+details.tipsd[open] summary::after{content:' ▾'}
 .zbox.zoomed .zmt::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.7)}
 @media(min-width:700px){
   .sheet-in.rv{max-width:940px}
@@ -696,17 +705,17 @@ function frameSVG(){
 }
 /* short: 문장 속 이름, tap: ① 사진에서 먼저 누를 곳 */
 const TOOLS = {
-  '기본':{g:'tf', t:'기본', name:'톤파인더 기본', ex:'여러 가지 색 — 무엇이든', short:'톤파인더', tap:'톤파인더 가운데 구멍'},
-  '바다':{g:'tf', t:'바다', name:'톤파인더 바다', ex:'바닷물·갯바위·해조류', short:'톤파인더', tap:'톤파인더 가운데 구멍'},
-  '숲':{g:'tf', t:'숲', name:'톤파인더 숲', ex:'나물·약초·잎·이끼', short:'톤파인더', tap:'톤파인더 가운데 구멍'},
-  '꽃':{g:'tf', t:'꽃', name:'톤파인더 꽃', ex:'꽃·열매·호박·먹거리', short:'톤파인더', tap:'톤파인더 가운데 구멍'},
-  '컬러칩':{g:'etc', t:'컬러카드·컬러칩', name:'컬러카드·컬러칩', ex:'컬러랩제주 카드·견본 칩', short:'컬러칩', tap:'컬러칩 가운데'},
+  '기본':{g:'tf', t:'기본', name:'톤파인더 기본', ex:'여러 가지 색 — 무엇이든', short:'톤파인더', tap:'톤파인더 가운데 구멍', match:'색 칸'},
+  '바다':{g:'tf', t:'바다', name:'톤파인더 바다', ex:'바닷물·갯바위·해조류', short:'톤파인더', tap:'톤파인더 가운데 구멍', match:'색 칸'},
+  '숲':{g:'tf', t:'숲', name:'톤파인더 숲', ex:'나물·약초·잎·이끼', short:'톤파인더', tap:'톤파인더 가운데 구멍', match:'색 칸'},
+  '꽃':{g:'tf', t:'꽃', name:'톤파인더 꽃', ex:'꽃·열매·호박·먹거리', short:'톤파인더', tap:'톤파인더 가운데 구멍', match:'색 칸'},
+  '컬러칩':{g:'etc', t:'컬러카드·컬러칩', name:'컬러카드·컬러칩', ex:'컬러랩제주 카드·견본 칩', short:'컬러칩', tap:'컬러칩 가운데', match:'컬러칩'},
   '컬러프레임':{g:'etc', t:'컬러프레임', name:'컬러프레임', ex:'흰 틀 창에 대상을 담아', short:'컬러프레임', tap:'프레임의 흰 테두리',
     note:'컬러프레임은 흰 테두리로 그날 빛의 색(누렇거나 푸른 기운)을 맞춰요.'},
   /* 기타: 흰 종이·회색 카드·다른 회사 색표 — 주민이 도구 이름을 적는다(tool_note) */
   '기타':{g:'etc', t:'기타', name:'기타 색 잣대', ex:'흰 종이·다른 색표', short:'색 잣대', tap:'도구 가운데',
     note:'흰 종이·회색 카드는 빛의 색만 맞출 수 있고, 다른 회사 색표는 측색값을 알아야 보정돼요.'},
-  '제주블루스':{name:'제주블루스 키링', short:'키링', tap:'키링 가운데'}
+  '제주블루스':{name:'제주블루스 키링', short:'키링', tap:'키링 가운데', match:'칸'}
 };
 /* 흰 종이 한 장(오른쪽 위 모서리 접힘) */
 function otherSVG(){
@@ -854,7 +863,7 @@ async function readExif(file){
 const SHRINK = {1:{max:1600, q:0.88, minQ:0.78, target:450*1024, floor:1280}, 2:{max:1920, q:0.85, minQ:0.7, target:500*1024, floor:1600}};
 /* 목록·갤러리용 미리보기, 키링 부분 원본 자르기 */
 const PREVIEW = {max:400, q:0.72};
-const KCROP = {frac:0.4, max:1024, q:0.9, minQ:0.8, target:250*1024};
+const KCROP = {frac:0.4, matchFrac:0.5, max:1024, q:0.9, minQ:0.8, target:250*1024};   /* matchFrac: 칸을 짚었을 때(도구 가운데가 아니어도 도구가 다 담기게) */
 async function decodeImage(file){
   try{ return await createImageBitmap(file, {imageOrientation:'from-image'}); }
   catch(e){ return await new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=no; im.src=URL.createObjectURL(file); }); }
@@ -994,11 +1003,11 @@ async function makePreview(blob){
   }catch(e){ return null; }
 }
 /* 사진①에서 주민이 짚은 키링 자리를 중심으로, 원본 해상도로 잘라 둔다 (짧은 변의 40% 정사각형, 최대 1024px) */
-async function cropKeyring(file, nx, ny){
+async function cropKeyring(file, nx, ny, frac){
   try{
     const bmp = await decodeImage(file);
     const W = bmp.width||bmp.naturalWidth, H = bmp.height||bmp.naturalHeight;
-    const side = Math.round(Math.min(W,H)*KCROP.frac);
+    const side = Math.round(Math.min(W,H)*(frac||KCROP.frac));
     const sx = Math.max(0, Math.min(W-side, Math.round(nx*W - side/2))), sy = Math.max(0, Math.min(H-side, Math.round(ny*H - side/2)));
     const out = Math.min(side, KCROP.max);
     const c = document.createElement('canvas'); c.width=c.height=out;
@@ -1231,7 +1240,7 @@ function tapAccent(q, pt){ const s=zvOf(q).s, hi=(s>1 && q.hiPx) || null;
 const ZOOM = {max:5, step:2, hi:1600, pointR:0.0045};
 const zvOf = q => (q && q.zv && q.zv.s>1) ? q.zv : {s:1, ox:0, oy:0};
 const zinStyle = q => { const z=zvOf(q); return `left:${(-z.ox*100).toFixed(3)}%;top:${(-z.oy*100).toFixed(3)}%;width:${(z.s*100).toFixed(3)}%;height:${(z.s*100).toFixed(3)}%`; };
-const zbarHtml = q => { const z=zvOf(q); return `<div class="zbar" role="group" aria-label="사진 크게 보기">${z.s>1?`<span class="zlv">${z.s.toFixed(1)}배</span><button type="button" class="zr" data-z="1">원래대로</button>`:''}<button type="button" data-z="out" aria-label="작게 보기" ${z.s>1?'':'disabled'}>−</button><button type="button" data-z="in" aria-label="크게 보기" ${z.s>=ZOOM.max-0.01?'disabled':''}>＋</button></div>`; };
+const zbarHtml = q => { const z=zvOf(q); return `<div class="zbar" role="group" aria-label="사진 크게 보기">${z.s>1?`<span class="zlv">${z.s.toFixed(1)}배</span><button type="button" class="zr" data-z="1">원래대로</button><button type="button" data-z="out" aria-label="작게 보기">−</button>`:''}<button type="button" data-z="in" aria-label="크게 보기" ${z.s>=ZOOM.max-0.01?'disabled':''}>＋</button></div>`; };
 const zhintText = q => zvOf(q).s>1 ? '크게 보는 중 — 한 손가락으로 밀면 사진이 움직이고, 짧게 누르면 짚어요' : '작은 곳은 ＋를 누르거나 두 손가락으로 벌려 크게 본 뒤 짚어요';
 const zTouch = (q, at1) => zvOf(q).s>1 ? 'none' : (at1||'pan-x pan-y');
 /* 틀 안 화면 자리 → 사진(.zin) 안 자리 (0~1) */
@@ -1376,6 +1385,9 @@ async function takePhoto(file, which){
     file: which===1 ? file : null, sblob, kxy:null, txy:null, kblob:null, kbox:null};
 }
 function mb(n){ return n>=1024*1024 ? (n/1048576).toFixed(1)+'MB' : Math.max(1,Math.round(n/1024))+'KB'; }
+/* 사진 고르기: 아직 없으면 큰 단추 둘, 고른 뒤에는 작은 «사진 바꾸기» 줄 — 다음 할 일(짚기·다음 사진)이 먼저 보이게 */
+const pickBig = n => `<div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn dark" data-pick="${n}" data-cap="1">카메라로 찍기</button><button class="btn light" data-pick="${n}" data-cap="0">앨범에서 선택</button></div>`;
+const photoActs = (n, left) => `<div class="photoacts"><span class="pa-l">${left||''}</span><span class="pa-r small">사진 바꾸기 <button type="button" class="link" data-pick="${n}" data-cap="1">다시 찍기</button><span aria-hidden="true">·</span><button type="button" class="link" data-pick="${n}" data-cap="0">앨범에서</button></span></div>`;
 function sizeNote(p){ return p ? `<p class="xs muted">원본 ${mb(p.bytes)} → 올릴 크기 ${mb(p.sent)} (${p.ow}×${p.oh}px, 색 비교용으로 자동 축소)</p>` : ''; }
 function withTimeout(promise, ms){ return Promise.race([promise, new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')), ms))]); }
 
@@ -2655,30 +2667,37 @@ function vDraft(){
   } else if(k==='p1'){
     const tl=toolShort(d), tw=CUR.tools?TOOL_WORD:'키링', tool=TOOLS[d.keyring]||{};
     const tapW=toolTap(d), josa=(w,a,b)=>jo(w,a,b).slice(w.length);
-    const tapMsg = !d.p1 || !CUR.taps ? '' : !d.p1.kxy ? `사진에서 <b>${h(tapW)}</b>${josa(tapW,'을','를')} 한 번 눌러 주세요. 이 ${h(jo(tw,'이','가'))} 색을 맞추는 기준이 돼요.`
+    /* 칸이 있는 색 잣대(톤파인더·컬러칩·키링)는 찍은 대상과 가장 비슷한 칸을 누른다 — 그 칸이 대상 색 바로 곁의 기준이 된다 */
+    const mt=tool.match||'', mIn=tool.g==='tf' ? `사진 속 ${h(tool.short)}에서 ` : '사진에서 ';
+    const tapMsg = !d.p1 || !CUR.taps ? '' : !d.p1.kxy ? (mt
+        ? `${mIn}<b>찍은 대상과 가장 비슷한 ${h(mt)}</b>${josa(mt,'을','를')} 한 번 눌러 주세요. 이 ${h(jo(mt,'이','가'))} 색을 맞추는 기준이 돼요.`
+        : `사진에서 <b>${h(tapW)}</b>${josa(tapW,'을','를')} 한 번 눌러 주세요. 이 ${h(jo(tw,'이','가'))} 색을 맞추는 기준이 돼요.`)
       : !d.p1.txy ? '이제 <b>기록할 대상</b>을 한 번 눌러 주세요'
+      : mt ? `잘 짚었어요. 고른 ${h(mt)}의 원래 색과 사진 속 색이 얼마나 다른지 보고, 대상의 색을 현장에서 본 색에 가깝게 되돌려요. 다시 하려면 «다시 짚기»`
       : `잘 짚었어요. 사진 속 ${h(tl)}의 색이 원래 색과 얼마나 다른지 보고, 대상의 색을 현장에서 본 색에 가깝게 되돌려요. 다시 하려면 «다시 짚기»`;
     /* ${TOOL_WORD}가 하는 일 — 한 번 읽으면 되니 접어 둔다 */
     const why = CUR.tools ? `<details class="card why"><summary><b>왜 ${h(tw)}를 함께 찍나요?</b></summary>
       <p class="small">휴대폰마다 카메라가 색을 조금씩 다르게 담아요. 찍는 휴대폰은 달라도, <b>색을 미리 재 둔 ${h(tw)}</b>(톤파인더·컬러칩·컬러프레임)를 대상 옆에 함께 찍으면
       사진 속 잣대의 색이 얼마나 달라졌는지 보고 <b>대상의 색을 현장에서 본 색에 가깝게</b> 되돌릴 수 있어요. 그래서 잣대와 대상이 <b>같은 빛</b>을 받아야 해요.</p>
       ${tool.note?`<p class="small muted">${h(tool.note)}</p>`:''}</details>` : '';
-    const mark = (pt, kind) => pt ? `<span aria-hidden="true" class="${kind==='t'?'zmt':''}" style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:${(pt.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:${kind==='k'?44:28}px;height:${kind==='k'?44:28}px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px ${kind==='k'?'#224653':'#A6503F'};${kind==='t'?'background:rgba(166,80,63,.35);':''}pointer-events:none"></span><span style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:calc(${(pt.y*100).toFixed(2)}% + ${kind==='k'?28:20}px);transform:translateX(-50%);background:${kind==='k'?'#224653':'#A6503F'};color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;pointer-events:none">${kind==='k'?h(tl):'대상'}</span>` : '';
+    const mark = (pt, kind) => pt ? `<span aria-hidden="true" class="${kind==='t'?'zmt':''}" style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:${(pt.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:${kind==='k'?(mt?24:44):28}px;height:${kind==='k'?(mt?24:44):28}px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px ${kind==='k'?'#224653':'#A6503F'};${kind==='t'?'background:rgba(166,80,63,.35);':''}pointer-events:none"></span><span style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:calc(${(pt.y*100).toFixed(2)}% + ${kind==='k'?28:20}px);transform:translateX(-50%);background:${kind==='k'?'#224653':'#A6503F'};color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;pointer-events:none">${kind==='k'?h(tl):'대상'}</span>` : '';
     const isFrame = d.keyring==='컬러프레임';
     body=`<h1 class="h2">① ${h(jo(tl,'을','를'))} 대고 한 장</h1>
       ${why}
       ${d.p1&&CUR.taps?`<div class="notice small" id="tapmsg" style="margin:0">${tapMsg}</div>
       <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${d.p1.w}/${d.p1.h};touch-action:${zTouch(d.p1)}"><div class="zin" style="${zinStyle(d.p1)}"><img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 ${h(jo(tl,'과','와'))} 대상을 짚어요" draggable="false">${d.p1.txy?roiMarks(d.p1.txy, d.p1.ow, d.p1.oh):''}${mark(d.p1.kxy,'k')}${mark(d.p1.txy,'t')}${accMark(d.p1)}</div><span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">① ${h(jo(tl,'과','와'))} 함께</span>${zbarHtml(d.p1)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(d.p1)}</p>
-      ${d.p1.kxy?'<button class="link" id="retap" style="align-self:flex-start">다시 짚기</button>':''}
-      ${vColorPick(d.p1, 1, d.category)}`
-      :`<div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진"><span class="badge">① ${h(jo(tl,'과','와'))} 함께</span>`:d.oldP1?'<span class="muted small">이미 올린 사진이 있어요 (바꾸려면 다시 찍기)</span>':'<span class="muted">아직 사진이 없어요</span>'}</div>`}
+      ${photoActs(1, d.p1.kxy?'<button type="button" class="link" id="retap">다시 짚기</button>':'')}
       ${sizeNote(d.p1)}
-      <div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn dark" data-pick="1" data-cap="1">카메라로 찍기</button><button class="btn light" data-pick="1" data-cap="0">앨범에서 선택</button></div>
-      <div class="card"><ul class="tips">${isFrame
+      ${vColorPick(d.p1, 1, d.category)}`
+      :`<div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진"><span class="badge">① ${h(jo(tl,'과','와'))} 함께</span>`:d.oldP1?'<span class="muted small">이미 올린 사진이 있어요</span>':'<span class="muted">아직 사진이 없어요</span>'}</div>
+      ${(d.p1||d.oldP1) ? photoActs(1)+sizeNote(d.p1) : pickBig(1)}`}
+      ${(d.p1||d.oldP1) ? '<details class="card tipsd"><summary class="small"><b>다시 찍을 때 살펴볼 것</b></summary>' : '<div class="card">'}<ul class="tips">${isFrame
         ? `<li>프레임 <b>창 안에 대상</b>이 보이게, 흰 테두리가 다 나오게</li><li>프레임과 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)</li><li>흰 테두리에 그림자가 지지 않게</li><li>플래시·필터는 끄고</li>`
-        : `<li>${h(jo(tl,'을','를'))} 대상 <b>바로 옆, 같은 높이</b>에</li><li>${h(jo(tl,'과','와'))} 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)</li><li>${h(jo(tl,'이','가'))} 화면의 5분의 1 이상 보이게</li><li>손가락이 색 조각을 가리지 않게</li><li>플래시·필터는 끄고</li>`}</ul></div>`;
-    foot=`<button class="btn main block" id="next" ${p1Ready(d)?'':'disabled'}>다음</button>`;
+        : `<li>${h(jo(tl,'을','를'))} 대상 <b>바로 옆, 같은 높이</b>에</li><li>${h(jo(tl,'과','와'))} 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)</li><li>${h(jo(tl,'이','가'))} 화면의 5분의 1 이상 보이게</li><li>손가락이 색 조각을 가리지 않게</li><li>플래시·필터는 끄고</li>`}</ul>${(d.p1||d.oldP1)?'</details>':'</div>'}`;
+    /* 다음 단계가 ② 사진이면 단추에 그대로 적는다 — «다음»만으로는 사진을 더 올리는지 헷갈린다 */
+    const nx=steps(d)[d.step];
+    foot=`<button class="btn main block" id="next" ${p1Ready(d)?'':'disabled'}>${nx==='p2'?`② ${h(toolShort(d))} 없는 사진 추가하기 →`:'다음'}</button>`;
   } else if(k==='p2'){
     const gap = (d.p1&&d.p2&&d.p1.exif.taken&&d.p2.exif.taken) ? Math.abs(new Date(d.p1.exif.taken)-new Date(d.p2.exif.taken))/60000 : null;
     body= noRing(d)
@@ -2689,13 +2708,12 @@ function vDraft(){
       ${(()=>{ const p=d.p2, c=okCrop(p.crop), v=p.txy?toView(c, p.txy):null, W=c?c.w*p.w:p.ow, H=c?c.h*p.h:p.oh, rr=(p.r||COLORS.roi)*(c?Math.min(p.w,p.h)/Math.min(W,H):1);
         return `<div id="tapwrap2" class="zbox${c?' cropv':''}" style="border-radius:14px;cursor:crosshair;touch-action:${zTouch(p)};${c?fitStyle(c):`aspect-ratio:${p.w}/${p.h}`}"><div class="zin" style="${zinStyle(p)}">${c?fitImg(p.url, c, '찍은 사진 — 눌러서 대상을 짚어요'):`<img src="${h(p.url)}" alt="찍은 사진 — 눌러서 대상을 짚어요" draggable="false">`}${v?roiMarks(v, W, H, rr)+`<span aria-hidden="true" class="zmt" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #A6503F;background:rgba(166,80,63,.35);pointer-events:none"></span>`+accMark(p, c):''}</div>${zbarHtml(p)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(p)}</p>`; })()}
-      ${d.p2.txy?'<button class="link" id="retap2" style="align-self:flex-start">다시 짚기</button>':''}
-      ${vColorPick(d.p2, 2, d.category)}` : `
-      ${d.p2&&okCrop(d.p2.crop)?`<div class="cropv" style="border-radius:14px;${fitStyle(d.p2.crop)}">${fitImg(d.p2.url, d.p2.crop, toolShort(d)+' 없이 찍은 사진')}<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700">② ${h(toolShort(d))} 없이</span></div>`:`<div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="${h(toolShort(d))} 없이 찍은 사진"><span class="badge">② ${h(toolShort(d))} 없이</span>`:(d.oldP2?'<span class="muted small">이미 올린 사진이 있어요</span>':'<span class="muted">아직 사진이 없어요</span>')}</div>`}`;
-    body+=`
-      ${d.p2?'<button type="button" class="link" id="refit" style="align-self:flex-start">사진 맞추기 다시</button>':''}
+      ${photoActs(2, (d.p2.txy?'<button type="button" class="link" id="retap2">다시 짚기</button>':'')+'<button type="button" class="link" id="refit">사진 맞추기 다시</button>')}
       ${sizeNote(d.p2)}
-      <div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn dark" data-pick="2" data-cap="1">카메라로 찍기</button><button class="btn light" data-pick="2" data-cap="0">앨범에서 선택</button></div>
+      ${vColorPick(d.p2, 2, d.category)}` : `
+      ${d.p2&&okCrop(d.p2.crop)?`<div class="cropv" style="border-radius:14px;${fitStyle(d.p2.crop)}">${fitImg(d.p2.url, d.p2.crop, toolShort(d)+' 없이 찍은 사진')}<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">② ${h(toolShort(d))} 없이</span></div>`:`<div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="${h(toolShort(d))} 없이 찍은 사진"><span class="badge">② ${h(toolShort(d))} 없이</span>`:(d.oldP2?'<span class="muted small">이미 올린 사진이 있어요</span>':'<span class="muted">아직 사진이 없어요</span>')}</div>`}
+      ${(d.p2||d.oldP2) ? photoActs(2, d.p2?'<button type="button" class="link" id="refit">사진 맞추기 다시</button>':'')+sizeNote(d.p2) : pickBig(2)}`;
+    body+=`
       ${gap!=null && gap>GAP_WARN_MIN?`<div class="notice">두 사진을 찍은 시간이 <b>${Math.round(gap)}분</b> 차이 나요. 빛이 바뀌었을 수 있으니, 가능하면 같은 자리에서 다시 이어서 찍어 주세요.</div>`:''}`;
     foot = (CUR.chips && !(S.edition&&S.edition.photo2_required))
       ? `<div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="skip">건너뛰기</button><button class="btn main" id="next" ${(d.p2||d.oldP2)?'':'disabled'}>다음</button></div>`
@@ -2786,7 +2804,7 @@ function bindDraft(){
   const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:d.p1.url}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
     const p=d.p1, pt=zinPt(tw, e); if(!inPt(pt)) return;
     if(p.txy && p.px && accentTapping(p)){ if(zvOf(p).s>1) await hiPixels(p); if(d.p1!==p) return; tapAccent(p, pt); render(); return; }   /* 포인트 색 직접 짚기(고른 동안 계속) */
-    if(!p.kxy){ p.kxy=pt; p.kblob=null; p.kbox=null; render(); const c=await cropKeyring(p.file, pt.x, pt.y); if(c && d.p1===p && p.kxy===pt){ p.kblob=c.blob; p.kbox=c.box; if(p.cx){ refreshAccents(p); if(steps(d)[d.step-1]==='p1') render(); } } }
+    if(!p.kxy){ p.kxy=pt; p.kblob=null; p.kbox=null; render(); const c=await cropKeyring(p.file, pt.x, pt.y, (TOOLS[d.keyring]||{}).match ? KCROP.matchFrac : KCROP.frac); if(c && d.p1===p && p.kxy===pt){ p.kblob=c.blob; p.kbox=c.box; if(p.cx){ refreshAccents(p); if(steps(d)[d.step-1]==='p1') render(); } } }
     else { p.txy=pt; p.ts=zvOf(p).s; render(); await findColors(p); if(d.p1===p && p.txy===pt && steps(d)[d.step-1]==='p1') render(); }
   }});
   const rt=$('#retap'); if(rt) rt.onclick=()=>{ if(d.p1){ d.p1.kxy=null; d.p1.txy=null; d.p1.kblob=null; d.p1.kbox=null; d.p1.cx=null; d.p1.cmain=null; } render(); };
@@ -2865,7 +2883,7 @@ async function submitDraft(){
   if(CUR.conditions && !isMemory(d)){ row.weather=d.weather||''; }
   if(CUR.tool){ row.tool=CUR.tool; row.chip_code=d.chip||null; row.no_match=!!d.noMatch && !d.chip; }
   if(d.p1){ row.photo1_taken_at=d.p1.exif.taken; row.exif1=d.p1.exif.raw; row.taken_at=d.p1.exif.taken;
-    if(d.p1.kxy) row.keyring_xy=Object.assign({}, d.p1.kxy, d.p1.kbox?{crop:d.p1.kbox}:{});
+    if(d.p1.kxy) row.keyring_xy=Object.assign({}, d.p1.kxy, d.p1.kbox?{crop:d.p1.kbox}:{}, (TOOLS[d.keyring]||{}).match?{match:true}:{});   /* match: 도구 가운데가 아니라 대상과 가장 비슷한 칸을 짚음 */
     if(d.p1.txy) row.target_xy=d.p1.txy;
     const c1=draftColors(d.p1, 1); if(c1) row.colors=c1; }
   if(d.p2 && d.p2.txy && !d.p1){ row.target_xy=d.p2.txy; const c2=draftColors(d.p2, 2); if(c2) row.colors=c2; }
