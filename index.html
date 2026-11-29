@@ -1134,13 +1134,13 @@ function extractColors(img, pt, rr, opt){
 }
 /* 저장할 모양: [내가 본 색(main), 포인트 색(accent, 고른 경우), 함께 보인 색(sub)…] 최대 3색.
    함께 보인 색은 나머지 중 넓은 순, 이미 고른 색과 ΔE00 5 미만이면 건너뜀. main: 군집 번호 또는 'point' */
-function buildColors(ex, main, roi, accent, subs, near){
+function buildColors(ex, main, roi, extras, near){
   const m = main==='point' ? {role:'main', from:'point', hex:ex.point.hex, lab:ex.point.lab} : Object.assign({role:'main', from:'cluster'}, ex.clusters[main]);
-  const out=[m]; if(accent) out.push(accent);
+  const out=[m];
   /* «함께 보인 색»: 사람이 고르는 화면(subs 배열)에서는 고른 칸만, 고른 순서대로 넣는다.
      넓이(%) 순으로 저절로 채우면 배경이 끼어 기록이 왜곡되기 쉬워서다. 고르지 않으면 1~2색만 저장한다.
      subs가 없을 때(예전 기록을 운영진이 한꺼번에 채울 때)만 넓은 순 자동(이미 넣은 색과 ΔE00 5 미만은 건너뜀) */
-  if(Array.isArray(subs)) subs.forEach(c=>{ if(c && out.length<3) out.push({role:'sub', from:'near', hex:c.hex, lab:c.lab, share:c.share}); });
+  if(Array.isArray(extras)) extras.forEach(c=>{ if(c && out.length<3) out.push(c); });
   else ex.clusters.forEach((c,i)=>{ if(out.length>=3 || i===main) return; if(out.some(o=>deltaE00(o.lab,c.lab)<COLORS.minDE)) return; out.push(Object.assign({role:'sub', from:'cluster'}, c)); });
   /* v: 색을 고르는 방법의 판(2 = 대상과 비슷한 칸 짚기·확대해 짚기·함께 보인 색 직접 고르기). 그 전 기록에는 v가 없다.
      roi.z: 대상을 짚을 때의 확대 배율(1이면 생략) */
@@ -1238,14 +1238,42 @@ function tapColor(img, pt, rf){
   const m0=avg(pts), near=pts.map(l=>[(l[0]-m0[0])**2+(l[1]-m0[1])**2+(l[2]-m0[2])**2,l]).sort((a,b)=>a[0]-b[0]).slice(0, Math.max(1, Math.round(pts.length*ACCENT.keep))).map(x=>x[1]);
   const m=avg(near); return {lab:m.map(r1), hex:lab2hex(...m)};
 }
-/* 짚기 상태 q(기록하기의 사진 p, 관리 화면의 다시 짚기에 공통): {px, txy, r, kbox, cx, cmain, acc, cacc, atap, amode}
-   cacc: null(없음) | 0·1(자동 후보) | 'tap'(직접 짚은 색). 자동으로 저장하지 않고 고른 것만 저장한다 */
+/* 짚기 상태 q(기록하기의 사진 p, 관리 화면의 다시 짚기에 공통): {px, txy, r, kbox, cx, cmain, acc, near, extras, atap, amode}
+   한 기록의 색은 최대 3가지: «내가 본 색» 1 + 더 남기는 색 2. 더 남기는 두 자리(q.extras)는 포인트 색 줄과 함께 보인 색 줄 어디서 골라도 된다.
+   q.extras = 고른 순서대로 [{kind:'acc', i}(자동 포인트 후보) | {kind:'tap'}(직접 짚은 색, q.atap) | {kind:'near', i}(가까운 색 후보)], 최대 2.
+   자동으로 저장하지 않고 고른 것만 저장한다. 저장할 때 acc·tap은 role 'accent', near는 role 'sub' */
+const EXTRA_MAX = 2;
 const mainLabOf = q => q.cmain==='point' ? q.cx.point.lab : q.cx.clusters[q.cmain].lab;
-function refreshAccents(q){ if(!q.cx || !q.px) return; const labs=subLabsOf(q);
-  try{ q.acc=findAccents(q.px, q.txy, mainLabOf(q), {r:q.r, exclude:q.kbox}); }catch(e){ q.acc=[]; } if(typeof q.cacc==='number') q.cacc=null;
-  try{ q.near=findNear(q.px, q.txy, mainLabOf(q), {r:q.r, exclude:q.kbox}); }catch(e){ q.near=[]; } keepSubs(q, labs); }
-const accentOf = q => (q.cacc==='tap' && q.atap) ? {role:'accent', from:'tap', hex:q.atap.hex, lab:q.atap.lab, x:q.atap.x, y:q.atap.y}
-  : (typeof q.cacc==='number' && q.acc && q.acc[q.cacc]) ? Object.assign({role:'accent', from:'auto'}, q.acc[q.cacc]) : null;
+const exOf = q => (q && q.extras) || [];
+const exAt = (q, kind, i) => exOf(q).findIndex(e=>e.kind===kind && (kind==='tap' || e.i===i));
+const exColor = (q, e) => e.kind==='tap' ? (q.atap ? {role:'accent', from:'tap', hex:q.atap.hex, lab:q.atap.lab, x:q.atap.x, y:q.atap.y} : null)
+  : e.kind==='acc' ? ((q.acc && q.acc[e.i]) ? Object.assign({role:'accent', from:'auto'}, q.acc[e.i]) : null)
+  : ((q.near && q.near[e.i]) ? {role:'sub', from:'near', hex:q.near[e.i].hex, lab:q.near[e.i].lab, share:q.near[e.i].share} : null);
+/* 저장할 모양(고른 순서 그대로) */
+const extrasOut = q => exOf(q).map(e=>exColor(q, e)).filter(Boolean);
+const hasAccent = q => exOf(q).some(e=>e.kind!=='near' && exColor(q, e));
+/* 칸 누르기: 이미 골랐으면 빼고, 아니면 넣는다. 두 자리가 차 있으면 가장 먼저 고른 것을 빼고 새것을 넣는다 */
+function toggleExtra(q, kind, i){
+  q.extras=exOf(q).filter(e=>exColor(q, e)); const k=exAt(q, kind, i);
+  if(k>=0){ q.extras.splice(k,1); return false; }
+  q.extras.push(kind==='tap' ? {kind} : {kind, i}); while(q.extras.length>EXTRA_MAX) q.extras.shift(); return true;
+}
+/* 후보를 다시 만들 때(대상·원 크기·«내가 본 색»을 바꾸거나, 새로 고친 뒤·이전 기록에서 되살릴 때) 고른 것을 Lab으로 잇는다.
+   wants = [{kind, lab, prev?}] — 같은 줄의 새 후보 가운데 ΔE00 12 이하로 가장 가까운 칸. 못 찾으면 비운다. 직접 짚은 색은 그대로 */
+const extrasWants = q => exOf(q).map(e=>{ const c=exColor(q, e); return c ? Object.assign({kind:e.kind, lab:c.lab}, e.prev?{prev:true}:{}) : null; }).filter(Boolean);
+function keepExtras(q, wants){
+  const out=[]; (wants||[]).forEach(w=>{
+    if(w.kind==='tap'){ if(q.atap && !out.some(e=>e.kind==='tap')) out.push(Object.assign({kind:'tap'}, w.prev?{prev:true}:{})); return; }
+    const list=(w.kind==='acc' ? q.acc : q.near) || []; let bi=-1, bd=Infinity;
+    list.forEach((c,i)=>{ if(out.some(e=>e.kind===w.kind && e.i===i)) return; const d=deltaE00(c.lab, w.lab); if(d<bd){ bd=d; bi=i; } });
+    if(bi>=0 && bd<=KEEP_DE) out.push(Object.assign({kind:w.kind, i:bi}, w.prev?{prev:true}:{}));
+  });
+  q.extras=out.slice(0, EXTRA_MAX); return q.extras.length;
+}
+/* 포인트 색 후보와 가까운 색 후보를 다시 찾고, 고른 것을 잇는다. q.waitExtras: 색을 다시 찾는 동안 맡아 둔 것 */
+function refreshAccents(q){ if(!q.cx || !q.px) return; const wants=q.waitExtras || extrasWants(q); q.waitExtras=null;
+  try{ q.acc=findAccents(q.px, q.txy, mainLabOf(q), {r:q.r, exclude:q.kbox}); }catch(e){ q.acc=[]; }
+  try{ q.near=findNear(q.px, q.txy, mainLabOf(q), {r:q.r, exclude:q.kbox}); }catch(e){ q.near=[]; } keepExtras(q, wants); }
 /* «내가 본 색»은 주민이 고른 것을 지킨다: 대상을 옮기거나 원 크기를 바꿔 5색을 다시 찾을 때,
    전에 고른 색과 가장 가까운 칸(ΔE00 12 이하)을 그대로 «내가 본 색»으로 잇는다. 없으면 짚은 곳 색으로 두고 알린다 */
 const KEEP_DE = 12;
@@ -1256,29 +1284,27 @@ function restoreMain(q){
   let bi=-1, bd=Infinity; q.cx.clusters.forEach((c,i)=>{ const d=deltaE00(c.lab, q.keepLab); if(d<bd){ bd=d; bi=i; } });
   if(bi>=0 && bd<=KEEP_DE) q.cmain=bi; else q.keepLost=true;
 }
-/* «함께 보인 색»(포인트 색이 없으면 두·세 번째 칸, 있으면 세 번째 칸)은 «내가 본 색»과 가까운 추천 5가지(q.near)에서 고른다.
-   q.csubs = 고른 후보 번호(고른 순서). 자리보다 많이 고르면 먼저 고른 것부터 빠지고, 다시 누르면 뺀다. 고르지 않으면 넣지 않는다 */
-const subSlots = q => 3 - 1 - (accentOf(q) ? 1 : 0);
-function pickSub(q, i){ q.csubs=(q.csubs||[]).filter(x=>q.near && q.near[x]); const k=q.csubs.indexOf(i);
-  if(k>=0){ q.csubs.splice(k,1); return; } q.csubs.push(i); while(q.csubs.length>subSlots(q)) q.csubs.shift(); }
-const subLabsOf = q => (q.near && q.csubs) ? q.csubs.map(i=>q.near[i] && q.near[i].lab).filter(Boolean) : [];
-const subsOf = q => (q.csubs||[]).map(i=>q.near && q.near[i]).filter(Boolean);
-/* 추천을 다시 만들 때(대상·원 크기·«내가 본 색»을 바꿀 때) 고른 «함께 보인 색»은 가장 가까운 새 후보(ΔE00 12 이하)로 잇는다 */
-function keepSubs(q, labs){ const out=[]; (labs||[]).forEach(lab=>{ let bi=-1, bd=Infinity;
-  (q.near||[]).forEach((c,i)=>{ if(out.includes(i)) return; const d=deltaE00(c.lab, lab); if(d<bd){ bd=d; bi=i; } });
-  if(bi>=0 && bd<=KEEP_DE) out.push(bi); }); q.csubs=out; }
+/* 고른 칸의 꼬리말: 고른 순서대로 «✓ 1» «✓ 2». 관리 화면에서 이전 기록을 되살려 미리 고른 칸은 «이전 기록과 가까움» */
+const exTag = (q, k) => exOf(q)[k].prev ? FROM_PREV : '✓ '+(k+1);
+/* «함께 보인 색»: «내가 본 색»과 가까운 추천 5가지(q.near)에서 고른다. 고르지 않으면 넣지 않는다 */
 function vSubRow(q, out){
-  if(!q.cx || !out) return ''; const nr=q.near||[], ml=mainLabOf(q), picked=new Set(out.colors.filter(x=>x.role==='sub').map(x=>x.hex)), n=subSlots(q), mine=(q.csubs||[]).length>0;
-  return `<div class="stack" style="gap:6px" id="spick"><div class="row between"><b class="small">함께 보인 색 <span class="xs muted" style="font-weight:400">${n}개까지</span></b><span class="xs muted">${nr.length?`내가 본 색과 가까운 색 ${nr.length}가지 — 눌러서 골라요`:'가까운 색을 찾지 못했어요'}</span></div>
-    ${nr.length?`<div class="cchips">${nr.map((c,i)=>{ const on=picked.has(c.hex), tag=nearTag(c, ml); return `<button type="button" data-csub="${i}" aria-pressed="${on}" aria-label="함께 보인 색 후보 ${h(c.hex)} ${h(tag)}"><i style="background:${h(c.hex)}"></i><span>${on?(q.subsFromPrev?FROM_PREV:'✓ '+((q.csubs||[]).indexOf(i)+1)):h(tag)}</span></button>`; }).join('')}</div>`:''}
-    ${mine?'':'<p class="xs muted">고르지 않으면 넣지 않아요. 같은 대상의 밝은 쪽·그늘 쪽처럼 함께 남기고 싶은 색이 있으면 골라 주세요.</p>'}</div>`;
+  if(!q.cx || !out) return ''; const nr=q.near||[], ml=mainLabOf(q);
+  return `<div class="stack" style="gap:6px" id="spick"><div class="row between"><b class="small">함께 보인 색</b><span class="xs muted">${nr.length?`내가 본 색과 가까운 색 ${nr.length}가지 — 눌러서 골라요`:'가까운 색을 찾지 못했어요'}</span></div>
+    ${nr.length?`<div class="cchips">${nr.map((c,i)=>{ const k=exAt(q,'near',i), on=k>=0, tag=nearTag(c, ml); return `<button type="button" data-csub="${i}" aria-pressed="${on}" aria-label="함께 보인 색 후보 ${h(c.hex)} ${h(tag)}"><i style="background:${h(c.hex)}"></i><span>${on?exTag(q,k):h(tag)}</span></button>`; }).join('')}</div>`:''}
+    ${exOf(q).length?'':'<p class="xs muted">고르지 않으면 넣지 않아요. 같은 대상의 밝은 쪽·그늘 쪽처럼 함께 남기고 싶은 색이 있으면 골라 주세요.</p>'}</div>`;
 }
 /* 포인트 색을 «직접 짚기»로 고른 동안에는 사진을 눌러도 대상이 옮겨지지 않고 포인트 자리만 바뀐다 */
-const accentTapping = q => !!(q && (q.amode || (q.cacc==='tap' && q.atap)));
-function pickAccent(q, v){ if(v==='none'){ q.cacc=null; q.amode=false; } else if(v==='tap'){ q.amode=true; if(q.atap) q.cacc='tap'; } else { q.cacc=+v; q.amode=false; } }
+const accentTapping = q => !!(q && (q.amode || (exAt(q,'tap')>=0 && q.atap)));
+/* 포인트 색 줄: 후보는 누를 때마다 넣고 빼기, «직접 짚기»는 사진을 짚게 하고(이미 짚었으면 다시 짚기 — 자리는 그대로), «넣지 않기»는 포인트 색(자동·직접)만 뺀다 */
+function pickAccent(q, v){
+  if(v==='none'){ q.extras=exOf(q).filter(e=>e.kind==='near'); q.amode=false; }
+  else if(v==='tap'){ q.amode=true; }
+  else { toggleExtra(q, 'acc', +v); q.amode=false; }
+}
 /* 크게 본 채 짚으면 큰 사진(q.hiPx)에서, 배율만큼 작은 원으로 뽑는다 — 화면에서 보이는 원 크기는 그대로 */
 function tapAccent(q, pt){ const s=zvOf(q).s, hi=(s>1 && q.hiPx) || null;
-  q.atap=Object.assign(tapColor(hi||q.px, pt, hi ? ACCENT.tapR/s : ACCENT.tapR), {x:pt.x, y:pt.y}); q.cacc='tap'; q.amode=false; }
+  q.atap=Object.assign(tapColor(hi||q.px, pt, hi ? ACCENT.tapR/s : ACCENT.tapR), {x:pt.x, y:pt.y}); q.amode=false;
+  const k=exAt(q,'tap'); if(k>=0) delete q.extras[k].prev; else toggleExtra(q, 'tap'); }
 /* ---------- 사진 크게 보기 — 가는 잎줄기·잎맥처럼 작은 곳은 크게 봐야 짚을 수 있다 ----------
    q.zv={s, ox, oy}: 배율과 보이는 자리(틀 너비·높이 단위). 사진 객체에 두어 다시 그려도 그대로 남는다.
    크게 본 동안 한 손가락으로 밀면 옮기고, 짧게 누르면 짚는다. 두 손가락 벌리기·오므리기, ＋·−, 데스크톱은 Ctrl+휠.
@@ -1355,15 +1381,16 @@ function zoomable(wrap, q, opt={}){
 /* «포인트 색» 줄: 자동 후보 칩 + 직접 짚기 + 없음. 식물·나물은 늘 보이고, 나머지 분류는 후보가 있을 때만 */
 function vAccentRow(q, cat){
   if(!q.cx) return ''; const acc=q.acc||[];
-  if(!acc.length && !ACCENT.cats.includes(cat) && q.cacc!=='tap' && !q.amode) return '';
+  const tapK=exAt(q,'tap'), noAcc=!hasAccent(q) && !q.amode;
+  if(!acc.length && !ACCENT.cats.includes(cat) && tapK<0 && !q.amode) return '';
   return `<div class="stack" style="gap:6px" id="apick"><div class="row between"><b class="small">포인트 색</b><span class="xs muted">${acc.length?'작지만 눈에 띄는 색이 있으면 골라 주세요':'자동으로 찾은 후보는 없어요'}</span></div>
-    <div class="cchips">${acc.map((c,i)=>`<button type="button" data-cacc="${i}" aria-pressed="${q.cacc===i}" aria-label="포인트 색 후보 ${h(c.hex)}"><i style="background:${h(c.hex)}"></i><span>${q.cacc===i?PICKED:'후보 '+(i+1)}</span></button>`).join('')}
-      <button type="button" data-cacc="tap" aria-pressed="${q.cacc==='tap'}"><i class="${q.atap?'':'dash'}" ${q.atap?`style="background:${h(q.atap.hex)}"`:''}>${q.atap?'':'＋'}</i><span>${q.atap?'짚은 색 · 다시 짚기':'＋ 직접 짚기'}</span></button></div>
-    <button type="button" class="link" data-cacc="none" aria-pressed="${q.cacc==null && !q.amode}" style="align-self:flex-start;padding:4px">${q.cacc==null && !q.amode?'포인트 색 없음 ✓':'포인트 색 넣지 않기'}</button>
+    <div class="cchips">${acc.map((c,i)=>{ const k=exAt(q,'acc',i); return `<button type="button" data-cacc="${i}" aria-pressed="${k>=0}" aria-label="포인트 색 후보 ${h(c.hex)}"><i style="background:${h(c.hex)}"></i><span>${k>=0?exTag(q,k):'후보 '+(i+1)}</span></button>`; }).join('')}
+      <button type="button" data-cacc="tap" aria-pressed="${tapK>=0}"><i class="${tapK>=0&&q.atap?'':'dash'}" ${tapK>=0&&q.atap?`style="background:${h(q.atap.hex)}"`:''}>${tapK>=0&&q.atap?'':'＋'}</i><span>${tapK>=0&&q.atap?exTag(q,tapK)+' · 다시 짚기':'＋ 직접 짚기'}</span></button></div>
+    <button type="button" class="link" data-cacc="none" aria-pressed="${noAcc}" style="align-self:flex-start;padding:4px">${noAcc?'포인트 색 없음 ✓':'포인트 색 넣지 않기'}</button>
     ${q.amode?'<p class="small" style="color:#A6503F;font-weight:600">사진에서 포인트 색이 있는 곳을 눌러 주세요.</p>'
-      : q.cacc==='tap'&&q.atap?'<p class="xs muted">사진을 다시 누르면 포인트 자리만 옮겨져요. 대상을 옮기려면 «포인트 색 넣지 않기»나 후보를 누른 뒤 사진을 눌러 주세요.</p>':''}</div>`;
+      : tapK>=0&&q.atap?'<p class="xs muted">사진을 다시 누르면 포인트 자리만 옮겨져요. 대상을 옮기려면 «포인트 색 넣지 않기»나 후보를 누른 뒤 사진을 눌러 주세요.</p>':''}</div>`;
 }
-const accMark = (q, c) => { if(!(q && q.cacc==='tap' && q.atap)) return ''; const v=toView(c||null, q.atap); return `<span aria-hidden="true" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #A6503F;background:${h(q.atap.hex)};pointer-events:none"></span>`; };
+const accMark = (q, c) => { if(!(q && exAt(q,'tap')>=0 && q.atap)) return ''; const v=toView(c||null, q.atap); return `<span aria-hidden="true" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #A6503F;background:${h(q.atap.hex)};pointer-events:none"></span>`; };
 
 /* 미리보기(약 400px) 픽셀 읽기 */
 async function previewPixels(blob, max){
@@ -1374,14 +1401,15 @@ async function previewPixels(blob, max){
 }
 /* 사진 p에서 짚은 대상(p.txy) 둘레의 색을 찾아 p.cx(5색)·p.cmain(내가 본 색: 군집 번호 또는 'point')에 둔다 */
 async function findColors(p){
-  const pt=p.txy, keepTap=(p.cacc==='tap' && p.atap) ? p.atap : null;
-  p.cx=null; p.cmain=null; p.cerr=false; p.acc=[]; p.cacc=null; p.atap=null; p.amode=false;
+  /* 고른 «더 남기는 색»은 Lab으로 맡아 두었다가(p.waitExtras) 후보를 다시 찾은 뒤 잇는다. 직접 짚은 색은 고른 동안에만 남긴다 */
+  const pt=p.txy, wants=p.waitExtras || extrasWants(p);
+  p.cx=null; p.cmain=null; p.cerr=false; p.acc=[]; p.extras=[]; p.waitExtras=wants; p.amode=false; if(!wants.some(w=>w.kind==='tap')) p.atap=null;
   try{ const px=await previewPixels(p.full||p.sblob||p.blob), ex=extractColors(px, pt, p.r, {dropLabs:p.drop}), ts=p.ts||1;
     if(ts>1){ const hi=await hiPixels(p); if(hi) refinePoint(ex, hi, pt, ts); }   /* 크게 본 채 짚었으면 짚은 점은 큰 사진에서 */
-    if(p.txy===pt){ p.px=px; p.cx=ex; p.cmain=ex.pick; restoreMain(p); if(keepTap){ p.atap=keepTap; p.cacc='tap'; } refreshAccents(p); } }
+    if(p.txy===pt){ p.px=px; p.cx=ex; p.cmain=ex.pick; restoreMain(p); refreshAccents(p); } }
   catch(e){ if(p.txy===pt) p.cerr=true; }
 }
-const draftColors = (p, photo) => (p && p.txy && p.cx && p.cmain!=null) ? buildColors(p.cx, p.cmain, {photo, x:p.txy.x, y:p.txy.y, r:p.r, z:p.ts}, accentOf(p), subsOf(p), p.near) : null;
+const draftColors = (p, photo) => (p && p.txy && p.cx && p.cmain!=null) ? buildColors(p.cx, p.cmain, {photo, x:p.txy.x, y:p.txy.y, r:p.r, z:p.ts}, extrasOut(p), p.near) : null;
 /* 정사각 카드로 자를 때 가운데가 아니라 짚은 대상을 기준으로 */
 const focusStyle = f => { f=okXY(f); return f ? ` style="object-position:${(f.x*100).toFixed(1)}% ${(f.y*100).toFixed(1)}%"` : ''; };
 /* 3색 띠 (내가 본 색 2 : 함께 보인 색 1 : 1) */
@@ -1393,7 +1421,8 @@ const ROLE_KO = {main:'내가 본 색', accent:'포인트 색', sub:'함께 보�
 const roleOf = (x,i) => ROLE_KO[x.role] ? x.role : (i ? 'sub' : 'main');
 /* 고르는 화면의 «저장될 색»: 띠 조각마다 아래에 작은 글자(내가 본 색 · 포인트 · 함께 1 · 함께 2). 제목 오른쪽에는 몇 가지를 골랐는지 */
 function savedBand(out, ht){
-  const cs=(out&&out.colors)||[]; let k=0; const tag=(x,i)=>{ const r=roleOf(x,i); return r==='main' ? '내가 본 색' : r==='accent' ? '포인트' : '함께 '+(++k); };
+  /* 실제 들어간 역할대로: 내가 본 색 / 포인트 / 포인트 2 / 함께 / 함께 2 */
+  const cs=(out&&out.colors)||[], n={}; const tag=(x,i)=>{ const r=roleOf(x,i); if(r==='main') return '내가 본 색'; n[r]=(n[r]||0)+1; return (r==='accent'?'포인트':'함께')+(n[r]>1?' '+n[r]:''); };
   return `<div class="row between"><b class="small">저장될 색</b><span class="xs muted">${cs.length}/3 골랐어요</span></div>
     <div class="sband">${cs.map((x,i)=>`<span style="flex:${i?1:2}"><i style="height:${ht||30}px;background:${h(x.hex)}"></i><em>${tag(x,i)}</em></span>`).join('')}</div>`;
 }
@@ -1405,7 +1434,8 @@ function colorBlock(c, plain){
   const pct=x=>x.share!=null?` · ${Math.round(x.share*100)}%`:'';
   return `<div class="cblock"><div class="row between"><b>이 기록의 색</b>${calTag(c, plain)}</div>
     ${colorBand(c, 44)}
-    <div class="clabs">${cs.map((x,i)=>{ const role=roleOf(x,i); return `<span style="flex:${i?1:2}"><b>${ROLE_KO[role]}</b><br><span class="xs muted">${h(x.hex)}${role==='accent'?'':pct(x)}</span></span>`; }).join('')}</div>
+    <div class="clabs">${(()=>{ const accN=cs.filter((x,i)=>roleOf(x,i)==='accent').length; let a=0;   /* 포인트 색이 둘이면 «포인트 색 1 · 포인트 색 2» */
+      return cs.map((x,i)=>{ const role=roleOf(x,i), nm=ROLE_KO[role]+(role==='accent'&&accN>1?' '+(++a):''); return `<span style="flex:${i?1:2}"><b>${nm}</b><br><span class="xs muted">${h(x.hex)}${role==='accent'?'':pct(x)}</span></span>`; }).join(''); })()}</div>
     <p class="xs muted">${plain?'색 잣대 없이 찍은 기록이라 보정하지 않아요. 사진 그대로의 색이에요.':c.calibrated?'키링에 견주어 보정한 색이에요.':'사진 그대로의 색이에요. 색 잣대 보정이 끝나면 «보정됨»으로 바뀌고 숫자가 조금 달라질 수 있어요.'}</p></div>`;
 }
 /* 색을 뽑은 곳: 짚은 점(작은 원)과 둘레(점선 원). 사진 폭·높이를 알아야 원이 동그랗게 그려진다 */
@@ -1421,8 +1451,8 @@ function vColorPick(p, photo, cat){
   const cl=p.cx.clusters, out=draftColors(p, photo);
   /* 꼭 골라야 하는 것(내가 본 색)만 펼쳐 두고, 포인트 색·함께 보인 색은 «색 더 남기기 (선택)»에 접어 둔다.
      이미 골라 둔 것이 있으면 열어 두고, 주민이 여닫은 상태는 사진 객체(p.moreOpen)에 기억한다. 접혀 있어도 고른 색은 그대로 저장된다 */
-  const picked = !!accentOf(p) || (p.csubs||[]).length>0 || !!p.amode, open = picked || !!p.moreOpen;
-  const ask = ACCENT.cats.includes(cat) && !accentOf(p) && !p.amode;
+  const nEx=extrasOut(p).length, picked = nEx>0 || !!p.amode, open = picked || !!p.moreOpen;
+  const ask = ACCENT.cats.includes(cat) && !hasAccent(p) && !p.amode;
   const dropped=(p.drop||[]).length;
   return `<div class="stack" style="gap:10px" id="cpick">
     <div class="row between"><b class="small">내가 본 색</b><span class="xs muted">${p.keepLost?'':`짚은 곳 둘레(점선)의 색 ${cl.length}가지`}</span></div>
@@ -1434,7 +1464,7 @@ function vColorPick(p, photo, cat){
     <button type="button" class="link" data-cmain="point" style="align-self:flex-start">${p.cmain==='point'?'✓ 짚은 점의 색 그대로 저장해요':'딱 맞는 색이 없어요 (짚은 점의 색 그대로 저장)'}${p.cmain==='point'?` <i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid var(--line);background:${h(p.cx.point.hex)}"></i>`:''}</button>
     ${savedBand(out, 30)}
     ${ask?`<div class="row between" style="gap:10px"><span class="small">잎맥·줄기처럼 작게 눈에 띄는 색이 있나요?</span><button type="button" class="btn light sm" data-accyes style="flex:none">있어요</button></div>`:''}
-    <details class="card why" id="cmore" ${open?'open':''}><summary><span><b>색 더 남기기 <span class="muted" style="font-weight:400">(선택)</span></b><br><span class="xs muted" style="font-weight:400">포인트 색 · 함께 보인 색, 2가지까지 더</span></span></summary>
+    <details class="card why" id="cmore" ${open?'open':''}><summary><span><b>색 더 남기기 <span class="muted" style="font-weight:400">(선택)</span></b> <span class="xs muted" style="font-weight:400">${nEx}/${EXTRA_MAX} 골랐어요</span><br><span class="xs muted" style="font-weight:400">포인트 색·함께 보인 색 중에서 2가지까지. 어느 줄에서 골라도 돼요</span></span></summary>
       <div class="stack" style="gap:14px;margin-top:12px">${vAccentRow(p, cat)}${vSubRow(p, out)}</div></details>
   </div>`;
 }
@@ -2784,8 +2814,7 @@ function packPhoto(p){
   o.mainPoint = live ? p.cmain==='point' : !!p.keepPoint;
   o.mainLab = live ? (p.cmain==='point' ? p.cx.point.lab : p.cx.clusters[p.cmain].lab) : (p.keepLab||null);
   o.keepLab = live ? (p.keepLab||null) : (p.wasKeep ? p.wasKeep.lab : null); o.keepPoint = live ? !!p.keepPoint : !!(p.wasKeep && p.wasKeep.point);
-  o.subLabs = live ? subLabsOf(p) : (p.waitSubs||[]);
-  o.cacc = live ? (p.cacc==null ? null : p.cacc) : (p.waitAcc==null ? (p.cacc==='tap'?'tap':null) : p.waitAcc);
+  o.extras = live ? extrasWants(p) : (p.waitExtras||[]);   /* 더 남기는 색도 Lab으로 */
   return o;
 }
 const draftHasContent = d => !!(d && d.mode==='new' && (d.category || d.p1 || d.p2 || d.local_name || d.story || d.usage || d.area));
@@ -2816,20 +2845,21 @@ function vSavedCard(){
 }
 function unpackPhoto(o){
   if(!o || !o.blob) return null; const p=Object.assign({}, o);
-  ['mainLab','mainPoint','subLabs'].forEach(k=>delete p[k]);
-  p.url=URL.createObjectURL(o.blob); p.cx=null; p.cmain=null; p.px=null; p.hiPx=null; p.near=[]; p.acc=[]; p.csubs=[]; p.amode=false; p.cerr=false;
-  /* 색 다시 찾기가 끝나면 Lab에 가장 가까운 칸으로 잇는다(restoreMain·keepSubs). 그 뒤 «기억해 둔 색»은 저장 때의 값으로 되돌린다 */
+  ['mainLab','mainPoint','subLabs','cacc','extras'].forEach(k=>delete p[k]);
+  p.url=URL.createObjectURL(o.blob); p.cx=null; p.cmain=null; p.px=null; p.hiPx=null; p.near=[]; p.acc=[]; p.extras=[]; p.amode=false; p.cerr=false;
+  /* 색 다시 찾기가 끝나면 Lab에 가장 가까운 칸으로 잇는다(restoreMain·keepExtras). 그 뒤 «기억해 둔 색»은 저장 때의 값으로 되돌린다 */
   p.wasKeep={lab:o.keepLab||null, point:!!o.keepPoint}; p.keepLab=o.mainLab||null; p.keepPoint=!!o.mainPoint;
-  p.waitSubs=o.subLabs||[]; p.waitAcc=(typeof o.cacc==='number') ? o.cacc : null; p.cacc=(o.cacc==='tap' && o.atap) ? 'tap' : null; if(p.cacc!=='tap' && !o.atap) p.atap=null;
+  /* 예전 모양(subLabs·cacc)으로 넣어 둔 것도 읽는다 */
+  p.waitExtras = Array.isArray(o.extras) ? o.extras : [].concat(o.cacc==='tap'?[{kind:'tap'}]:[], (o.subLabs||[]).map(lab=>({kind:'near', lab})));
+  if(!p.waitExtras.some(w=>w.kind==='tap')) p.atap=null;
   return p;
 }
 async function recolor(d, p, key){
   if(!p || !p.txy) return; const pt=p.txy;
   await findColors(p); if(S.draft!==d || p.txy!==pt) return;
-  if(p.cx){ if(p.waitSubs && p.waitSubs.length) keepSubs(p, p.waitSubs);
-    if(p.waitAcc!=null && p.acc && p.acc[p.waitAcc]) p.cacc=p.waitAcc;
+  if(p.cx){
     if(p.wasKeep){ p.keepLab=p.wasKeep.lab; p.keepPoint=p.wasKeep.point; } }
-  p.waitSubs=null; p.waitAcc=null; p.wasKeep=null;
+  p.wasKeep=null;
   if(sub()==='new' && steps(d)[d.step-1]===key) render();
   /* 마지막 페이지에 있으면 적던 글은 건드리지 않고 «저장될 색» 띠만 채운다 */
   else if(sub()==='new' && steps(d)[d.step-1]==='words'){ const el=$('#wband'), c=d.p1 ? draftColors(d.p1, 1) : (d.p2 ? draftColors(d.p2, 2) : null); if(el && c) el.innerHTML=savedBand(c, 24); }
@@ -3048,7 +3078,7 @@ function bindDraft(){
   const rf=$('#refit'); if(rf && d.p2) rf.onclick=async ()=>{ const p=d.p2, c=await openFit({url:p.url, w:p.w, h:p.h, crop:p.crop, cancel:true}); if(!c || d.p2!==p) return; p.crop=c; p.zv=null; const cs=await cropPreview(p.blob, c); if(cs) p.sblob=cs; render(); };
   const rt2=$('#retap2'); if(rt2) rt2.onclick=()=>{ if(d.p2){ d.p2.txy=null; d.p2.cx=null; d.p2.cmain=null; d.p2.drop=[]; } render(); };
   document.querySelectorAll('#cpick [data-cmain]').forEach(b=>b.onclick=()=>{ const p=steps(d)[d.step-1]==='p2'?d.p2:d.p1; if(!p||!p.cx) return; const v=b.dataset.cmain; p.cmain = v==='point' ? 'point' : +v; p.keepLost=false; rememberMain(p); refreshAccents(p); render(); });
-  document.querySelectorAll('#spick [data-csub]').forEach(b=>b.onclick=()=>{ const p=steps(d)[d.step-1]==='p2'?d.p2:d.p1; if(!p||!p.cx) return; pickSub(p, +b.dataset.csub); render(); });
+  document.querySelectorAll('#spick [data-csub]').forEach(b=>b.onclick=()=>{ const p=steps(d)[d.step-1]==='p2'?d.p2:d.p1; if(!p||!p.cx) return; toggleExtra(p, 'near', +b.dataset.csub); render(); });
   /* «이 색 빼기»: 그 칸의 색을 빼고 다섯 칸을 다시 채운다. 고른 «내가 본 색»은 가장 가까운 칸으로 잇고(뺀 칸이 그 색이면 새로 고른다), «되돌리기»는 뺀 것을 모두 되살린다 */
   const refind=async (p, keepMain)=>{ const was={lab:p.keepLab, point:p.keepPoint}, pt=p.txy;
     if(keepMain && p.cx && p.cmain!=null){ p.keepPoint = p.cmain==='point'; p.keepLab = p.keepPoint ? p.cx.point.lab : p.cx.clusters[p.cmain].lab; } else if(!keepMain){ p.keepLab=null; p.keepPoint=false; }
@@ -3261,25 +3291,29 @@ async function openRepick(r){
   const d=document.createElement('div'); d.className='sheet';
   d.innerHTML=`<div class="sheet-in rp" role="dialog" aria-modal="true" aria-label="색 다시 짚기"><p class="small muted"><span class="spinner"></span> 원래 사진을 받는 중…</p></div>`;
   document.body.appendChild(d);
-  const q={r:ROI_SIZES[1][0], txy:null, px:null, url:'', kbox:(n===1 && r.keyring_xy && r.keyring_xy.crop) || null, cx:null, cmain:null, acc:[], cacc:null, atap:null, amode:false, cur:null};
+  const q={r:ROI_SIZES[1][0], txy:null, px:null, url:'', kbox:(n===1 && r.keyring_xy && r.keyring_xy.crop) || null, cx:null, cmain:null, acc:[], near:[], extras:[], atap:null, amode:false, cur:null};
   const close=()=>{ d.remove(); if(q.url) URL.revokeObjectURL(q.url); document.removeEventListener('keydown', onKey); };
   const onKey=e=>{ if(e.key==='Escape') close(); };
   try{ const u=await admUrl(r[`photo${n}_path`]); const blob=await (await fetch(u)).blob(); q.blob=blob; q.url=URL.createObjectURL(blob); q.px=await previewPixels(blob); }
   catch(e){ toast('사진을 받지 못했어요. 다시 눌러 주세요.'); close(); return; }
   if(!document.body.contains(d)) return;
-  const calc=()=>{ const keepTap=(q.cacc==='tap' && q.atap) ? q.atap : null;
-    q.cx=extractColors(q.px, q.txy, q.r); if(q.ts>1 && q.hiPx) refinePoint(q.cx, q.hiPx, q.txy, q.ts); q.cmain=q.cx.pick; restoreMain(q); q.cacc=null; q.atap=null; q.amode=false;
-    if(keepTap){ q.atap=keepTap; q.cacc='tap'; } refreshAccents(q); };
+  /* 운영진이 아직 직접 고르지 않았으면(q.prevLive) 원을 옮길 때마다 이전 기록의 색을 다시 찾아 본다 — 원래 자리로 가면 이전 선택이 되살아난다 */
+  const calc=()=>{ q.cx=extractColors(q.px, q.txy, q.r); if(q.ts>1 && q.hiPx) refinePoint(q.cx, q.hiPx, q.txy, q.ts); q.cmain=q.cx.pick; restoreMain(q); q.amode=false;
+    if(q.prevLive) q.waitExtras=q.prevWants; refreshAccents(q); if(q.prevLive) q.exMissed = exOf(q).length < q.prevWants.length; };
   const was=r.colors && r.colors.roi;
   q.txy = (was && (was.photo===2?2:1)===n && okXY(was)) || (n===1 && okXY(r.target_xy)) || {x:0.5, y:0.5};
-  /* 이전 기록의 색을 미리 골라 둔다: «내가 본 색»은 ΔE00 12 이하로 가장 가까운 칸(restoreMain), «함께 보인 색»도 가장 가까운 후보(keepSubs).
+  /* 이전 기록의 색을 미리 골라 둔다: «내가 본 색»은 ΔE00 12 이하로 가장 가까운 칸(restoreMain).
+     더 남긴 색은 from 값대로 되살린다(keepExtras) — tap: 짚은 색 그대로, auto: 가장 가까운 포인트 후보, near: 가장 가까운 가까운-색 후보. 못 찾으면 비운다.
      미리 고른 칸에는 «이전 기록과 가까움»이라고 적어, 운영진이 직접 고른 것과 구분한다. 운영진이 누르면 보통 꼬리말로 바뀐다 */
   const prevCs=((okColors(r.colors)||{}).colors||[]).filter(x=>Array.isArray(x.lab) && x.lab.length===3);
-  const prevMain=prevCs.find((x,i)=>roleOf(x,i)==='main'), prevSubs=prevCs.filter((x,i)=>roleOf(x,i)==='sub').map(x=>x.lab);
+  const prevMain=prevCs.find((x,i)=>roleOf(x,i)==='main');
+  const prevWants=prevCs.map((x,i)=>{ const role=roleOf(x,i); if(role==='main') return null;
+    if(role==='accent' && x.from==='tap'){ if(q.atap) return null; q.atap={hex:x.hex, lab:x.lab, x:okXY(x)?x.x:0.5, y:okXY(x)?x.y:0.5}; return {kind:'tap', prev:true}; }
+    return {kind:role==='accent'?'acc':'near', lab:x.lab, prev:true}; }).filter(Boolean).slice(0, EXTRA_MAX);
   if(prevMain){ q.keepLab=prevMain.lab; q.keepPoint=prevMain.from==='point'; q.mainFromPrev=true; }
+  q.prevWants=prevWants; q.prevLive=prevWants.length>0;
   calc();
-  if(prevSubs.length){ keepSubs(q, prevSubs); q.subsFromPrev=q.csubs.length>0; q.subsMissed=q.csubs.length<prevSubs.length; }
-  const clearPrev=()=>{ q.keepLab=null; q.keepPoint=false; q.keepLost=false; q.mainFromPrev=false; q.subsFromPrev=false; q.subsMissed=false; q.csubs=[]; q.cmain=q.cx.pick; refreshAccents(q); };
+  const clearPrev=()=>{ q.keepLab=null; q.keepPoint=false; q.keepLost=false; q.mainFromPrev=false; q.exMissed=false; q.prevLive=false; q.extras=[]; q.atap=null; q.amode=false; q.cmain=q.cx.pick; refreshAccents(q); };
   const W=q.px.width, H=q.px.height, box=d.querySelector('.sheet-in');
   box.innerHTML=`<div class="row between"><h2 class="h2">색 다시 짚기</h2><button class="link" data-close>닫기 ✕</button></div>
     <p class="small muted">«${h(r.local_name||r.color_name)}» · ${h(n===2?badge2(r, ED[r.edition]):badge1(r, ED[r.edition]))} 사진. 원을 끌거나 원하는 곳을 눌러 옮기면 색을 다시 찾아요.</p>
@@ -3292,8 +3326,8 @@ async function openRepick(r){
   const wrap=box.querySelector('#rpwrap'), roi=box.querySelector('#rproi'), panel=box.querySelector('#rpanel');
   const marks=pt=>{ roi.style.left=(pt.x*100)+'%'; roi.style.top=(pt.y*100)+'%'; roi.style.width=(2*q.r*Math.min(W,H)/W*100)+'%'; box.querySelector('#rpacc').innerHTML=accMark(q); };
   const draw=()=>{
-    const out=buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, accentOf(q), subsOf(q), q.near), cl=q.cx.clusters;
-    const fromPrev = q.mainFromPrev || q.subsFromPrev, missed = (q.mainFromPrev && q.keepLost) || q.subsMissed;
+    const out=buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, extrasOut(q), q.near), cl=q.cx.clusters;
+    const fromPrev = q.mainFromPrev || exOf(q).some(e=>e.prev), missed = (q.mainFromPrev && q.keepLost) || q.exMissed;
     panel.innerHTML=`${okColors(r.colors)?`<div class="stack" style="gap:6px"><div class="row between"><b class="small">이전 기록</b><button type="button" class="link" id="rpclear" style="padding:4px" ${fromPrev||missed?'':'disabled'}>이전 선택 비우기</button></div>${colorBand(r.colors, 14)}
         ${missed?'<p class="xs" style="margin:0;color:#A6503F">이전 색과 가까운 칸이 없어 비워 두었어요</p>':''}</div>`:''}
       <div class="row between"><b class="small">내가 본 색</b><span class="xs muted">원 안의 색 ${cl.length}가지 — 둘 칸을 눌러 주세요</span></div>
@@ -3313,7 +3347,7 @@ async function openRepick(r){
     move: e=>{ q.cur=at(e); if(!accentTapping(q)) marks(q.cur); },
     cancel: ()=>{ q.cur=null; marks(q.txy); },
     tap: async e=>{ const c=at(e); q.cur=null; if(zvOf(q).s>1) await hiPixels(q); if(!document.body.contains(d)) return;
-      if(accentTapping(q)) tapAccent(q, c); else { q.txy=c; q.ts=zvOf(q).s; calc(); }
+      if(accentTapping(q)){ q.prevLive=false; q.exMissed=false; tapAccent(q, c); } else { q.txy=c; q.ts=zvOf(q).s; calc(); }
       draw(); } });
   document.addEventListener('keydown', onKey);
   d.addEventListener('click', async e=>{
@@ -3321,12 +3355,12 @@ async function openRepick(r){
     const sz=e.target.closest('[data-rpsize]'); if(sz){ q.r=+sz.dataset.rpsize; box.querySelectorAll('[data-rpsize]').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.rpsize===q.r))); calc(); draw(); return; }
     if(e.target.id==='rpclear'){ clearPrev(); draw(); return; }
     const cm=e.target.closest('[data-cmain]'); if(cm){ q.cmain = cm.dataset.cmain==='point' ? 'point' : +cm.dataset.cmain; q.keepLost=false; q.mainFromPrev=false; rememberMain(q); refreshAccents(q); draw(); return; }
-    const cs=e.target.closest('[data-csub]'); if(cs){ q.subsFromPrev=false; q.subsMissed=false; pickSub(q, +cs.dataset.csub); draw(); return; }
-    const ca=e.target.closest('[data-cacc]'); if(ca){ pickAccent(q, ca.dataset.cacc); draw(); return; }
+    const cs=e.target.closest('[data-csub]'); if(cs){ q.exMissed=false; q.prevLive=false; toggleExtra(q, 'near', +cs.dataset.csub); draw(); return; }
+    const ca=e.target.closest('[data-cacc]'); if(ca){ q.exMissed=false; q.prevLive=false; pickAccent(q, ca.dataset.cacc); draw(); return; }
     if(e.target.id==='rpsave'){
       const b=e.target; b.disabled=true; b.innerHTML='<span class="spinner"></span> 저장 중…';
       const prev = r.colors ? (({prev, ...rest})=>rest)(r.colors) : null;   /* 이전 색(그 안의 더 이전 기록은 빼고)과 고친 시각 */
-      const colors=Object.assign(buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, accentOf(q), subsOf(q), q.near), {by:'staff', at:'target', prev:{colors:prev, at:new Date().toISOString()}});
+      const colors=Object.assign(buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, extrasOut(q), q.near), {by:'staff', at:'target', prev:{colors:prev, at:new Date().toISOString()}});
       const {data, error}=await sb.from('records').update({colors, target_xy:{x:q.txy.x, y:q.txy.y}}).eq('id', r.id).select('colors,target_xy').single();
       if(error || !data){ toast('저장하지 못했어요'+(error?': '+error.message:'')); b.disabled=false; b.textContent='저장하기'; return; }
       Object.assign(r, data); delete S.gallery[S.adm.ed]; close(); toast('색을 다시 짚어 저장했어요'); admReview();
