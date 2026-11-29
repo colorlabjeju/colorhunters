@@ -1381,16 +1381,21 @@ function vColorPick(p, photo, cat){
   if(p.cerr) return `<div class="notice small">색을 찾지 못했어요. 색 없이 올려도 괜찮아요. 다시 하려면 «다시 짚기»를 눌러 주세요.</div>`;
   if(!p.cx) return `<p class="small muted"><span class="spinner"></span> 짚은 곳의 색을 찾고 있어요…</p>`;
   const cl=p.cx.clusters, out=draftColors(p, photo);
+  /* 꼭 골라야 하는 것(내가 본 색)만 펼쳐 두고, 포인트 색·함께 보인 색은 «색 더 남기기 (선택)»에 접어 둔다.
+     이미 골라 둔 것이 있으면 열어 두고, 주민이 여닫은 상태는 사진 객체(p.moreOpen)에 기억한다. 접혀 있어도 고른 색은 그대로 저장된다 */
+  const picked = !!accentOf(p) || (p.csubs||[]).length>0 || !!p.amode, open = picked || !!p.moreOpen;
+  const ask = ACCENT.cats.includes(cat) && !accentOf(p) && !p.amode;
   return `<div class="stack" style="gap:10px" id="cpick">
     <div class="notice small" style="margin:0">${p.keepLost?'처음 고른 색이 새로 짚은 자리에는 없어요. <b>눈으로 본 색</b>에 가장 가까운 칸을 다시 눌러 주세요.':`짚은 곳 둘레(점선)에서 ${cl.length}가지 색을 찾았어요. <b>눈으로 본 색</b>에 가장 가까운 칸을 눌러 주세요.`}</div>
     <p class="xs muted" style="margin:-4px 0 0">화면 밝기를 높이고, 야간 모드·눈 보호 모드는 끄고 골라 주세요</p>
     <div class="cchips">${cl.map((c,i)=>`<button type="button" data-cmain="${i}" aria-pressed="${p.cmain===i}" aria-label="${h(c.hex)} ${Math.round(c.share*100)}%"><i style="background:${h(c.hex)}"></i><span>${p.cmain===i?'내가 본 색':Math.round(c.share*100)+'%'}</span></button>`).join('')}</div>
     <div class="cband" style="height:6px">${cl.map(c=>`<i style="flex:${Math.max(c.share,0.01)};background:${h(c.hex)}"></i>`).join('')}</div>
-    ${vAccentRow(p, cat)}
-    ${vSubRow(p, out)}
+    <button type="button" class="link" data-cmain="point" style="align-self:flex-start">${p.cmain==='point'?'✓ 짚은 점의 색 그대로 저장해요':'딱 맞는 색이 없어요 (짚은 점의 색 그대로 저장)'}${p.cmain==='point'?` <i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid var(--line);background:${h(p.cx.point.hex)}"></i>`:''}</button>
     <div class="row between"><b class="small">저장될 색</b><span class="xs muted">${out&&out.colors.map((x,i)=>ROLE_KO[roleOf(x,i)]).join(' · ')}</span></div>
     ${colorBand(out, 30)}
-    <button type="button" class="link" data-cmain="point" style="align-self:flex-start">${p.cmain==='point'?'✓ 짚은 점의 색 그대로 저장해요':'딱 맞는 색이 없어요 (짚은 점의 색 그대로 저장)'}${p.cmain==='point'?` <i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid var(--line);background:${h(p.cx.point.hex)}"></i>`:''}</button>
+    ${ask?`<div class="row between" style="gap:10px"><span class="small">잎맥·줄기처럼 작게 눈에 띄는 색이 있나요?</span><button type="button" class="btn light sm" data-accyes style="flex:none">있어요</button></div>`:''}
+    <details class="card why" id="cmore" ${open?'open':''}><summary><b>색 더 남기기 <span class="muted" style="font-weight:400">(선택)</span></b></summary>
+      <div class="stack" style="gap:14px;margin-top:12px">${vAccentRow(p, cat)}${vSubRow(p, out)}</div></details>
   </div>`;
 }
 async function takePhoto(file, which){
@@ -2679,7 +2684,7 @@ const areaIsOther = d => !!d.areaOther || (!!d.area && !S.places.some(p=>p.name=
 const SAVE = {days:7, wait:500, t:0, busy:null};
 const saveUid = () => (S.user && S.user.id) || (S.me && S.me.id) || '';
 const saveKey = () => saveUid() + ':' + CUR.slug;
-const PHOTO_KEEP = ['blob','sblob','full','kblob','file','exif','w','h','ow','oh','bytes','sent','type','fromCamera','kxy','txy','kbox','r','ts','crop','zv','atap'];
+const PHOTO_KEEP = ['blob','sblob','full','kblob','file','exif','w','h','ow','oh','bytes','sent','type','fromCamera','kxy','txy','kbox','r','ts','crop','zv','atap','moreOpen'];
 function packPhoto(p){
   if(!p) return null; const o={}; PHOTO_KEEP.forEach(k=>{ if(p[k]!==undefined) o[k]=p[k]; });
   const live = p.cx && p.cmain!=null;
@@ -2947,6 +2952,11 @@ function bindDraft(){
   const rt2=$('#retap2'); if(rt2) rt2.onclick=()=>{ if(d.p2){ d.p2.txy=null; d.p2.cx=null; d.p2.cmain=null; } render(); };
   document.querySelectorAll('#cpick [data-cmain]').forEach(b=>b.onclick=()=>{ const p=steps(d)[d.step-1]==='p2'?d.p2:d.p1; if(!p||!p.cx) return; const v=b.dataset.cmain; p.cmain = v==='point' ? 'point' : +v; p.keepLost=false; rememberMain(p); refreshAccents(p); render(); });
   document.querySelectorAll('#spick [data-csub]').forEach(b=>b.onclick=()=>{ const p=steps(d)[d.step-1]==='p2'?d.p2:d.p1; if(!p||!p.cx) return; pickSub(p, +b.dataset.csub); render(); });
+  /* «색 더 남기기» 여닫기를 기억하고, [있어요]는 열어서 포인트 색으로 데려간다(자동 후보가 없으면 «직접 짚기»를 켠다) */
+  const curP=()=>steps(d)[d.step-1]==='p2'?d.p2:d.p1;
+  const cm=$('#cmore'); if(cm) cm.ontoggle=()=>{ const p=curP(); if(p) p.moreOpen=cm.open; };
+  const ay=document.querySelector('#cpick [data-accyes]'); if(ay) ay.onclick=async ()=>{ const p=curP(); if(!p||!p.cx) return; p.moreOpen=true; if(!(p.acc||[]).length) pickAccent(p, 'tap');
+    await render(); const a=$('#apick')||$('#cmore'); if(a) a.scrollIntoView({behavior:'smooth', block:'center'}); };
   document.querySelectorAll('#apick [data-cacc]').forEach(b=>b.onclick=()=>{ const p=steps(d)[d.step-1]==='p2'?d.p2:d.p1; if(!p||!p.cx) return; pickAccent(p, b.dataset.cacc); render(); });
   const nx=$('#next'); if(nx) nx.onclick=async()=>{
     if(k==='where' && CUR.conditions && !isMemory(d) && await nightLooksWrong(d)){
