@@ -2181,7 +2181,7 @@ function aboutInner(key, eds){
       <dl><dt>질문</dt><dd>${h(e.question||'오늘 동백은 무슨 색인가요?')}</dd><dt>기간</dt><dd>${h(e.period||'11.22 – 12.11')}</dd><dt>준비물</dt><dd>동백 키링<br><span class="small muted">${h(e.tool_where||'카멜리아힐·뚜띠콜로리에서 받아요')}</span></dd>
       ${places.length?`<dt>참여 장소</dt><dd>${places.map(h).join(' · ')}</dd>`:''}
       <dt>참여</dt><dd>별칭만 정하면 누구나 (회원가입 없음)</dd>
-      ${e.reward?`<dt>스탬프</dt><dd>참여 장소 ${places.length||6}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요</dd>`:''}</dl></div>
+      ${e.reward?`<dt>스탬프</dt><dd>참여 장소 ${places.length||10}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요</dd>`:''}</dl></div>
     <div class="card stack" style="gap:10px"><p class="h3">이렇게 기록해요</p>
       <ol class="tips" style="gap:8px"><li><b>키링을 대고 한 장</b> — 대상 바로 옆, 같은 빛 아래에서</li><li><b>키링을 빼고 한 장</b> — 같은 자리에서 바로 이어서 (건너뛸 수 있어요)</li><li><b>가장 가까운 칸 고르기</b> — 키링 30칸 중 대상과 가장 비슷한 칸. 맞는 칸이 없어도 괜찮아요</li><li><b>참여 장소와 이름·이야기</b> — 위치는 휴대폰으로 자동 기록</li></ol>
       <p class="small muted">키링의 색 조각은 실제로 색을 재어 둔 기준색입니다. 함께 찍으면 빛과 휴대폰이 바꾼 색을 되돌려 대상의 색을 숫자로 남길 수 있어요.</p></div>
