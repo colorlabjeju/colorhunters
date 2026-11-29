@@ -56,7 +56,10 @@ main.wide{max-width:1180px}
 .btn.light{border-color:var(--line);color:var(--ink2);font-weight:500}
 .btn.block{width:100%}
 .btn.sm{min-height:44px;font-size:16px;padding:0 14px}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+.autodl dd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.autodl dd .link{flex:none}
+.toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 70px)}
 .link{background:none;border:0;padding:8px 4px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:16px}
 .choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer}
 .choice b{font-size:19px;color:var(--ink)}
@@ -737,6 +740,10 @@ const toolName = (v, note) => !v ? '' : v==='기타' ? TOOLS[v].name+((note||'')
 const toolShort = d => d.keyring==='기타' ? ((d.toolNote||'').trim() || TOOL_WORD) : ((TOOLS[d.keyring]||{}).short || '키링');
 /* 색 잣대 없이 찍은 기록(사진만): 기억 카드가 아닌데 keyring이 비어 있다 → 보정할 기준이 없다 */
 const noTool = r => !!r && !r.is_memory && !r.keyring;
+/* 사진 배지: «① 톤파인더와 함께» «② 톤파인더 없이». 색 잣대 없이 찍은 기록은 «② 사진만». cfg: 그 기록의 미션(색 잣대를 쓰지 않는 미션은 «키링») */
+const recShort = (r, cfg) => ((cfg||CUR).tools) ? toolShort({keyring:r.keyring, toolNote:r.tool_note}) : '키링';
+const badge1 = (r, cfg) => `① ${jo(recShort(r, cfg),'과','와')} 함께`;
+const badge2 = (r, cfg) => noTool(r) ? '② 사진만' : `② ${recShort(r, cfg)} 없이`;
 /* 칸이 있는 색 잣대(톤파인더·컬러칩·키링)는 가운데가 아니라 «찍은 대상과 가장 비슷한 칸»을 짚는다 */
 const toolMatch = d => (TOOLS[d.keyring]||{}).match || '';
 const toolTap = d => (TOOLS[d.keyring]||{}).tap || '키링 가운데';
@@ -787,16 +794,16 @@ const ED = {
     placeLabel:'동네', wordsTitle:'울릉 이름과 이야기', nameQ:'울릉에서는 뭐라고 부르나요?', nameLabel:'울릉 이름', namePh:'예: 명이, 부지깽이',
     nameHint:'따로 부르는 이름이 없으면 보이는 대로 적어도 돼요. 예: 도동항 아침 바다',
     usage:true, usagePh:'예: 봄에 따서 장아찌로 담가요', storyPh:'언제 따서 어떻게 먹는지, 얽힌 기억 무엇이든 한두 문장이면 돼요',
-    /* 분류마다 두 번째 질문을 바꾼다: [질문, 예시, 이야기 칸 예시, 짧은 이름]. 답은 모두 usage 칸에 저장 — 분류로 어떤 질문의 답인지 안다 */
+    /* 분류마다 두 번째 질문을 바꾼다: [질문, 예시, 이야기 칸 예시, 짧은 이름]. 질문과 짧은 이름은 한 짝 — 기록하기·기록 보기·관리·모인 기록이 모두 이 짧은 이름을 쓴다. 답은 모두 usage 칸에 저장 — 분류로 어떤 질문의 답인지 안다 */
     usageBy:{
       '나물·약초':['어디에 쓰나요?','예: 봄에 따서 장아찌로 담가요','언제 따서 어떻게 먹는지, 얽힌 기억 무엇이든 한두 문장이면 돼요','쓰임'],
       '농작물·먹거리':['어떻게 먹나요?','예: 늦가을 호박으로 엿을 고아요','언제 거두어 어떻게 먹는지, 얽힌 기억 무엇이든 한두 문장이면 돼요','먹는 법'],
       '생업 재료':['어디에 쓰나요?','예: 오징어를 덕장에 걸어 말려요','어떤 일에 어떻게 쓰는지, 얽힌 기억 무엇이든 한두 문장이면 돼요','쓰임'],
-      '식물·꽃·열매':['언제 이 색을 볼 수 있나요?','예: 10월, 바닷가 바위틈에 피어요','어디서 자라는지, 얽힌 기억 무엇이든 한두 문장이면 돼요','보이는 때'],
-      '갯바위·해조류':['언제 이렇게 드러나나요?','예: 썰물 때 도동 갯바위에 드러나요','어디서 자라는지, 따거나 쓰는 법, 얽힌 기억 무엇이든 한두 문장이면 돼요','보이는 때'],
+      '식물·꽃·열매':['언제 이 색을 볼 수 있나요?','예: 10월, 바닷가 바위틈에 피어요','어디서 자라는지, 얽힌 기억 무엇이든 한두 문장이면 돼요','볼 수 있는 때'],
+      '갯바위·해조류':['언제 이렇게 드러나나요?','예: 썰물 때 도동 갯바위에 드러나요','어디서 자라는지, 따거나 쓰는 법, 얽힌 기억 무엇이든 한두 문장이면 돼요','드러나는 때'],
       '풍경·지질':['어디서 바라본 풍경인가요?','예: 망향봉 전망대에서 도동항 쪽으로','이곳 이름의 유래, 바위나 땅이 생긴 이야기, 얽힌 기억 무엇이든 한두 문장이면 돼요','바라본 곳'],
-      '바다':['언제 이런 색이 되나요?','예: 바람 잔 아침, 물이 맑을 때','그날의 바다, 이곳 이름의 유래, 얽힌 기억 무엇이든 한두 문장이면 돼요','보이는 때'],
-      '기타':['언제 이 색이 가장 잘 보이나요?','예: 비 온 뒤 지붕 색이 짙어질 때','이곳 이름의 유래나 얽힌 기억, 무엇이든 한두 문장이면 돼요','보이는 때']
+      '바다':['언제 이런 색이 되나요?','예: 바람 잔 아침, 물이 맑을 때','그날의 바다, 이곳 이름의 유래, 얽힌 기억 무엇이든 한두 문장이면 돼요','이런 색이 되는 때'],
+      '기타':['언제 이 색이 가장 잘 보이나요?','예: 비 온 뒤 지붕 색이 짙어질 때','이곳 이름의 유래나 얽힌 기억, 무엇이든 한두 문장이면 돼요','잘 보이는 때']
     },
     conditions:true,
     taps:true,  /* 사진①에서 키링·대상 짚기 (키링 원본 자르기, 색 추출 영역) */
@@ -832,7 +839,7 @@ const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;'
 const pad = n => String(n).padStart(2,'0');
 const fmt = iso => { if(!iso) return '—'; const d=new Date(iso); return `${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const tag = st => { const [t,c]=STATUS[st]||STATUS.pending; return `<span class="tag ${c}">${t}</span>`; };
-function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms); }
+function toast(msg, ms=2600, top=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('top', !!top); t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms); }
 function deviceId(){ let d=localStorage.getItem('ch_device'); if(!d){ d=crypto.randomUUID(); localStorage.setItem('ch_device', d);} return d; }
 const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
 
@@ -2222,7 +2229,7 @@ document.addEventListener('click', async e=>{
 function openRecord(r){
   const d = document.createElement('div'); d.className='sheet';
   /* 사진은 원래 비율 그대로(둘레 띠 없이). 휴대폰은 한 단(사진 → 색 → 글), 넓은 화면은 두 단(사진 왼쪽, 글·색 오른쪽) */
-  const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, cap=k=>k==='keyring'?'① 키링과 함께':'② 키링 없이';
+  const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, cap=k=>k==='keyring'?badge1(r):badge2(r);
   let ps=(r.photos&&r.photos.length)?r.photos.slice():(r.photo?[{kind:'scene',url:r.photo}]:[]);
   const roiKind = roi ? (roi.photo===2?'scene':'keyring') : null;
   if(roiKind) ps.sort((x,y)=>(y.kind===roiKind)-(x.kind===roiKind));   /* 색을 뽑은 사진을 먼저 */
@@ -2485,19 +2492,22 @@ function vRecord(id){
   setTimeout(async ()=>{ for(const k of ['photo1_path','photo2_path']){ if(!r[k]) continue; const {data}=await sb.storage.from(BUCKET).createSignedUrl(r[k],3600); const el=document.querySelector(`[data-ph="${k}"]`); if(!el||!data) continue; const c=k==='photo2_path'?okCrop(r.photo2_crop):null;
       /* ② 사진은 맞춘 틀로 */
       if(c){ const badge=el.querySelector('.badge'); el.className='cropv'; el.style.cssText='border-radius:14px;'+fitStyle(c); el.innerHTML=fitImg(data.signedUrl, c, '')+(badge?`<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700">${h(badge.textContent)}</span>`:''); }
-      else el.innerHTML=`<img src="${h(data.signedUrl)}" alt="">`; } },0);
-  return `<button class="link" onclick="history.back()">← 내 기록</button>
+      else { const badge=el.querySelector('.badge'); el.innerHTML=`<img src="${h(data.signedUrl)}" alt="">`+(badge?badge.outerHTML:''); } } },0);
+  const editing = S.textEdit===r.id && canEditText(r);
+  return `<div><button type="button" class="btn light" data-rback>← 내 기록</button></div>
   <div class="card stack">
     <div class="row between"><h1 class="h2">${h(r.local_name||r.color_name)}</h1>${tag(r.status)}</div>
     ${r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
-    ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">① 키링과 함께</span></div><div class="shot" data-ph="photo2_path"><span class="badge">② 키링 없이</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">① 키링과 함께</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">사진</span></div>`)}
+    ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div>`)}
     ${colorBlock(r.colors, noTool(r))}
-    <dl><dt>분류</dt><dd>${h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:'키링'}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(CUR.placeLabel)}</dt><dd>${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR,r.category).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>이야기</dt><dd>${h(r.story||'—')}</dd><dt>찍은 때</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
-    ${canEditText(r)?(S.textEdit===r.id?vTextForm(r):`<button class="btn light block" id="tedit">✎ ${canEditFields(r)?'고치기 (이름·분류·동네·이야기)':CUR.usage?'이름·쓰임·이야기 고치기':'색 이름·이야기 고치기'}</button>`):''}
+    <dl><dt>분류</dt><dd>${h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:'키링'}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(CUR.placeLabel)}</dt><dd>${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>이야기</dt><dd>${h(r.story||'—')}</dd><dt>찍은 때</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
+    ${editing?vTextForm(r):''}
     <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b><br><span class="small muted">${CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}</span></span></label>
-    ${r.photo2_path&&canEditText(r)?`<button class="btn light block" id="recrop">사진 맞추기 (② 사진의 틀 다시 잡기)</button>`:''}
-    ${canDelete(r)?`<button class="btn light block" id="rdel" style="color:var(--bad-ink)">이 기록 지우기</button>`:''}
-  </div>`;
+    ${editing?'':`<button type="button" class="btn main block" data-rback>← 내 기록으로</button>
+    ${canEditText(r)?'<button class="btn light block" id="tedit">✎ 고치기</button>':''}
+    ${canDelete(r)?'<button type="button" class="link xs muted" id="rdel" style="align-self:center;font-size:13px;color:var(--ink3)">이 기록 지우기</button>':''}`}
+  </div>
+  ${editing?'<div class="actionbar"><div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="tcancel">취소</button><button class="btn main" id="tsave">수정 완료</button></div></div>':''}`;
 }
 /* ---------- 이름(제목)·쓰임·이야기 고치기 ---------- */
 const canEditText = r => r && r.status!=='rejected' && r.status!=='held';
@@ -2529,7 +2539,7 @@ function vTextForm(r){
     <div class="field"><label for="sto2">들려줄 이야기 ${r.is_memory?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto2" class="input" maxlength="1000">${h(t&&t.st!=null?t.st:(r.story||''))}</textarea>
       <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span></div>
     ${r.status==='approved'?'<p class="xs muted">이미 인정된 기록이에요. 고친 내용은 공개 기록에 바로 반영되고, 컬러랩제주가 한 번 더 살펴봐요.</p>':''}
-    <div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn light" id="tcancel">취소</button><button class="btn main" id="tsave">저장하기</button></div>
+    ${r.photo2_path?'<button type="button" class="link" id="recrop" style="align-self:flex-start">사진 맞추기(②) — ② 사진의 틀 다시 잡기</button>':''}
   </div>`;
 }
 async function saveText(id){
@@ -2553,15 +2563,20 @@ async function saveText(id){
   const {data, error}=await sb.from('records').update(upd).eq('id', id).select().single();
   const same = data && data.local_name===ln && (data.story||'')===st && (data.usage||'')===us && (upd.subcat===undefined || (data.subcat||'')===upd.subcat) && (!upd.category || (data.category===upd.category && data.area===upd.area && (upd.light===undefined || (data.light||'')===upd.light) && (data.weather||'')===upd.weather && (data.time_note||null)===upd.time_note));
   if(error || !same){
-    b.disabled=false; b.textContent='저장하기'; toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); return;
+    b.disabled=false; b.textContent='수정 완료'; toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); return;
   }
-  Object.assign(r, data); S.textEdit=null; S.tedit=null; S.gallery={}; render(); toast('고친 내용을 저장했어요');
+  Object.assign(r, data); S.textEdit=null; S.tedit=null; S.gallery={}; render(); window.scrollTo(0,0); toast('고쳤어요', 2000, true);
 }
 document.addEventListener('click', e=>{
   if(!sub().startsWith('rec/')) return;
   const id=sub().slice(4);
   const et=e.target.closest('[data-ewx]');
   if(et && S.tedit){ S.tedit.wx = S.tedit.wx===et.dataset.ewx?'':et.dataset.ewx; document.querySelectorAll('[data-ewx]').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.ewx===S.tedit.wx))); return; }
+  /* «← 내 기록»: 고치는 중이면 한 번 묻고 나간다 */
+  if(e.target.closest('[data-rback]')){
+    if(S.textEdit===id && !confirm('고치던 내용이 있어요. 저장하지 않고 나갈까요?')) return;
+    S.textEdit=null; S.tedit=null; if(NAV>0) history.back(); else go('');
+    return; }
   if(e.target.id==='tedit'){ S.textEdit=id; S.tedit=null; render(); setTimeout(()=>{ const x=$('#ln2'); if(x) x.focus(); },50); }
   else if(e.target.id==='tcancel'){ S.textEdit=null; S.tedit=null; render(); }
   else if(e.target.id==='tsave'){ saveText(id); }
@@ -2761,6 +2776,8 @@ async function recolor(d, p, key){
     if(p.wasKeep){ p.keepLab=p.wasKeep.lab; p.keepPoint=p.wasKeep.point; } }
   p.waitSubs=null; p.waitAcc=null; p.wasKeep=null;
   if(sub()==='new' && steps(d)[d.step-1]===key) render();
+  /* 마지막 페이지에 있으면 적던 글은 건드리지 않고 «저장될 색» 띠만 채운다 */
+  else if(sub()==='new' && steps(d)[d.step-1]==='words'){ const el=$('#wband'), c=d.p1 ? draftColors(d.p1, 1) : (d.p2 ? draftColors(d.p2, 2) : null); if(el && c) el.innerHTML=savedBand(c, 24); }
 }
 function resumeSaved(){
   const rec=S.saved; if(!rec || rec.id!==saveKey()) return; const o=rec.d;
@@ -2781,7 +2798,7 @@ const isMemory = d => d.category==='기억 카드';
 const noRing = d => d.keyring==='없음';
 /* 색 잣대 단계를 넘어가려면: 하나를 골랐고, «기타»면 도구 이름을 적었다 */
 const ringOk = d => !!d.keyring && (d.keyring!=='기타' || !!(d.toolNote||'').trim());
-function steps(d){ if(CUR.chips) return ['what','p1','p2','chip','where','words','check']; return isMemory(d) ? ['what','where','words','check'] : noRing(d) ? ['what','ring','p2','where','words','check'] : ['what','ring','p1','p2','where','words','check']; }
+function steps(d){ if(CUR.chips) return ['what','p1','p2','chip','where','words']; return isMemory(d) ? ['what','where','words'] : noRing(d) ? ['what','ring','p2','where','words'] : ['what','ring','p1','p2','where','words']; }
 
 function vDraft(){
   const d=S.draft; const st=steps(d); const k=st[d.step-1];
@@ -2896,20 +2913,24 @@ function vDraft(){
       <p class="xs muted">지도를 눌러 핀을 옮길 수 있어요. 인터넷이 약해 지도가 안 보이면 ${h(CUR.placeLabel)}만 골라도 됩니다.</p></div>`;
     foot=`<button class="btn main block" id="next" ${whereOk(d)?'':'disabled'}>다음</button>`;
   } else if(k==='words'){
-    const uq=usageQ(CUR, d.category, d.sub);
-    body=`<h1 class="h2">${h(CUR.wordsTitle)}</h1>
+    /* 마지막 페이지: 글을 적고 바로 올린다. 위에는 올릴 사진과 색, 아래에는 앞 단계에서 저절로 채운 것(줄마다 «고치기») */
+    const uq=usageQ(CUR, d.category, d.sub), st2=steps(d), has=x=>st2.includes(x);
+    const cols = d.p1 ? draftColors(d.p1, 1) : (d.p2 ? draftColors(d.p2, 2) : null);
+    const fix = x => has(x) ? ` <button type="button" class="link" data-goto="${x}" style="padding:2px 4px;font-size:14px">고치기</button>` : '';
+    const shots = isMemory(d) ? '' : noRing(d)
+      ? `<div class="shot" style="max-width:50%">${d.p2?`<img src="${h(d.p2.url)}" alt="">`:'<span class="small muted">이전 사진</span>'}</div>`
+      : `<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="">`:'<span class="small muted">이전 사진</span>'}<span class="badge">①</span></div><div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="">`:`<span class="small muted">${d.oldP2?'이전 사진':'건너뜀'}</span>`}<span class="badge">②</span></div></div>`;
+    body=`<h1 class="h2">이름과 이야기를 적고 올려요</h1>
+      ${shots}
+      <div id="wband" class="stack" style="gap:6px">${cols?savedBand(cols, 24):''}</div>
       <div class="field"><label for="ln">${h(CUR.nameQ)} <span style="color:var(--bad-ink)">*</span></label><input id="ln" class="input" maxlength="40" value="${h(d.local_name)}" placeholder="${h(CUR.namePh)}">${CUR.nameHint?`<span class="hint">${h(CUR.nameHint)}</span>`:''}</div>
       ${CUR.usage&&!isMemory(d)?`<div class="field"><label for="us">${h(uq.q)}</label><input id="us" class="input" maxlength="500" value="${h(d.usage)}" placeholder="${h(uq.ph)}"></div>`:''}
       <div class="field"><label for="sto">들려줄 이야기 ${isMemory(d)?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto" class="input" maxlength="1000" placeholder="${h(isMemory(d)?CUR.storyPh:uq.story)}">${h(d.story)}</textarea>
-      <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span></div>`;
-    foot=`<button class="btn main block" id="next" ${wordsOk(d)?'':'disabled'}>다음</button>`;
-  } else if(k==='check'){
-    body=`<h1 class="h2">이렇게 올릴게요</h1>
-      ${isMemory(d)?'':noRing(d)?`<div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="">`:'<span class="small muted">이전 사진</span>'}</div>`:`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="">`:'<span class="small muted">이전 사진</span>'}<span class="badge">①</span></div><div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="">`:`<span class="small muted">${d.oldP2?'이전 사진':'건너뜀'}</span>`}<span class="badge">②</span></div></div>`}
-      <div class="card"><dl><dt>분류</dt><dd>${h(d.category)}${d.sub?' · '+h(d.sub):''}</dd>${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:'키링'}</dt><dd>${h(noRing(d)?(CUR.tools?NO_TOOL:'없음 (사진 한 장)'):toolName(d.keyring, d.toolNote))}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}</dd>`:''}<dt>${h(CUR.placeLabel)}</dt><dd>${h(d.area)}${d.lat?' · 지도 위치 있음':''}</dd>${CUR.conditions&&!isMemory(d)?`<dt>찍은 때</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}</dd>`:''}<dt>${h(CUR.nameLabel)}</dt><dd>${h(d.local_name)}</dd>${CUR.usage&&!isMemory(d)?`<dt>${h(usageQ(CUR,d.category).label)}</dt><dd>${h(d.usage||'—')}</dd>`:''}<dt>이야기</dt><dd>${h(d.story||'—')}</dd></dl></div>
+      <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span></div>
+      <div class="card"><p class="small" style="margin:0 0 6px"><b>자동으로 채운 것</b></p><dl class="autodl"><dt>분류</dt><dd>${h(d.category)}${d.sub?' · '+h(d.sub):''}${fix('what')}</dd>${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:'키링'}</dt><dd>${h(noRing(d)?(CUR.tools?NO_TOOL:'없음 (사진 한 장)'):toolName(d.keyring, d.toolNote))}${fix('ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${h(CUR.placeLabel)}</dt><dd>${h(d.area)} · ${d.lat?'지도 위치 있음':'지도 위치 없음'}${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>찍은 때</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
       <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b><br><span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}</span></span></label>
       ${d.error?`<div class="err">${h(d.error)}</div>`:''}`;
-    foot=`<button class="btn main block" id="submit" ${S.busy?'disabled':''}>${S.busy?`<span class="spinner"></span> 올리는 중…${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?'고쳐서 다시 내기':'제출하기')}</button>`;
+    foot=`<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> 올리는 중…${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?'고쳐서 다시 내기':'제출하기')}</button>`;
   }
   return `${head}<div class="stack" style="gap:14px">${body}</div><div class="actionbar">${foot}</div>
     <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" hidden>`;
@@ -3011,12 +3032,13 @@ function bindDraft(){
     initMap();
   }
   if(k==='words'){
-    const upd=()=>{ d.local_name=$('#ln').value; if($('#us')) d.usage=$('#us').value; d.story=$('#sto').value; $('#next').disabled=!wordsOk(d); };
+    const upd=()=>{ d.local_name=$('#ln').value; if($('#us')) d.usage=$('#us').value; d.story=$('#sto').value; $('#submit').setAttribute('aria-disabled', String(!wordsOk(d))); };
     ['#ln','#us','#sto'].forEach(s=>{ const el=$(s); if(el) el.addEventListener('input', upd); });
-  }
-  if(k==='check'){
+    /* «고치기»: 그 단계로 돌아간다. 적던 글은 draft에 들어 있어 «다음»으로 돌아오면 그대로 있다 */
+    document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{ upd(); const i=steps(d).indexOf(b.dataset.goto); if(i>=0){ d.step=i+1; render(); window.scrollTo(0,0); } });
     $('#dshare').onchange=e=>{ d.share=e.target.checked; };
-    $('#submit').onclick=submitDraft;
+    /* 이름(기억 카드는 이야기도)이 비었으면 올리지 않고 그 칸으로 데려간다 */
+    $('#submit').onclick=()=>{ upd(); if(!wordsOk(d)){ const el=!d.local_name.trim() ? $('#ln') : $('#sto'); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus({preventScroll:true}); } toast(!d.local_name.trim()?'이름을 적어 주세요':'이야기를 적어 주세요'); return; } submitDraft(); };
   }
 }
 function tryGps(silent){
@@ -3205,7 +3227,7 @@ async function openRepick(r){
   const clearPrev=()=>{ q.keepLab=null; q.keepPoint=false; q.keepLost=false; q.mainFromPrev=false; q.subsFromPrev=false; q.subsMissed=false; q.csubs=[]; q.cmain=q.cx.pick; refreshAccents(q); };
   const W=q.px.width, H=q.px.height, box=d.querySelector('.sheet-in');
   box.innerHTML=`<div class="row between"><h2 class="h2">색 다시 짚기</h2><button class="link" data-close>닫기 ✕</button></div>
-    <p class="small muted">«${h(r.local_name||r.color_name)}» · ${n===2?'② 키링 없이':'① 키링과 함께'} 사진. 원을 끌거나 원하는 곳을 눌러 옮기면 색을 다시 찾아요.</p>
+    <p class="small muted">«${h(r.local_name||r.color_name)}» · ${h(n===2?badge2(r, ED[r.edition]):badge1(r, ED[r.edition]))} 사진. 원을 끌거나 원하는 곳을 눌러 옮기면 색을 다시 찾아요.</p>
     <div class="rp-grid">
       <div class="stack" style="gap:8px;min-width:0"><div class="rp-wrap zbox" id="rpwrap" style="aspect-ratio:${W}/${H};width:min(100%, calc(70vh * ${(W/H).toFixed(4)}))"><div class="zin" style="${zinStyle(q)}"><img src="${h(q.url)}" alt="" draggable="false"><span class="rp-roi" id="rproi"></span><span id="rpacc"></span></div>${zbarHtml(q)}</div>
         <p class="xs muted zhint" style="margin:0">${zhintText(q)}</p>
@@ -3273,7 +3295,7 @@ function admDetail(r){
   const ex=r.exif1||{};
   return `<div class="card stack" style="gap:14px">
     <div class="row between"><div><h2 class="h2">${h(r.local_name||r.color_name)}</h2><p class="small muted">${h(A.authors[r.author]||'?')} · ${fmt(r.created_at)}${r.resubmitted_at?' · 보완 후 다시 냄':''}${r.text_edited_at?' · 글 고침 '+fmt(r.text_edited_at):''}${r.fields_edited_at?' · 분류·동네 등 고침 '+fmt(r.fields_edited_at):''}${editedAfterOk(r)?' · <b style="color:var(--warn-ink)">인정 후 고침 — 한 번 더 봐 주세요</b>':''}</p></div>${tag(r.status)}</div>
-    ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">① 색 잣대와 함께 · ${h(toolName(r.keyring, r.tool_note)||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">② 키링 없이 · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
+    ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note)||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
     ${gap!=null&&gap>GAP_WARN_MIN?`<div class="notice small">두 사진 촬영 간격 ${gap}분</div>`:''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
       <dt>찍은 때</dt><dd>${admWhen(r)}</dd><dt>${h(usageQ(ED[A.ed], r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd><dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story||'—')}</dd>
