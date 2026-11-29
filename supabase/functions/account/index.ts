@@ -77,7 +77,10 @@ Deno.serve(async (req) => {
       return out({ ok: true, email: user.email, edition: hit.edition });
     }
 
-    // 2) 개인 링크로 쓰던 사람이 아이디를 만들기 — 기록·역할·동의를 그대로 옮긴다
+    // 2) 임시 계정으로 쓰던 사람이 아이디를 만들기 — 기록·역할·참여·동의를 그대로 옮긴다
+    //  · 울릉: 개인 링크(invites)로 들어온 사람
+    //  · 공개 미션(동백·제주블루스): 초대는 없고 별칭으로 참여(participations)한 사람
+    //  둘 다 없으면 옮길 것이 없으므로 받지 않는다.
     if (action === "upgrade") {
       const me = await caller(req);
       if (!me) return fail("sign_in_first", 401);
@@ -85,11 +88,22 @@ Deno.serve(async (req) => {
       if (!okId(loginId)) return fail("bad_id");
       if (!okPw(b.password)) return fail("weak_password");
       const { data: inv } = await admin.from("invites").select("token, nickname, login_id").eq("user_id", me.id).maybeSingle();
-      if (!inv) return fail("no_invite");
-      if (inv.login_id) return fail("already_has_id");
+      let nickname = inv?.nickname || "";
+      if (inv) {
+        if (inv.login_id) return fail("already_has_id");
+      } else {
+        // 이미 아이디로 로그인한 계정은 다시 만들지 않는다
+        if (!me.is_anonymous) return fail("already_has_id");
+        const { data: parts } = await admin.from("participations").select("nickname, consent_at").eq("user_id", me.id).order("consent_at", { ascending: false });
+        if (!parts || !parts.length) return fail("no_invite");
+        // 별칭: 초대 → 프로필 → 가장 최근에 참여한 미션의 별칭
+        const { data: prof } = await admin.from("profiles").select("nickname").eq("id", me.id).maybeSingle();
+        nickname = prof?.nickname || parts[0].nickname || "";
+      }
       const { data: taken } = await admin.from("invites").select("token").eq("login_id", loginId).maybeSingle();
       if (taken) return fail("id_taken");
-      const user = await createLogin(loginId, b.password as string, inv.nickname || "");
+      // 공개 미션 계정은 invites에 없으므로, 같은 아이디가 이미 있으면 createLogin이 id_taken으로 알린다
+      const user = await createLogin(loginId, b.password as string, nickname);
       const { data: moved, error } = await admin.rpc("link_resident", { p_old: me.id, p_new: user.id, p_login: loginId });
       if (error) { await admin.auth.admin.deleteUser(user.id); throw error; }
       return out({ ok: true, email: user.email, moved });

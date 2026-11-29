@@ -357,7 +357,8 @@ body{font-size:17px;letter-spacing:-.01em;color:var(--ink2)}
 .top #topright a{color:var(--ink);border:1px solid var(--ink);border-radius:0;font-size:13px;letter-spacing:.06em;padding:6px 12px}
 .top #topright{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .top #topright a.who{border-color:var(--line);letter-spacing:0;display:inline-flex;gap:4px;align-items:center}
-.top #topright a.who span{max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.top #topright a.who span,.top #topright span.who span{max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.top #topright span.who{display:inline-flex;font-size:13px;color:var(--ink2);padding:0 2px}
 @media(max-width:560px){.top #topsub{display:none} .top #topright a{padding:6px 9px} .top #topright a.who span{max-width:5.5em}}
 .display{font-family:var(--display);font-size:44px;line-height:1.05;font-weight:500;color:var(--accent);letter-spacing:.01em}
 .section-label{font-family:var(--display);font-size:15px;letter-spacing:.14em;color:var(--ink);margin-top:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -748,8 +749,10 @@ function otherSVG(){
 const NO_TOOL = '없음 (사진만)';
 const toolSVG = v => TF[v] ? tfSVG(TF[v]) : v==='컬러칩' ? chipSVG() : v==='컬러프레임' ? frameSVG() : v==='기타' ? otherSVG() : '';
 /* note: «기타»일 때 주민이 적은 도구 이름 → «기타 색 잣대(흰 종이)» */
-const toolName = (v, note) => !v ? '' : v==='기타' ? TOOLS[v].name+((note||'').trim()?`(${(note||'').trim()})`:'') : TOOLS[v] ? TOOLS[v].name : v+' 키링';
-const toolShort = d => d.keyring==='기타' ? ((d.toolNote||'').trim() || TOOL_WORD) : ((TOOLS[d.keyring]||{}).short || '키링');
+/* cfg: 그 기록의 미션. 색 잣대를 쓰지 않는 미션(동백·제주블루스)의 키링 값은 톤파인더 이름과 같아도 «○○ 키링» */
+const toolName = (v, note, cfg) => !v ? '' : !((cfg||CUR).tools) ? v+' 키링' : v==='기타' ? TOOLS[v].name+((note||'').trim()?`(${(note||'').trim()})`:'') : TOOLS[v] ? TOOLS[v].name : v+' 키링';
+/* 색 잣대를 쓰는 미션(울릉)에서만 도구 이름. 동백·제주블루스의 키링 값(«꽃»·«바다» …)은 톤파인더 이름과 같아도 «키링»이다 */
+const toolShort = d => !CUR.tools ? '키링' : d.keyring==='기타' ? ((d.toolNote||'').trim() || TOOL_WORD) : ((TOOLS[d.keyring]||{}).short || '키링');
 /* 색 잣대 없이 찍은 기록(사진만): 기억 카드가 아닌데 keyring이 비어 있다 → 보정할 기준이 없다 */
 const noTool = r => !!r && !r.is_memory && !r.keyring;
 /* 사진 배지: «① 톤파인더와 함께» «② 톤파인더 없이». 색 잣대 없이 찍은 기록은 «② 사진만». cfg: 그 기록의 미션(색 잣대를 쓰지 않는 미션은 «키링») */
@@ -1597,6 +1600,31 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-rename-top]'
   if(route()!=='') location.hash='#/'; else render();
   setTimeout(()=>{ const n=$('#nickin'); if(n){ n.scrollIntoView({block:'center'}); n.focus(); } }, 250); });
 
+/* ---------- 들어온 미션(ctx) ----------
+   로그인·가입 화면은 주소가 하나(#/login · #/signup)라서, 어느 미션에서 왔는지를 sessionStorage 'ch_ctx'에 적어 두고 제목·돌아갈 곳을 맞춘다.
+   'ulleung' | 'camellia' | 'jejublues' | 'hunters'(아무 정보 없음 — 컬러헌터스 랜딩에서 옴) */
+const CTX_KEY='ch_ctx';
+function ctxHere(){
+  const full=route(), r=sub();
+  if(r.startsWith('about/')){ const k=r.slice(6).split('/')[0]; return ED[k] ? k : 'hunters'; }
+  if(CUR.mode==='public') return CUR.slug;
+  if(full.startsWith('i/') || S.me) return 'ulleung';
+  return 'hunters';
+}
+function setCtx(v){ try{ sessionStorage.setItem(CTX_KEY, v); }catch(e){} }
+function getCtx(){ let v=''; try{ v=sessionStorage.getItem(CTX_KEY)||''; }catch(e){} return (v==='hunters' || ED[v]) ? v : 'hunters'; }
+/* 로그인·가입으로 가는 링크를 누를 때 지금 있는 미션을 적어 둔다 (로그인↔가입 사이를 오갈 때는 그대로) */
+document.addEventListener('click', e=>{ const a=e.target.closest('a[href="#/login"],a[href="#/signup"]'); if(!a) return; const r=sub(); if(r!=='login' && r!=='signup') setCtx(ctxHere()); }, true);
+/* ctx에 맞는 제목·소개 링크 */
+function ctxInfo(){ const c=getCtx(), e=ED[c];
+  return c==='hunters' ? {key:c, name:'컬러헌터스', back:'#/home', backText:'← 컬러헌터스 소개', pub:false}
+    : {key:c, name:e.name, back:'#/about/'+e.about, backText:c==='ulleung' ? '← 울릉색채수집 프로젝트 소개' : `← ${e.name} 소개`, pub:e.mode==='public', home:'#/'+e.base}; }
+/* 아이디로 로그인한 사람인지(익명 아님). 울릉 초대가 없어도(공개 미션 계정) 로그인한 사람이다 */
+const signedIn = () => !!(S.user && !S.user.is_anonymous);
+/* 내 기록이 있는 곳: 울릉 주민이면 울릉, 아니면 참여한 공개 미션 */
+function myHome(){ if(S.me) return '#/'; const k=Object.keys(S.part||{}).find(x=>ED[x]); return k ? '#/'+ED[k].base : ''; }
+/* 로그인·가입을 마친 뒤 갈 곳: ctx의 미션 화면. 정보가 없으면 내 기록이 있는 곳, 그것도 없으면 랜딩 */
+function afterAuth(){ const c=getCtx(); location.hash = (c!=='hunters' && ED[c]) ? '#/'+ED[c].base : (myHome() || '#/home'); }
 const pwField = (id, label, auto, hint) => `<div class="field"><label for="${id}">${label}</label>
   <div style="position:relative"><input id="${id}" class="input" type="password" autocomplete="${auto}" maxlength="72" style="padding-right:64px">
   <button type="button" class="link" data-peek="${id}" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">보기</button></div>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
@@ -1606,9 +1634,10 @@ function busyBtn(b, on, label){ b.disabled=on; b.innerHTML = on ? '<span class="
 function showErr(msg){ const el=$('#accerr'); if(el){ el.textContent=msg; el.hidden=!msg; if(msg) el.scrollIntoView({block:'center', behavior:'smooth'}); } }
 
 function vLogin(){
+  const c=ctxInfo();
   return `<div class="stack" style="gap:14px">
-    <a class="link" href="#/about/ulleung" style="align-self:flex-start">← 울릉색채수집 프로젝트 소개</a>
-    <div class="stack" style="gap:4px"><p class="eyebrow">울릉 색채수집단</p><h1 class="h1">로그인</h1>
+    <a class="link" href="${c.back}" style="align-self:flex-start">${h(c.backText)}</a>
+    <div class="stack" style="gap:4px"><p class="eyebrow">${h(c.name)}</p><h1 class="h1">로그인</h1>
       <p>아이디와 비밀번호로 어느 휴대폰에서나 내 기록을 이어 갈 수 있어요.</p></div>
     ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 누른 뒤 다시 로그인해 주세요.</div>`:''}
     <form id="loginf" class="card stack" style="gap:12px" novalidate>
@@ -1617,11 +1646,14 @@ function vLogin(){
       <div id="accerr" class="err" role="alert" hidden></div>
       <button class="btn main block" id="lgo" type="submit">로그인</button>
     </form>
-    <div class="card stack" style="gap:8px"><p class="h3">처음이에요</p>
+    ${c.pub ? `<div class="card stack" style="gap:8px"><p class="h3">처음이에요</p>
+      <p class="small">${h(c.name)}은 별칭만 정하면 바로 기록할 수 있어요. 아이디는 기록을 올린 뒤에 만들 수 있어요.</p>
+      <a class="btn block" href="${c.home}">별칭으로 참여하기</a></div>`
+    : `<div class="card stack" style="gap:8px"><p class="h3">${c.key==='ulleung'?'처음이에요':'울릉 색채수집단에 처음 참여해요'}</p>
       <p class="small">설명회나 단톡방에서 받은 <b>참여 코드</b>로 아이디를 만들어요.</p>
       <a class="btn block" href="#/signup">참여 코드로 가입하기</a></div>
-    <p class="small muted">예전에 받은 <b>개인 링크</b>로 기록하던 분은 그 링크를 한 번 더 누르면 아이디 만들기 화면이 나와요. 지금까지 올린 기록은 그대로 이어집니다.</p>
-    <p class="small muted">비밀번호를 잊으면 단톡방에 알려 주세요. 관리자가 새 비밀번호를 알려 드려요.</p>
+    ${c.key==='ulleung'?`<p class="small muted">예전에 받은 <b>개인 링크</b>로 기록하던 분은 그 링크를 한 번 더 누르면 아이디 만들기 화면이 나와요. 지금까지 올린 기록은 그대로 이어집니다.</p>
+    <p class="small muted">비밀번호를 잊으면 단톡방에 알려 주세요. 관리자가 새 비밀번호를 알려 드려요.</p>`:''}`}
   </div>`;
 }
 function bindLogin(){
@@ -1630,7 +1662,7 @@ function bindLogin(){
     const id=$('#lid').value, pw=$('#lpw').value;
     if(!normId(id) || !pw){ showErr('아이디와 비밀번호를 적어 주세요.'); return; }
     busyBtn(b, true);
-    try{ await passwordLogin(id, pw); toast('로그인했어요'); location.hash='#/'; render(); processQueue(); }
+    try{ await passwordLogin(id, pw); toast('로그인했어요'); afterAuth(); render(); processQueue(); }
     catch(err){ showErr(err.message); busyBtn(b, false, '로그인'); }
   });
 }
@@ -1638,7 +1670,7 @@ function bindLogin(){
 function vSignup(){
   return `<div class="stack" style="gap:14px">
     <a class="link" href="#/login" style="align-self:flex-start">← 로그인</a>
-    <div class="stack" style="gap:4px"><p class="eyebrow">울릉 색채수집단</p><h1 class="h1">참여 코드로 가입</h1>
+    <div class="stack" style="gap:4px"><p class="eyebrow">${h(ctxInfo().name)}</p><h1 class="h1">참여 코드로 가입</h1>
       <p>한 번만 만들면 어느 휴대폰에서나 아이디로 로그인해요.</p></div>
     <form id="signf" class="card stack" style="gap:12px" novalidate>
       <div class="field"><label for="scode">참여 코드</label><input id="scode" class="input" autocomplete="off" maxlength="20" placeholder="설명회·단톡방에서 받은 코드"></div>
@@ -1668,20 +1700,25 @@ function bindSignup(){
     try{
       await accountCall({action:'signup', code:v('scode'), nickname:v('snick'), real_name:v('sname'), phone:v('sphone'), login_id:id, password:v('spw')});
       await passwordLogin(id, v('spw'));
-      toast('가입했어요. 아이디: '+id, 4000); location.hash='#/'; render();
+      toast('가입했어요. 아이디: '+id, 4000); location.hash='#/'; render();   /* 참여 코드는 울릉 색채수집단의 것 — 가입하면 울릉 화면으로 */
     }catch(err){ showErr(err.message); busyBtn(b, false, '가입하고 시작하기'); }
   });
 }
 
-function vUpgrade(){
-  const n = S.records.length;
+/* 아이디 만들기 — 두 군데서 쓴다.
+   · 울릉: 개인 링크로 들어온 임시 계정이 아이디로 올라설 때
+   · pub: 공개 미션(동백·제주블루스)에 별칭만으로 참여한 사람이 기록을 올린 뒤(#/<base>account). 실명·연락처·참여 코드는 묻지 않는다 */
+function vUpgrade(pub){
+  const n = S.records.length, nick = pub ? ((S.part[CUR.slug]||{}).nickname||'') : (S.me.nickname||'');
   return `<div class="stack" style="gap:14px">
-    <div class="stack" style="gap:4px"><p class="eyebrow">울릉 색채수집단 · 한 번만</p><h1 class="h1">아이디를 만들고, 이름을 정해 주세요</h1>
-      <p>이제 개인 링크 대신 <b>아이디와 비밀번호</b>로 들어와요. 휴대폰을 바꾸거나 다른 브라우저에서 열어도 내 기록이 그대로 보여요.</p></div>
+    ${pub?`<a class="link" href="${homeHref()}" style="align-self:flex-start">← ${h(CUR.name)}</a>`:''}
+    <div class="stack" style="gap:4px"><p class="eyebrow">${pub?h(CUR.name):'울릉 색채수집단'} · 한 번만</p><h1 class="h1">${pub?'아이디 만들기':'아이디를 만들고, 이름을 정해 주세요'}</h1>
+      <p>${pub?'지금은 이 휴대폰·이 브라우저에만 이어져 있어요. <b>아이디와 비밀번호</b>를 만들면 휴대폰을 바꿔도, 다른 미션에 참여해도 기록이 한곳에 모여요.':'이제 개인 링크 대신 <b>아이디와 비밀번호</b>로 들어와요. 휴대폰을 바꾸거나 다른 브라우저에서 열어도 내 기록이 그대로 보여요.'}</p></div>
     ${n?`<div class="ok small">지금까지 올린 기록 <b>${n}건</b>은 새 아이디로 그대로 옮겨져요.</div>`:''}
     <form id="upf" class="card stack" style="gap:12px" novalidate>
-      <div class="field" style="margin:0"><label for="unick">이름 또는 별명 <span style="color:var(--bad-ink)">*</span></label><input id="unick" class="input" maxlength="20" autocomplete="nickname" value="${isNumberNick(S.me.nickname)?'':h(S.me.nickname)}" placeholder="예: 도동 김씨, 나리분지 할머니">
-        <span class="hint">지금은 «${h(S.me.nickname||'')}»(으)로 되어 있어요. 도감에 기록한 사람 이름으로 실려요. 실명이 싫으면 별명으로 적어 주세요.</span></div>
+      ${pub?`<div class="field" style="margin:0"><label for="unick">별칭 <span style="color:var(--bad-ink)">*</span></label><input id="unick" class="input" maxlength="20" autocomplete="nickname" value="${h(nick)}"><span class="hint">공개 기록에 기여자로 표시돼요. 실명은 적지 않아도 됩니다.</span></div>`
+      :`<div class="field" style="margin:0"><label for="unick">이름 또는 별명 <span style="color:var(--bad-ink)">*</span></label><input id="unick" class="input" maxlength="20" autocomplete="nickname" value="${isNumberNick(S.me.nickname)?'':h(S.me.nickname)}" placeholder="예: 도동 김씨, 나리분지 할머니">
+        <span class="hint">지금은 «${h(S.me.nickname||'')}»(으)로 되어 있어요. 도감에 기록한 사람 이름으로 실려요. 실명이 싫으면 별명으로 적어 주세요.</span></div>`}
       ${idField('uid','영문 소문자·숫자 4~20자. 휴대폰 번호(숫자만)도 돼요.')}
       ${pwField('upw','비밀번호','new-password','6자 이상. 숫자만 써도 돼요.')}
       ${pwField('upw2','비밀번호 한 번 더','new-password')}
@@ -1691,24 +1728,32 @@ function vUpgrade(){
     <p class="small muted">아이디와 비밀번호는 종이에 적어 두세요. 이미 아이디를 만들었다면 <a href="#/login" data-logout-to-login>로그인 화면</a>으로 가세요.</p>
   </div>`;
 }
-function bindUpgrade(){
+function bindUpgrade(pub){
   $('#upf').addEventListener('submit', async e=>{
     e.preventDefault(); const b=$('#ugo'); showErr('');
     const id=normId($('#uid').value), pw=$('#upw').value, nick=$('#unick').value.trim();
-    if(nick.length<1 || nick.length>20) return showErr('이름 또는 별명을 1~20자로 적어 주세요.');
+    if(nick.length<1 || nick.length>20) return showErr(pub?'별칭을 1~20자로 적어 주세요.':'이름 또는 별명을 1~20자로 적어 주세요.');
     if(!/^[a-z0-9_]{4,20}$/.test(id)) return showErr(ACC_ERR.bad_id);
     if(pw.length < 6) return showErr(ACC_ERR.weak_password);
     if(pw !== $('#upw2').value) return showErr('두 비밀번호가 달라요. 다시 적어 주세요.');
     busyBtn(b, true);
     try{
+      const ed=CUR, was=pub ? ((S.part[ed.slug]||{}).nickname||'') : '';
       const r = await accountCall({action:'upgrade', login_id:id, password:pw});
       await passwordLogin(id, pw);
+      if(pub){
+        /* 별칭을 바꿨으면 이 미션의 별칭도 바꾼다. 기록·참여는 서버가 새 아이디로 옮겼다 */
+        let nickOk=true; if(nick!==was){ try{ const {data, error}=await sb.rpc('join_edition', {p_edition:ed.slug, p_nickname:nick, p_version:ed.consentVer||''}); if(error) throw error; S.part[ed.slug]=data; }catch(e2){ nickOk=false; } }
+        setCtx(ed.slug);
+        toast(`아이디를 만들었어요${r.moved?` · 기록 ${r.moved}건을 옮겼어요`:''}${nickOk?'':' · 별칭은 바꾸지 못했어요'}`, 4000); location.hash='#/'+ed.base; render(); processQueue();
+        return;
+      }
       let nickOk=true; try{ await saveNick(nick); }catch(e){ nickOk=false; }
       toast(`아이디를 만들었어요${r.moved?` · 기록 ${r.moved}건 옮김`:''}${nickOk?'':' · 이름은 첫 화면에서 다시 정해 주세요'}`, 4000); location.hash='#/'; render(); processQueue();
     }catch(err){ showErr(err.message); busyBtn(b, false, '아이디 만들기'); }
   });
 }
-document.addEventListener('click', async e=>{ if(e.target.closest('[data-logout-to-login]')){ e.preventDefault(); await sb.auth.signOut().catch(()=>{}); ['ch_me','ch_invite'].forEach(k=>localStorage.removeItem(k)); S.user=null; S.me=null; location.hash='#/login'; } });
+document.addEventListener('click', async e=>{ if(e.target.closest('[data-logout-to-login]')){ e.preventDefault(); setCtx(ctxHere()); await sb.auth.signOut().catch(()=>{}); ['ch_me','ch_invite'].forEach(k=>localStorage.removeItem(k)); S.user=null; S.me=null; S.part={}; location.hash='#/login'; } }, true);
 
 /* ================= 데이터 ================= */
 async function loadEdition(){
@@ -1823,20 +1868,22 @@ window.addEventListener('hashchange', ()=>{ NAV++; S.textEdit=S.openEdit||null; 
 function topRight(){
   const r = sub();
   let s='';
-  if(S.me && S.me.role==='admin' && !isAnonUser()) s = r.startsWith('admin') ? `<a href="#/">기록 화면</a>` : `<a href="#/admin">관리</a>`;
-  else if(CUR.mode==='invite' && (!S.me) && r!=='login' && r!=='signup') s = `<a href="#/login">로그인</a>`;
   const about = r.startsWith('about/');
-  /* 아이디로 로그인한 사람은 어느 화면에서나 머리글에서 로그아웃. 주민은 자기 이름을 눌러 바꿀 수 있다 */
-  const authed = !!S.me && !isAnonUser();
+  /* 아이디로 로그인한 사람(세션이 있고 익명이 아님)은 어느 화면에서나 머리글에서 로그아웃. 울릉 초대가 없는 공개 미션 계정도 마찬가지 */
+  const authed = signedIn();
+  if(S.me && S.me.role==='admin' && authed) s = r.startsWith('admin') ? `<a href="#/">기록 화면</a>` : `<a href="#/admin">관리</a>`;
+  else if(!authed && !(CUR.mode==='invite' && S.me) && r!=='login' && r!=='signup' && r!=='account') s = `<a href="#/login">로그인</a>`;
   const outLink = authed ? `<a href="#/" data-logout>로그아웃</a>` : '';
-  if(authed && S.me.role!=='admin' && !about) s += `<a href="#/" class="who" data-rename-top title="이름 바꾸기" aria-label="${h(S.me.nickname||'이름 없음')} — 이름 바꾸기"><span>${h(S.me.nickname||'이름 정하기')}</span> ✎</a>`;
+  /* 이름: 울릉 주민은 눌러서 바꿀 수 있고, 공개 미션에서는 그 미션의 별칭을 보여 준다 */
+  if(CUR.mode==='public'){ const nk=(S.part[CUR.slug]||{}).nickname; if(authed && nk && !about) s += `<span class="who"><span>${h(nk)}</span></span>`; }
+  else if(authed && S.me && S.me.role!=='admin' && !about) s += `<a href="#/" class="who" data-rename-top title="이름 바꾸기" aria-label="${h(S.me.nickname||'이름 없음')} — 이름 바꾸기"><span>${h(S.me.nickname||'이름 정하기')}</span> ✎</a>`;
   s += outLink;
-  /* 로그인 없이 보는 랜딩·미션 소개는 에디토리얼 모양(body.ed) */
+  /* 로그인 없이 보는 랜딩·미션 소개는 에디토리얼 모양(body.ed). 울릉 초대가 없는 사람(공개 미션 계정 포함)에게 울릉 주소는 랜딩 */
   const land = !about && CUR.mode==='invite' && ((!S.me && r!=='login' && r!=='signup') || r==='home');
   document.body.classList.toggle('ed', land || about);
   document.body.classList.toggle('land', land);
   document.documentElement.classList.toggle('about', about);
-  if(land) s = S.me ? `<a class="pill" href="#/">내 기록</a>`+outLink : `<a class="pill" href="#/login">로그인</a>`;
+  if(land){ const mine=myHome(); s = (mine ? `<a class="pill" href="${mine}">내 기록</a>` : '') + (authed ? outLink : (mine ? '' : `<a class="pill" href="#/login">로그인</a>`)); }
   $('#topright').innerHTML = s;
   $('#topnav').innerHTML = land ? [['missions','미션'],['journal','컬러저널'],['archive','둘러보기'],['colors','제주의 색'],['become','소개']].map(([k,t])=>`<button data-scroll="${k}">${t}</button>`).join('') : '';
   $('#topsub').textContent = (hasId() && !about && !land) ? CUR.name : '';
@@ -1854,11 +1901,13 @@ async function render(){
   if(r.startsWith('about/')){ v.innerHTML = await vAbout(r.slice(6)); return; }
   if(CUR.mode==='public'){
     if(!S.part[CUR.slug]){ v.innerHTML = vJoin(); bindJoin(); return; }
+    /* 별칭만으로 참여한 사람이 아이디를 만드는 화면. 이미 아이디가 있으면 미션 홈으로 */
+    if(r==='account'){ if(!isAnonUser()){ go(''); return; } v.innerHTML = vUpgrade(true); bindUpgrade(true); return; }
   } else {
     if(r==='home'){ v.innerHTML = vNoInvite(); return; } // 컬러헌터스 랜딩 — 로그인 여부와 상관없이
-    const permanent = S.me && !isAnonUser();
-    if(r==='login'){ if(permanent){ go(''); return; } v.innerHTML = vLogin(); bindLogin(); return; }
-    if(r==='signup'){ if(permanent){ go(''); return; } v.innerHTML = vSignup(); bindSignup(); return; }
+    const permanent = signedIn();   /* 울릉 주민이든 공개 미션 계정이든, 이미 로그인했으면 로그인·가입 화면을 보여 주지 않는다 */
+    if(r==='login'){ if(permanent){ afterAuth(); return; } v.innerHTML = vLogin(); bindLogin(); return; }
+    if(r==='signup'){ if(permanent){ afterAuth(); return; } v.innerHTML = vSignup(); bindSignup(); return; }
     if(!S.me){ v.innerHTML = vNoInvite(); return; }
     if(isAnonUser()){ v.innerHTML = vUpgrade(); bindUpgrade(); return; }
     if(!S.me.consent_at && S.me.role!=='admin'){ v.innerHTML = vConsent(); bindConsent(); return; }
@@ -2035,7 +2084,7 @@ function vNoInvite(){
     <button data-scroll="missions"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#242A26" stroke-width="1.500"/><circle cx="12" cy="12" r="3.500" fill="none" stroke="#242A26" stroke-width="1.500"/></svg>미션</button>
     <button class="plus" data-scroll="missions"><i aria-hidden="true">＋</i>기록하기</button>
     <button data-scroll="archive"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#242A26" stroke-width="1.500"><path d="M12 21s-6.500-5.800-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.200 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg>둘러보기</button>
-    <a href="${S.me?'#/':'#/login'}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="4" fill="none" stroke="#242A26" stroke-width="1.500"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500" fill="none" stroke="#242A26" stroke-width="1.500"/></svg>${S.me?'내 기록':'로그인'}</a>
+    <a href="${myHome()||'#/login'}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="4" fill="none" stroke="#242A26" stroke-width="1.500"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500" fill="none" stroke="#242A26" stroke-width="1.500"/></svg>${S.me?'내 기록':'로그인'}</a>
   </nav>
 </div>`;
 }
@@ -2314,7 +2363,7 @@ document.addEventListener('click', async e=>{
 function openRecord(r){
   const d = document.createElement('div'); d.className='sheet';
   /* 사진은 원래 비율 그대로(둘레 띠 없이). 휴대폰은 한 단(사진 → 색 → 글), 넓은 화면은 두 단(사진 왼쪽, 글·색 오른쪽) */
-  const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, cap=k=>k==='keyring'?badge1(r):badge2(r);
+  const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, gcfg=ED[sub().slice(6).split('/')[0]]||CUR, cap=k=>k==='keyring'?badge1(r, gcfg):badge2(r, gcfg);
   let ps=(r.photos&&r.photos.length)?r.photos.slice():(r.photo?[{kind:'scene',url:r.photo}]:[]);
   const roiKind = roi ? (roi.photo===2?'scene':'keyring') : null;
   if(roiKind) ps.sort((x,y)=>(y.kind===roiKind)-(x.kind===roiKind));   /* 색을 뽑은 사진을 먼저 */
@@ -2327,7 +2376,7 @@ function openRecord(r){
       ${ps.length?`<div class="rv-ph"><div class="swipe" data-swipe>${ps.map(fig).join('')}</div>
         ${ps.length>1?`<div class="swnav"><button class="btn light" data-sw="-1" aria-label="이전 사진">‹</button><span class="small muted" data-swn>1 / ${ps.length} · 옆으로 넘겨 보세요</span><button class="btn light" data-sw="1" aria-label="다음 사진">›</button></div>`:''}</div>`:''}
       <div class="rv-tx">
-        <div class="stack" style="gap:6px"><p class="eyebrow">${h(catText(r))}${r.keyring?' · '+h(toolName(r.keyring, r.tool_note)):''}</p><h2 class="h2">${h(r.name)}</h2>
+        <div class="stack" style="gap:6px"><p class="eyebrow">${h(catText(r))}${r.keyring?' · '+h(toolName(r.keyring, r.tool_note, gcfg)):''}</p><h2 class="h2">${h(r.name)}</h2>
           ${r.status&&r.status!=='approved'?`<p class="small">${tag(r.status)} <span class="muted">컬러랩제주가 아직 확인하지 않은 기록이에요.</span></p>`:''}</div>
         ${col&&col.colors.length?`<div class="rv-col">${colorBlock(col, noTool(r))}${roi?'<p class="xs muted">사진 위 점선이 색을 뽑은 곳이에요.</p>':''}</div>`:''}
         <div class="stack" style="gap:6px">
@@ -2418,6 +2467,7 @@ function vJoin(){
     <label class="check"><input type="checkbox" id="j2"><span><b>위치 정보</b><br><span class="small muted">찍은 장소를 남깁니다. 공개 지도에는 약 100m 단위로 흐리게 표시합니다.</span></span></label>
     <label class="check"><input type="checkbox" id="j3"><span><b>나이</b><br><span class="small muted">만 14세 이상이에요. 14세 미만은 보호자와 함께 참여해 주세요.</span></span></label>
     <div class="notice small">기록은 <b>지금 쓰는 이 휴대폰의 이 브라우저</b>에 이어져요. 다른 기기에서는 내 기록 목록이 보이지 않아요. 이미 올린 기록은 그대로 남습니다.</div>
+    <p class="small muted">이미 아이디가 있다면 <a href="#/login">로그인</a>해서 이어 가세요.</p>
     <div class="actionbar"><button class="btn main block" id="join" disabled>참여하고 기록 시작</button></div>
   </div>`;
 }
@@ -2452,6 +2502,7 @@ function vHome(){
   return `
   <div class="stack" style="gap:4px"><p class="eyebrow">${h(S.edition?S.edition.name:CUR.name)}</p>
     <h1 class="h1">${h(myNick())}${h(CUR.homeTitle)}</h1></div>
+  ${accAsk() && S.records.length>0 && !accLater('home') ? `<div class="notice small row between" id="accbar" style="gap:8px;align-items:center"><span>기록을 내 컬러저널에 남기려면 <a href="${homeHref()}account"><b>아이디 만들기</b></a></span><button type="button" class="link" data-acclater="home" aria-label="닫기" style="flex:none;padding:4px 6px">✕</button></div>` : ''}
   ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}</div>`:''}
   <div class="stats">
     <div class="stat"><b>${c.total}</b><span>올린 기록</span></div>
@@ -3197,6 +3248,10 @@ async function submitDraft(){
     else { d.error='올리지 못했어요: '+(e.message||e)+' — 잠시 뒤 다시 눌러 주세요. 입력한 내용은 그대로 있어요.'; render(); }
   }
 }
+/* 공개 미션에 별칭만으로 참여한 사람(임시 계정)에게 아이디 만들기를 권한다. «나중에»·닫기는 이 탭에서만 기억 */
+const accAsk = () => CUR.mode==='public' && isAnonUser() && !!S.part[CUR.slug];
+const accLater = k => { try{ return sessionStorage.getItem('ch_acc_'+k)==='1'; }catch(e){ return false; } };
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-acclater]'); if(!b) return; try{ sessionStorage.setItem('ch_acc_'+b.dataset.acclater, '1'); }catch(x){} const box=b.closest('#accask,#accbar'); if(box) box.remove(); });
 function vDone(){
   const q=S.lastDone&&S.lastDone.queued;
   return `<div class="card stack" style="gap:14px;text-align:center;padding:28px 18px">
@@ -3204,7 +3259,11 @@ function vDone(){
     <h1 class="h2">${q?'휴대폰에 저장했어요':'제출했어요'}</h1>
     <p>${q?'인터넷이 잡히면 첫 화면에서 «지금 보내기»를 눌러 주세요. 저절로 보내지기도 해요.':'컬러랩제주가 확인한 뒤 인정하거나, 모자란 부분의 보완을 부탁드려요.'}</p>
     <button class="btn main block" id="start">＋ 하나 더 기록하기</button>
-    <a class="btn light block" href="${homeHref()}">내 기록 보기</a></div>`;
+    <a class="btn light block" href="${homeHref()}">내 기록 보기</a></div>
+    ${accAsk() && !accLater('done') ? `<div class="card stack" style="gap:10px" id="accask">
+      <p class="h3">이 기록을 내 컬러저널에 남길까요?</p>
+      <p class="small">지금은 이 휴대폰·이 브라우저에만 이어져 있어요. 아이디를 만들면 휴대폰을 바꿔도, 다른 미션에 참여해도 기록이 한곳에 모여요.</p>
+      <div class="rings" style="grid-template-columns:2fr 1fr"><a class="btn main" href="${homeHref()}account">아이디 만들기</a><button type="button" class="btn light" data-acclater="done">나중에</button></div></div>` : ''}`;
 }
 
 /* ================= 관리자 ================= */
@@ -3384,7 +3443,7 @@ function admDetail(r){
   const ex=r.exif1||{};
   return `<div class="card stack" style="gap:14px">
     <div class="row between"><div><h2 class="h2">${h(r.local_name||r.color_name)}</h2><p class="small muted">${h(A.authors[r.author]||'?')} · ${fmt(r.created_at)}${r.resubmitted_at?' · 보완 후 다시 냄':''}${r.text_edited_at?' · 글 고침 '+fmt(r.text_edited_at):''}${r.fields_edited_at?' · 분류·동네 등 고침 '+fmt(r.fields_edited_at):''}${editedAfterOk(r)?' · <b style="color:var(--warn-ink)">인정 후 고침 — 한 번 더 봐 주세요</b>':''}</p></div>${tag(r.status)}</div>
-    ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note)||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
+    ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note, ED[A.ed])||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
     ${gap!=null&&gap>GAP_WARN_MIN?`<div class="notice small">두 사진 촬영 간격 ${gap}분</div>`:''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
       <dt>찍은 때</dt><dd>${admWhen(r)}</dd><dt>${h(usageQ(ED[A.ed], r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd><dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story||'—')}</dd>
@@ -3557,6 +3616,7 @@ async function boot(){
     await loadEdition().catch(()=>{});
     if(CUR.tool) loadChips(CUR.tool).catch(()=>{});
     if(r.startsWith('i/')){
+      setCtx('ulleung');   /* 초대 링크는 울릉 색채수집단의 것 */
       const {data:{session:cur}} = await sb.auth.getSession();
       if(cur && !cur.user.is_anonymous){
         /* 아이디로 로그인한 상태에서 개인 링크를 열면 그 사람 기록이 내 계정으로 넘어오므로 막는다 */
