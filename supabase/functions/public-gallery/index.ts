@@ -79,7 +79,35 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return json({ error: "method not allowed" }, 405);
   const url = new URL(req.url);
   const edition = url.searchParams.get("edition") ?? "";
-  if (!/^[a-z][a-z0-9]{1,23}$/.test(edition)) return json({ error: "bad edition" }, 400);
+  const SLUG = /^[a-z][a-z0-9]{1,23}$/;
+
+  // 요약 모드(?summary=1): 랜딩 지도용. 기록 대신 미션마다 {edition, total, last_at, colors, colors_at}만 내보낸다.
+  //  · 공개 범위는 바깥(누구나)과 똑같다: 인정 + 공개 동의 + 운영진 «공개 선정». 로그인 여부와 상관없이 늘 이 범위(수집단 모드와 섞지 않는다).
+  //  · colors: 최근 순 24건의 «내가 본 색»(colors.colors[0].hex). colors_at은 그 기록이 올라온 때(여러 미션의 색을 최근 순으로 합칠 때 쓴다).
+  //  · ?edition=<slug> 이면 객체 하나, ?editions=a,b,c 이면 배열. 10분 캐시.
+  if (url.searchParams.get("summary") === "1") {
+    const many = url.searchParams.get("editions");
+    const slugs = (many != null ? many.split(",") : [edition]).map((x) => x.trim()).filter(Boolean);
+    if (!slugs.length || slugs.length > 8 || !slugs.every((x) => SLUG.test(x))) return json({ error: "bad edition" }, 400);
+    const sbs = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const pub = (q: any, slug: string) => q.eq("edition", slug).eq("share", true).eq("status", "approved").eq("public_pick", true);
+    const one = async (slug: string) => {
+      const { count, error: e1 } = await pub(sbs.from("records").select("id", { count: "exact", head: true }), slug);
+      const { data, error: e2 } = await pub(sbs.from("records").select("created_at,colors"), slug).order("created_at", { ascending: false }).order("id").limit(24);
+      if (e1 || e2) throw new Error("load failed");
+      const rows = data ?? [], colors: string[] = [], colors_at: string[] = [];
+      rows.forEach((r: any) => { const hex = r.colors?.colors?.[0]?.hex; if (HEX.test(hex ?? "")) { colors.push(String(hex).toUpperCase()); colors_at.push(r.created_at); } });
+      return { edition: slug, total: count ?? 0, last_at: rows[0]?.created_at ?? null, colors, colors_at };
+    };
+    try {
+      const out = await Promise.all(slugs.map(one));
+      return json(many != null ? out : out[0], 200, { "Cache-Control": "public, max-age=600" });
+    } catch (_e) {
+      return json({ error: "load failed" }, 500);
+    }
+  }
+
+  if (!SLUG.test(edition)) return json({ error: "bad edition" }, 400);
   // 나눠 받기: limit(1~100)·offset. limit이 없으면 예전 화면처럼 한 번에 300건까지. category로 분류 하나만 고를 수 있다
   const int = (k: string) => { const v = url.searchParams.get(k); return v != null && /^\d{1,6}$/.test(v) ? parseInt(v, 10) : null; };
   const limit = int("limit") != null ? Math.min(100, Math.max(1, int("limit")!)) : 300;

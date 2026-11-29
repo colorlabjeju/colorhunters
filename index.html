@@ -543,6 +543,18 @@ main.land{max-width:none;padding:0;gap:0}
 .spot{position:absolute;width:0;height:0;font-family:var(--font);color:var(--e-ink);line-height:1.3;white-space:nowrap}
 .spot i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#B9BBB3;box-shadow:0 0 0 2px #FBFAF7}
 .spot.live i{left:-6px;top:-6px;width:12px;height:12px;background:var(--e-green)}
+#lmap a.spot{display:block;width:0;height:0;padding:0;border:0;border-radius:0;background:none;min-height:0;text-decoration:none;color:var(--e-ink);cursor:pointer}
+a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+/* 색 고리: 기록이 쌓인 핀. --d = 지름(건수에 따라 22·28·34px). 가운데는 바탕색으로 비워 고리로 보이게 */
+.spot.cring i{left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);box-shadow:0 0 0 2px #FBFAF7,0 1px 4px rgba(0,0,0,.18)}
+.spot.cring i::after{content:'';position:absolute;left:50%;top:50%;width:calc(var(--d)*.4);height:calc(var(--d)*.4);transform:translate(-50%,-50%);border-radius:50%;background:#FBFAF7}
+.spot.live.cring span{left:calc(var(--d)/2 + 10px)}
+/* 울릉도처럼 지도 위쪽 끝에 있는 핀: 고리가 커져도 이름이 잘리거나 옆 지역 이름과 겹치지 않게, 이름을 고리 아래(동해 쪽 빈 자리)에 오른쪽 맞춤으로 둔다 */
+.spot.live.left.cring span{left:auto;right:calc(var(--d)/-2 - 2px);bottom:auto;top:calc(var(--d)/2 + 5px)}
+#lrecent{margin-top:4px}
+#lrecent .cband{border-radius:4px;overflow:hidden}
+.L-legend i.cring{width:14px;height:14px;position:relative}
+.L-legend i.cring::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:50%;background:#fff}
 .spot span{position:absolute;display:flex;flex-direction:column}
 .spot b{font-size:15px;font-weight:600}
 .spot small{font-size:12px;color:var(--e-ink2)}
@@ -1890,8 +1902,9 @@ const LAND_PICK = ['C02','C05','C11','C14','C21','C26']; /* 먼저 보이는 6�
 const LAND_MOOD = ['#E2C987','#C8AE71','#A9772F','#7A5A33','#5E6B3A'];
 /* 지도: 미션이 열린 곳과 준비 중인 곳. 건수는 공개 기록이 쌓이면 붙인다. */
 const LAND_SPOTS = [
-  {n:'제주', s:'동백 · 제주블루스 진행 중', at:[33.38,126.55], live:true},
-  {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true},
+  /* editions: 이 핀에 모이는 미션들(요약을 합친다). to: 핀을 누르면 가는 미션 소개 */
+  {n:'제주', s:'동백 · 제주블루스 진행 중', at:[33.38,126.55], live:true, editions:['camellia','jejublues'], to:'camellia'},
+  {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung'},
   {n:'태백', s:'(곧 열림)', at:[37.164,128.986], up:true},
   {n:'홍성', s:'(곧 열림)', at:[36.601,126.661]},
   {n:'안동', s:'(곧 열림)', at:[36.568,128.729]},
@@ -1957,8 +1970,10 @@ function vNoInvite(){
       <p class="note">확인을 거친 기록은 각 미션의 «모인 기록»에 차례로 쌓입니다.</p>
     </div>
     <div class="L-mapbox">
-      <div id="lmap" role="img" aria-label="미션이 열린 지역 지도: 제주, 울릉도. 곧 열리는 지역: 태백, 홍성, 안동, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map(p=>`<span class="spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}" style="${landSpotPos(p.at)}"><i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span></span>`).join('')}</div></div>
-      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
+      <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도. 곧 열리는 지역: 태백, 홍성, 안동, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
+        return p.to ? `<a class="${cls}" data-spot="${i}" href="#/about/${h(p.to)}" style="${landSpotPos(p.at)}">${inner}</a>` : `<span class="${cls}" style="${landSpotPos(p.at)}">${inner}</span>`; }).join('')}</div></div>
+      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 공개된 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
+      <div id="lrecent" hidden><p class="xs" style="margin:0 0 6px;color:var(--e-ink2)">최근 모인 색</p><div class="cband" style="height:14px"></div></div>
     </div>
   </div></section>
 
@@ -1994,7 +2009,47 @@ function vNoInvite(){
   </nav>
 </div>`;
 }
-function fillLand(){ fillLandColors(); }
+function fillLand(){ fillLandColors(); fillLandMap(); }
+/* ---------- 랜딩 지도: 기록이 쌓인 핀은 «색 고리»로 ----------
+   public-gallery?summary=1 로 미션마다 {total, last_at, colors, colors_at}를 한 번 받아(10분 캐시), 핀의 미션들을 합쳐 그린다.
+   받지 못하면 지금 모양(초록 점 · «진행 중») 그대로 둔다 */
+/* 색 고리: 조각 사이에 1px쯤의 흰 선을 둔 conic-gradient. d: 지름(px) */
+function landRing(cs, d){
+  const n=cs.length; if(!n) return ''; if(n===1) return cs[0];
+  const gap=Math.min(360/n*0.3, 360/(Math.PI*d)), seg=360/n, out=[];
+  cs.forEach((c,i)=>{ const a=i*seg, b=a+seg-gap; out.push(`${c} ${a.toFixed(2)}deg ${b.toFixed(2)}deg`, `#fff ${b.toFixed(2)}deg ${(a+seg).toFixed(2)}deg`); });
+  return `conic-gradient(${out.join(',')})`;
+}
+const landRingSize = t => t>=50 ? 34 : t>=10 ? 28 : 22;
+let LAND_SUM=null;
+async function landSummary(){
+  if(LAND_SUM) return LAND_SUM;
+  const eds=[...new Set(LAND_SPOTS.flatMap(p=>p.editions||[]))];
+  const res=await fetch(`${SUPABASE_URL}/functions/v1/public-gallery?summary=1&editions=${eds.join(',')}`, {headers:{Authorization:`Bearer ${ANON_JWT}`, apikey:ANON_JWT}});
+  if(!res.ok) throw new Error('summary '+res.status);
+  const list=await res.json(); if(!Array.isArray(list)) throw new Error('summary shape');
+  return (LAND_SUM=list);
+}
+async function fillLandMap(){
+  let list; try{ list=await landSummary(); }catch(e){ return; }
+  const map=$('#lmap'); if(!map) return;
+  const by={}; list.forEach(x=>{ if(x && x.edition) by[x.edition]=x; });
+  /* 한 미션의 색과 올라온 때를 [{hex, at}]로 — 여러 미션을 합쳐 최근 순으로 세운다 */
+  const pairs=x=>((x&&x.colors)||[]).filter(c=>HEXOK.test(c||'')).map((hex,i)=>({hex, at:Date.parse(((x.colors_at||[])[i])||x.last_at||0)||0}));
+  const recent=eds=>eds.flatMap(e=>pairs(by[e])).sort((a,b)=>b.at-a.at).map(c=>c.hex);
+  LAND_SPOTS.forEach((p,i)=>{
+    if(!p.editions) return; const el=map.querySelector(`[data-spot="${i}"]`); if(!el) return;
+    const total=p.editions.reduce((t,e)=>t+((by[e]&&+by[e].total)||0), 0); if(!total) return;   /* 0건이면 지금 모양 그대로 */
+    const cs=recent(p.editions).slice(0,12), last=p.editions.map(e=>by[e]&&by[e].last_at).filter(Boolean).sort().pop();
+    const d=landRingSize(total), dot=el.querySelector('i'), sm=el.querySelector('small');
+    if(cs.length){ el.classList.add('cring'); el.style.setProperty('--d', d+'px'); dot.style.background=landRing(cs, d); }
+    const t=last?new Date(last):null;
+    sm.textContent=`기록 ${total}건`+(t && !isNaN(t) ? ` · ${new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul', month:'long', day:'numeric'}).format(t)}` : '');
+    el.setAttribute('aria-label', `${p.n} — ${sm.textContent}. 미션 소개 보기`);
+  });
+  const all=recent(Object.keys(by)).slice(0,30), box=$('#lrecent');
+  if(box && all.length){ box.querySelector('.cband').innerHTML=all.map(c=>`<i style="flex:1;background:${h(c)}"></i>`).join(''); box.querySelector('.cband').setAttribute('aria-label', `최근 모인 색 ${all.length}가지`); box.hidden=false; }
+}
 /* 30색 컬러카드 측색값은 tool_chips에서 읽는다 */
 function inkOn(hex){ const n=parseInt(String(hex).replace('#',''),16); const l=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255; return l>.6 ? '#242A26' : '#fff'; }
 async function fillLandColors(){
