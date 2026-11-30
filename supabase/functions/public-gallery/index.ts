@@ -26,15 +26,19 @@ function cropOf(c: any) {
   if (!v.every((n) => typeof n === "number" && n >= 0 && n <= 1.001) || c.w <= 0 || c.h <= 0) return null;
   return { ratio: c.ratio, x: c.x, y: c.y, w: c.w, h: c.h };
 }
+const labOf = (l: any) => (Array.isArray(l) && l.length === 3 && l.every((n: any) => typeof n === "number" && isFinite(n)) ? l : null);
 function colorsOf(c: any) {
   const list = Array.isArray(c?.colors) ? c.colors.filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 3) : [];
   if (!list.length) return null;
   const at = xy(c.roi);
+  // 방법 v3(두 점 짚기): 화면이 «내가 본 색 + 사진 속 색 2 + 강조색» 띠를 만들 수 있게 v, 사진 속 색(comp), Lab을 함께 내보낸다
+  const v3 = Number(c.v) >= 3;
   return {
     calibrated: c.calibrated === true,
-    // role: main(내가 본 색) · accent(포인트 색) · sub(함께 보인 색). 없거나 모르는 값이면 순서로 정한다
-    colors: list.map((x: any, i: number) => ({ hex: x.hex.toUpperCase(), share: unit(x.share), role: ROLES.has(x.role) ? x.role : (i ? "sub" : "main") })),
+    // role: main(내가 본 색) · accent(포인트 색·강조색) · sub(함께 보인 색). 없거나 모르는 값이면 순서로 정한다
+    colors: list.map((x: any, i: number) => ({ hex: x.hex.toUpperCase(), share: unit(x.share), role: ROLES.has(x.role) ? x.role : (i ? "sub" : "main"), ...(v3 ? { lab: labOf(x.lab) } : {}) })),
     roi: at ? { ...at, photo: c.roi.photo === 2 ? 2 : 1, r: unit(c.roi.r) ?? 0.24 } : null,
+    ...(v3 ? { v: 3, comp: (Array.isArray(c.comp) ? c.comp : []).filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 5).map((x: any) => ({ hex: x.hex.toUpperCase(), lab: labOf(x.lab), share: unit(x.share) })) } : {}),
   };
 }
 
