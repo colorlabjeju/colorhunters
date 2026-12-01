@@ -13,6 +13,8 @@ const cors = {
 };
 // 채취지가 드러나면 안 되는 분류: 동네 이름만 (수집단 안에서도 똑같이)
 const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 카드"]);
+// 색 지도·최근 기록에 «확인 중» 기록까지 보이는 미션 (화면의 ED.*.showPending과 짝). 기록 목록(갤러리) 규칙은 바뀌지 않는다
+const SHOW_PENDING = new Set(["camellia"]);
 
 // 색·짚은 곳은 올린 사람이 보낸 값이라, 모양이 맞는 것만 골라 내보낸다
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -111,24 +113,62 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // 색 지도 모드(?map=1&edition=<slug>): 소개 페이지의 «색 지도»용. 사진 주소 없이 점과 장소만 내보낸다.
-  //  · 공개 범위는 바깥(누구나)과 똑같다: 인정 + 공개 동의 + 운영진 «공개 선정». 로그인 여부와 상관없이 늘 이 범위.
-  //  · points: {id, lat, lng, hex, at, place_id, cat(, area)} — lat·lng는 소수점 셋째 자리(약 100m)로 깎은 값만. 원래 좌표는 내보내지 않는다.
-  //      위치가 없는 기록, 채취지를 숨기는 분류(HIDE_COORDS), 색이 없는 기록은 points에서 뺀다(장소 건수에는 넣는다).
-  //      hex = 기준 색 colors.colors[0](방법 v3의 «내가 본 색»), 없으면 예전 기록의 chip_hex. at = 찍은 때(taken_at), 없으면 올린 때.
-  //      area는 참여 장소가 아닌 곳(place_id 없음)에서 올린 기록에만 — 올린 사람이 적은 곳 이름.
-  //  · places: 미션의 참여 장소마다 {id, name, lat, lng, count, colors(최근 6색), last_at}. 좌표는 editions.places의 값, 없으면 null.
-  //  · 최근 순 3000건까지, 10분 캐시.
-  if (url.searchParams.get("map") === "1") {
+  // 색 지도 모드(?map=1&edition=<slug>)와 최근 기록(?recent=N&edition=<slug>): 소개 페이지의 «색 지도»·«최근 기록»용.
+  //  · 보이는 범위: 보통은 바깥(누구나)과 같다(인정 + 공개 동의 + 운영진 «공개 선정»).
+  //    SHOW_PENDING에 든 미션만 «올린 기록 모두»: 공개 동의한 기록 중 반려를 뺀 것(인정 + 확인 중 + 보완 요청). 로그인 여부와 상관없이 같다.
+  //    어느 미션이 여기에 드는지는 주소가 아니라 이 목록으로만 정한다(화면 ED.*.showPending과 짝).
+  //  · 상태는 approved / pending 두 가지로만 내보낸다(보완 요청도 바깥에는 pending). open = 기록 목록(갤러리)에서 열 수 있는 기록(인정 + 공개 선정).
+  //  · 2분 캐시.
+  const mapMode = url.searchParams.get("map") === "1", recentN = url.searchParams.get("recent");
+  if (mapMode || recentN != null) {
     if (!SLUG.test(edition)) return json({ error: "bad edition" }, 400);
     const sbm = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const all = SHOW_PENDING.has(edition);
+    const scope = (q: any) => { q = q.eq("edition", edition).eq("share", true); return all ? q.in("status", ["approved", "pending", "held"]) : q.eq("status", "approved").eq("public_pick", true); };
     const { data: ed, error: eErr } = await sbm.from("editions").select("places").eq("slug", edition).maybeSingle();
     if (eErr) return json({ error: "load failed" }, 500);
+    const edPlaces: any[] = (Array.isArray(ed?.places) ? ed!.places : []).filter((p: any) => p?.id && p?.name);
+    const hexOf = (r: any) => { const a = r.colors?.colors?.[0]?.hex, b = r.chip_hex; return HEX.test(a ?? "") ? String(a).toUpperCase() : HEX.test(b ?? "") ? String(b).toUpperCase() : null; };
+    const stOf = (r: any) => ({ status: r.status === "approved" ? "approved" : "pending", open: r.status === "approved" && r.public_pick === true });
+    const head = { "Cache-Control": "public, max-age=120" };
+
+    // 최근 기록: 최신 N건(1~12) {id, photo(작은 미리보기 서명 주소), name, category, area, place_name, hex, comp, at(올린 때), status, open}
+    if (!mapMode) {
+      const n = /^\d{1,2}$/.test(recentN ?? "") ? Math.min(12, Math.max(1, parseInt(recentN!, 10))) : 4;
+      const { data, error } = await scope(sbm.from("records")
+        .select("id,status,public_pick,category,local_name,color_name,area,place_id,colors,chip_hex,created_at,photo1_path,photo2_path,photo1_preview,photo2_preview"))
+        .order("created_at", { ascending: false }).order("id").limit(n);
+      if (error) return json({ error: "load failed" }, 500);
+      const rows = data ?? [];
+      // 사진: 작은 미리보기를 먼저(장면 → 키링). 미리보기가 없는 예전 기록만 원래 사진으로 대신한다
+      const thumb = (r: any) => r.photo2_preview || r.photo1_preview || r.photo2_path || r.photo1_path || null;
+      const paths = [...new Set(rows.map(thumb).filter(Boolean))] as string[];
+      const signed: Record<string, string> = {};
+      if (paths.length) {
+        const { data: sg } = await sbm.storage.from("record-photos").createSignedUrls(paths, 60 * 60 * 6);
+        (sg ?? []).forEach((x) => { if (x.path && x.signedUrl) signed[x.path] = x.signedUrl; });
+      }
+      const pname: Record<string, string> = {};
+      edPlaces.forEach((p) => { pname[p.id] = p.name; });
+      const records = rows.map((r: any) => ({
+        id: r.id, photo: signed[thumb(r) ?? ""] ?? null, name: r.local_name || r.color_name, category: r.category,
+        area: r.area, place_name: pname[r.place_id] ?? "", hex: hexOf(r),
+        comp: (Array.isArray(r.colors?.comp) ? r.colors.comp : []).map((x: any) => x?.hex).filter((x: any) => HEX.test(x ?? "")).slice(0, 5).map((x: string) => x.toUpperCase()),
+        at: r.created_at, ...stOf(r),
+      }));
+      return json({ edition, records }, 200, head);
+    }
+
+    // 색 지도: points {id, lat, lng, hex, at, place_id, cat, status, open(, area)} — lat·lng는 소수점 셋째 자리(약 100m)로 깎은 값만. 원래 좌표는 내보내지 않는다.
+    //   색이 없는 기록과 채취지를 숨기는 분류(HIDE_COORDS)는 points에서 뺀다(장소 건수에는 넣는다).
+    //   위치가 없는 기록은 참여 장소(place_id)가 있을 때만 lat·lng를 null로 내보낸다 — 화면이 그 장소 둘레에 놓는다. 둘 다 없으면 뺀다.
+    //   hex = 기준 색 colors.colors[0](방법 v3의 «내가 본 색»), 없으면 예전 기록의 chip_hex. at = 찍은 때(taken_at), 없으면 올린 때.
+    //   area는 참여 장소가 아닌 곳(place_id 없음)에서 올린 기록에만 — 올린 사람이 적은 곳 이름.
+    // places: 미션의 참여 장소마다 {id, name, lat, lng, count, colors(최근 6색), last_at}. 좌표는 editions.places의 값, 없으면 null. 최근 순 3000건까지.
     const rows: any[] = [];
     for (let from = 0; from < 3000; from += 1000) {
-      const { data, error } = await sbm.from("records")
-        .select("id,lat,lng,colors,chip_hex,taken_at,created_at,place_id,category,area")
-        .eq("edition", edition).eq("share", true).eq("status", "approved").eq("public_pick", true)
+      const { data, error } = await scope(sbm.from("records")
+        .select("id,status,public_pick,lat,lng,colors,chip_hex,taken_at,created_at,place_id,category,area"))
         .order("created_at", { ascending: false }).order("id").range(from, from + 999);
       if (error) return json({ error: "load failed" }, 500);
       rows.push(...(data ?? []));
@@ -136,7 +176,6 @@ Deno.serve(async (req: Request) => {
     }
     const num = (v: unknown) => typeof v === "number" && isFinite(v);
     const r3 = (v: number) => Math.round(v * 1000) / 1000;
-    const hexOf = (r: any) => { const a = r.colors?.colors?.[0]?.hex, b = r.chip_hex; return HEX.test(a ?? "") ? String(a).toUpperCase() : HEX.test(b ?? "") ? String(b).toUpperCase() : null; };
     const points: any[] = [];
     const agg: Record<string, { count: number; colors: { hex: string; t: number }[]; last: string | null }> = {};
     rows.forEach((r) => {
@@ -147,16 +186,17 @@ Deno.serve(async (req: Request) => {
         if (hex) a.colors.push({ hex, t });
         if (!a.last || t > (Date.parse(a.last) || 0)) a.last = at;
       }
-      if (!hex || !num(r.lat) || !num(r.lng) || HIDE_COORDS.has(r.category)) return;
-      points.push({ id: r.id, lat: r3(r.lat), lng: r3(r.lng), hex, at, place_id: r.place_id || "", cat: r.category,
+      const has = num(r.lat) && num(r.lng);
+      if (!hex || HIDE_COORDS.has(r.category) || (!has && !r.place_id)) return;
+      points.push({ id: r.id, lat: has ? r3(r.lat) : null, lng: has ? r3(r.lng) : null, hex, at, place_id: r.place_id || "", cat: r.category, ...stOf(r),
         ...(!r.place_id && r.area ? { area: String(r.area).slice(0, 40) } : {}) });
     });
-    const places = (Array.isArray(ed?.places) ? ed!.places : []).filter((p: any) => p?.id && p?.name).map((p: any) => {
+    const places = edPlaces.map((p: any) => {
       const a = agg[p.id];
       return { id: p.id, name: p.name, lat: num(p.lat) && num(p.lng) ? p.lat : null, lng: num(p.lat) && num(p.lng) ? p.lng : null,
         count: a?.count ?? 0, colors: (a?.colors ?? []).sort((x, y) => y.t - x.t).slice(0, 6).map((c) => c.hex), last_at: a?.last ?? null };
     });
-    return json({ edition, points, places }, 200, { "Cache-Control": "public, max-age=600" });
+    return json({ edition, points, places }, 200, head);
   }
 
   if (!SLUG.test(edition)) return json({ error: "bad edition" }, 400);
