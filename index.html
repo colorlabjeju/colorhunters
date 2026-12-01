@@ -648,6 +648,63 @@ a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-o
   .L-tab .plus{color:var(--e-green);font-weight:600}
   .L-tab .plus i{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:var(--e-green);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;line-height:1}
 }
+/* 한영 병기 (ED.*.bilingual인 미션 화면만) — bi(): 한국어 아래 작은 영어 줄, biIn(): 한국어 옆 작은 영어 */
+.bi-en{display:block;font-size:.82em;font-weight:400;color:var(--mute,var(--ink3));line-height:1.35;letter-spacing:0}
+.bi-en.in{display:inline;margin-left:.3em}
+.bub .bi-en{color:rgba(255,255,255,.85);margin-top:2px}.bub.ok .bi-en{color:#2F5B47}
+.stp .bi-en,.btn .bi-en,.tag .bi-en,.chip .bi-en{color:inherit;opacity:.85}
+.bil .autodl dt .bi-en{display:block;margin-left:0}
+/* 소개 페이지 B안 (ED.*.aboutB) — 회색 띠(사진 + 미션 색 «소개» 칸) · 숫자 줄 · 둘러보기 + 기록 격자 */
+.ab.abB{display:block}
+.abB-top{background:#F7F7F7;margin:-18px calc(50% - 50vw) 0;padding:16px 16px 20px}
+.abB-in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+.abB-back{grid-column:1/-1;justify-self:start;margin-bottom:8px}
+.abB-ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:#DDD}
+.abB-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.abB-cap{position:absolute;left:0;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:92%}
+.abB-cap p{margin:0;background:rgba(0,0,0,.64);color:#fff;padding:6px 14px;line-height:1.35}
+.abB-cap .c1 b{font-size:20px;font-weight:700}.abB-cap .c1 span{font-size:13px;margin-left:8px;opacity:.92}
+.abB-cap .c2{font-size:14px}.abB-cap .c2 span{display:block;font-size:12.5px;opacity:.92}
+.abB-about{background:var(--mc,#242A26);color:#fff;padding:22px 20px;display:flex;flex-direction:column;gap:12px}
+.abB-about .abB-h{margin:0;font-size:22px;font-weight:700;color:#fff;font-family:inherit}.abB-about .abB-h span{font-size:15px;font-weight:400;opacity:.9}
+.abB-badge{border:1px solid rgba(255,255,255,.75);padding:4px 10px;font-size:13px;white-space:nowrap;line-height:1.4}
+.abB-ko{margin:0;font-size:16.5px;line-height:1.6;color:#fff}
+.abB-en{margin:0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.9)}
+.abB-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.abB-btns .btn,body.ed .abB-btns .btn{flex:1 1 130px;min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:2px;font-weight:700;background:transparent;border:1px solid #fff;color:#fff}
+.abB-btns .btn.w,body.ed .abB-btns .btn.w{background:#fff;color:#111}
+.abB-nums{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:1px solid var(--e-line,var(--line));margin-top:18px}
+.abB-tab{flex:1 1 100%;font-weight:700;font-size:16px;padding:10px 2px;color:var(--e-ink,var(--ink))}
+.abB-tab span{font-weight:400;font-size:13px;color:var(--e-mute,var(--ink3))}
+.abB-n{flex:1 1 100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;padding:10px 0 12px}
+.abB-n div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.abB-n b{font-size:20px;font-weight:700;color:var(--e-ink,var(--ink));line-height:1.2}
+.abB-n span{font-size:12px;color:var(--e-mute,var(--ink3));line-height:1.3}.abB-n small{display:block;font-size:11px}
+.abB-body{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:20px}
+.abB-side{border-top:4px solid #111;padding-top:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.abB-ex{margin:0;font-weight:700;font-size:17px}.abB-ex span{font-weight:400;font-size:13px;color:var(--e-mute,var(--ink3))}
+.abB-mine{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--e-line,var(--line));text-decoration:none;color:inherit;font-weight:600;background:#fff}
+.abB-list{display:flex;flex-direction:column}
+.abB-list button,.abB-list div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 2px;border:0;border-bottom:1px solid var(--e-line,var(--line2));background:none;font:inherit;font-size:15px;color:inherit;text-align:left;width:100%}
+.abB-list button{cursor:pointer}.abB-list button[aria-pressed=true]{font-weight:700}
+.abB-list i{font-style:normal;color:var(--e-mute,var(--ink3));font-size:13px}
+.abB .ab-fold{display:block}
+.abB-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.abB .ab-fold dl{grid-template-columns:minmax(0,1fr);gap:2px;font-size:15px}.abB .ab-fold dt{margin-top:8px;font-size:13px}.abB .ab-fold dt .bi-en{display:inline;margin-left:.3em}
+.vbadge{position:absolute;left:0;top:0;z-index:1;background:#111;color:#fff;font-size:11px;font-weight:700;padding:3px 7px;line-height:1.4}
+.h3[data-en]::after{content:' ' attr(data-en);font-size:.72em;font-weight:400;color:var(--e-mute,var(--ink3))}
+.bil dd .bi-en{font-size:13px}
+@media(min-width:700px){
+  .abB-top{margin-top:-18px;padding:24px 32px 28px}
+  .abB-in{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .abB-ph{aspect-ratio:auto;min-height:360px}
+  .abB-about{padding:30px 28px}
+  .abB-nums{flex-wrap:nowrap;margin-top:24px}
+  .abB-tab{flex:none;border-bottom:3px solid #111;margin-bottom:-1px;padding:16px 4px;margin-right:28px;display:flex;flex-direction:column;justify-content:center}
+  .abB-n{flex:1}.abB-n b{font-size:24px}.abB-n span{font-size:13px}
+  .abB-body{grid-template-columns:240px minmax(0,1fr);gap:36px;margin-top:28px;align-items:start}
+}
+.ensum{font-size:14px}.ensum summary{cursor:pointer;color:var(--ink3);font-weight:600}.ensum ol{margin:8px 0 0;padding-left:20px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
 </style>
 </head>
 <body>
@@ -768,7 +825,7 @@ const NO_TOOL = '없음 (사진만)';
 const toolSVG = v => TF[v] ? tfSVG(TF[v]) : v==='컬러칩' ? chipSVG() : v==='컬러프레임' ? frameSVG() : v==='기타' ? otherSVG() : '';
 /* note: «기타»일 때 주민이 적은 도구 이름 → «기타 색 잣대(흰 종이)» */
 /* cfg: 그 기록의 미션. 색 잣대를 쓰지 않는 미션(동백·제주블루스)의 키링 값은 톤파인더 이름과 같아도 «○○ 키링» */
-const toolName = (v, note, cfg) => !v ? '' : !((cfg||CUR).tools) ? v+' 키링' : v==='기타' ? TOOLS[v].name+((note||'').trim()?`(${(note||'').trim()})`:'') : TOOLS[v] ? TOOLS[v].name : v+' 키링';
+const toolName = (v, note, cfg) => !v ? '' : !((cfg||CUR).tools) ? (((cfg||CUR).ringName && v===(cfg||CUR).keyring) ? (cfg||CUR).ringName : v+' 키링') : v==='기타' ? TOOLS[v].name+((note||'').trim()?`(${(note||'').trim()})`:'') : TOOLS[v] ? TOOLS[v].name : v+' 키링';
 /* 색 잣대를 쓰는 미션(울릉)에서만 도구 이름. 동백·제주블루스의 키링 값(«꽃»·«바다» …)은 톤파인더 이름과 같아도 «키링»이다 */
 const toolShort = d => !CUR.tools ? '키링' : d.keyring==='기타' ? ((d.toolNote||'').trim() || TOOL_WORD) : ((TOOLS[d.keyring]||{}).short || '키링');
 /* 색 잣대 없이 찍은 기록(사진만): 기억 카드가 아닌데 keyring이 비어 있다 → 보정할 기준이 없다 */
@@ -850,7 +907,12 @@ const ED = {
     foot:'문의: 컬러랩제주 · colorhunting.org', reasons:JB_REASONS, about:'jejublues',
     joinTitle:'오늘의 바다색을 함께 모아요', nickPh:'예: 함덕 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주블루스」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다.'},
   camellia:{slug:'camellia', base:'m/camellia/', mode:'public', name:'제주 동백의 색', cats:CAM_CATS, rings:[], center:[33.36,126.55], zoom:9, consentVer:CAM_CONSENT,
-    tool:'keyring-flower', keyring:'꽃', chips:true, stamps:true,
+    /* 색 잣대는 «동백 키링»(톤파인더 꽃과 같은 규격) 하나 — 고르는 단계(ring)는 없다. 키링이 없으면 ①에서 «사진만»으로.
+       taps: 울릉과 같은 방법 v3(① 고른 칸·대상, ② 사진 속 색). bilingual: 단추는 영어, 주요 정보는 한영. aboutB: 소개 페이지 B안 */
+    tool:'keyring-flower', keyring:'꽃', ringName:'동백 키링', ringFixed:true, chips:false, taps:true, conditions:true, stamps:true, bilingual:true, aboutB:true,
+    titleEn:'Colors of Jeju Camellia', whereKo:'제주 동백 여행지', whereEn:'Camellia spots in Jeju', joinTitleEn:'What color are the camellias today?', homeTitleEn:'Your camellia records',
+    introEn:'Find and share the colors of winter camellias across Jeju with a camellia color keyring.',
+    noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'그날의 동백, 날씨, 함께 있던 사람, 떠오른 기억 무엇이든 한두 문장이면 돼요',
     homeTitle:'님의 동백 기록', homeNote:'참여 장소마다 한 건 이상 남기면 스탬프가 찍혀요. 같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
@@ -858,6 +920,28 @@ const ED = {
     joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다.'}
 };
 let CUR = ED.ulleung;
+
+/* ================= 한영 병기 (ED.*.bilingual인 미션 화면만) =================
+   BIL은 render()가 화면을 그리기 전에 정한다. 단추는 영어만(btnL), 제목·안내·칸 이름은 한국어와 영어를 함께(bi·biIn).
+   저장 값(분류·날씨 등)은 한국어 그대로 — 보여 줄 때만 영어를 곁들인다 */
+let BIL = false;
+const bi = (ko, en) => BIL ? `<span class="bi-ko">${ko}</span><span class="bi-en">${en}</span>` : ko;
+const biIn = (ko, en) => BIL ? `${ko} <span class="bi-en in">${en}</span>` : ko;
+const enLine = en => BIL ? `<span class="bi-en">${en}</span>` : '';
+const btnL = (ko, en) => BIL ? en : ko;
+const biT = (ko, en) => BIL ? `${ko} / ${en}` : ko;   /* 꾸밈 없는 글(고르기 칸·알림·placeholder) */
+const nt = s => `<span translate="no">${s}</span>`;   /* 고유 이름은 자동 번역하지 않게 */
+/* 영어 문구 — 혜택 문구는 나우다 포인트·응모 대상이 외국인에게도 해당되는지 확인 전이라 한 줄로만 둔다(바꿀 때 여기만) */
+const EN = {
+  reward:'Rewards are for nowda members. See details at the venue.',
+  cats:{'꽃':'Flower','잎':'Leaf','열매':'Fruit','나무·껍질':'Tree & Bark','흙·돌':'Soil & Stone','바다·물':'Sea & Water','하늘':'Sky','건축':'Architecture','음식':'Food','기타':'Other'},
+  wx:{'맑음':'Sunny','구름 조금':'Partly cloudy','흐림':'Cloudy','비·눈':'Rain / Snow','안개':'Fog'},
+  status:{pending:'In review', approved:'Verified', held:'Fix requested', rejected:'Declined'}
+};
+const catL = v => BIL && EN.cats[v] ? biIn(h(v), EN.cats[v]) : h(v);
+/* «11.22 – 12.11» → «Nov 22 – Dec 11» (editions.period 값에서 만든다) */
+function periodEn(p){ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], m=String(p||'').match(/(\d{1,2})\.(\d{1,2})\s*[–~-]\s*(\d{1,2})\.(\d{1,2})/);
+  return (m && M[m[1]-1] && M[m[3]-1]) ? `${M[m[1]-1]} ${+m[2]} – ${M[m[3]-1]} ${+m[4]}` : ''; }
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false}});
 
@@ -871,7 +955,7 @@ const $ = s => document.querySelector(s);
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 const fmt = iso => { if(!iso) return '—'; const d=new Date(iso); return `${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const tag = st => { const [t,c]=STATUS[st]||STATUS.pending; return `<span class="tag ${c}">${t}</span>`; };
+const tag = st => { const [t,c]=STATUS[st]||STATUS.pending; return `<span class="tag ${c}">${BIL?`${t} · ${EN.status[STATUS[st]?st:'pending']}`:t}</span>`; };
 function toast(msg, ms=2600, top=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('top', !!top); t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms); }
 function deviceId(){ let d=localStorage.getItem('ch_device'); if(!d){ d=crypto.randomUUID(); localStorage.setItem('ch_device', d);} return d; }
 const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
@@ -985,13 +1069,13 @@ function openFit(o){
     let ratio = first ? first.ratio : natural, cr=null, minR=0, maxR=0, bw=0;
     const d=document.createElement('div'); d.className='sheet fit';
     d.innerHTML=`<div class="sheet-in fitui" role="dialog" aria-modal="true" aria-label="사진 맞추기">
-      <div class="row between"><h2 class="h2">사진 맞추기</h2>${o.cancel?'<button class="link" data-fcancel>취소</button>':''}</div>
-      <p class="small muted">틀은 그대로 두고, 사진을 끌어 옮기거나 두 손가락으로 키워 맞춰 주세요. 원래 사진은 그대로 보관해요.</p>
-      <div class="seg" role="group" aria-label="틀 모양" style="align-self:flex-start"><button type="button" data-fr="4:3">가로 4:3</button><button type="button" data-fr="3:4">세로 3:4</button></div>
+      <div class="row between"><h2 class="h2">${bi('사진 맞추기','Adjust the crop')}</h2>${o.cancel?`<button class="link" data-fcancel>${btnL('취소','Cancel')}</button>`:''}</div>
+      <p class="small muted">틀은 그대로 두고, 사진을 끌어 옮기거나 두 손가락으로 키워 맞춰 주세요. 원래 사진은 그대로 보관해요.${enLine('Drag the photo or pinch to zoom until it fits the frame. The original is kept.')}</p>
+      <div class="seg" role="group" aria-label="틀 모양" style="align-self:flex-start"><button type="button" data-fr="4:3">${btnL('가로 4:3','Wide 4:3')}</button><button type="button" data-fr="3:4">${btnL('세로 3:4','Tall 3:4')}</button></div>
       <div class="fitbox" id="fitbox"></div>
       <div class="fitzoom"><button type="button" class="btn light" data-fz="-1" aria-label="작게">−</button><input type="range" id="fitrange" min="0" max="100" value="0" aria-label="확대"><button type="button" class="btn light" data-fz="1" aria-label="크게">＋</button></div>
       <p class="xs muted" id="fitnote"></p>
-      <div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" data-freset>원래대로</button><button class="btn main" data-fok>이대로</button></div></div>`;
+      <div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" data-freset>${btnL('원래대로','Reset')}</button><button class="btn main" data-fok>${btnL('이대로','Use This')}</button></div></div>`;
     document.body.appendChild(d);
     const box=d.querySelector('#fitbox'), range=d.querySelector('#fitrange'), note=d.querySelector('#fitnote');
     const cur=()=>{ const cv=cr.getCanvasData(), im=cr.getImageData(); return cv.width/im.naturalWidth; };
@@ -1393,8 +1477,8 @@ function tapAccent(q, pt){ const s=zvOf(q).s, hi=(s>1 && q.hiPx) || null;
 const ZOOM = {max:5, step:2, hi:1600, pointR:0.0045};
 const zvOf = q => (q && q.zv && q.zv.s>1) ? q.zv : {s:1, ox:0, oy:0};
 const zinStyle = q => { const z=zvOf(q); return `left:${(-z.ox*100).toFixed(3)}%;top:${(-z.oy*100).toFixed(3)}%;width:${(z.s*100).toFixed(3)}%;height:${(z.s*100).toFixed(3)}%`; };
-const zbarHtml = q => { const z=zvOf(q); return `<div class="zbar" role="group" aria-label="사진 크게 보기">${z.s>1?`<span class="zlv">${z.s.toFixed(1)}배</span><button type="button" class="zr" data-z="1">원래대로</button>`:''}${z.s>1?'<button type="button" data-z="out" aria-label="작게 보기">−</button>':''}<button type="button" data-z="in" aria-label="크게 보기" ${z.s>=ZOOM.max-0.01?'disabled':''}>＋</button></div>`; };
-const zhintText = q => zvOf(q).s>1 ? '크게 보는 중 — 한 손가락으로 밀면 사진이 움직이고, 짧게 누르면 짚어요' : '작은 곳은 ＋를 누르거나 두 손가락으로 벌려 크게 본 뒤 짚어요';
+const zbarHtml = q => { const z=zvOf(q); return `<div class="zbar" role="group" aria-label="사진 크게 보기">${z.s>1?`<span class="zlv">${z.s.toFixed(1)}${btnL('배','×')}</span><button type="button" class="zr" data-z="1">${btnL('원래대로','Reset')}</button>`:''}${z.s>1?`<button type="button" data-z="out" aria-label="${btnL('작게 보기','Zoom Out')}">−</button>`:''}<button type="button" data-z="in" aria-label="${btnL('크게 보기','Zoom In')}" ${z.s>=ZOOM.max-0.01?'disabled':''}>＋</button></div>`; };
+const zhintText = q => zvOf(q).s>1 ? biT('크게 보는 중 — 한 손가락으로 밀면 사진이 움직이고, 짧게 누르면 짚어요','Zoomed in: drag to move, tap to pick') : biT('작은 곳은 ＋를 누르거나 두 손가락으로 벌려 크게 본 뒤 짚어요','For small areas, press ＋ or pinch to zoom in first');
 const zTouch = (q, at1) => zvOf(q).s>1 ? 'none' : (at1||'pan-x pan-y');
 /* 틀 안 화면 자리 → 사진(.zin) 안 자리 (0~1) */
 function zinPt(wrap, e){ const zi=wrap.querySelector('.zin')||wrap, rc=zi.getBoundingClientRect(); return {x:+((e.clientX-rc.left)/rc.width).toFixed(4), y:+((e.clientY-rc.top)/rc.height).toFixed(4)}; }
@@ -1507,12 +1591,13 @@ const okXY = o => (o && o.x>=0 && o.x<=1 && o.y>=0 && o.y<=1) ? {x:+o.x, y:+o.y}
 function colorBand(c, ht){ c=okColors(c); const cs=(c&&c.colors)||[]; return cs.length ? `<div class="cband" style="height:${ht||12}px" role="img" aria-label="이 기록의 색 ${cs.map(x=>x.hex).join(', ')}">${cs.map((x,i)=>`<i style="flex:${i?1:2};background:${h(x.hex)}"></i>`).join('')}</div>` : ''; }
 const ROLE_KO = {main:'내가 본 색', accent:'포인트 색', sub:'함께 보인 색', comp:'사진 속 색'};
 /* 방법 v3 기록에서는 accent를 «강조색»이라고 부른다 */
-const roleName = (c, role) => (isV3(c) && role==='accent') ? '강조색' : ROLE_KO[role];
+const ROLE_EN = {main:'Seen', accent:'Accent', sub:'Nearby', comp:'In photo'};
+const roleName = (c, role) => ((isV3(c) && role==='accent') ? '강조색' : ROLE_KO[role]) + (BIL && ROLE_EN[role] ? ` <span class="bi-en">${ROLE_EN[role]}</span>` : '');
 const roleOf = (x,i) => ROLE_KO[x.role] ? x.role : (i ? 'sub' : 'main');
 /* 고르는 화면의 «저장될 색»: 띠 조각마다 아래에 작은 글자(내가 본 색 · 포인트 · 함께 1 · 함께 2). 제목 오른쪽에는 몇 가지를 골랐는지 */
 function savedBand(out, ht){
   if(isV3(out)){ const c=okColors(out), cs=c.colors;
-    return `<div class="row between"><b class="small">저장될 색</b><span class="xs muted">${cs.some(x=>x.role==='comp')?'내가 본 색과 사진 속 색':'내가 본 색'}</span></div>
+    return `<div class="row between"><b class="small">${biIn('저장될 색','Colors to save')}</b><span class="xs muted">${cs.some(x=>x.role==='comp')?'내가 본 색과 사진 속 색':'내가 본 색'}</span></div>
     <div class="sband">${cs.map((x,i)=>`<span style="flex:${i?1:2}"><i style="height:${ht||30}px;background:${h(x.hex)}"></i><em>${roleName(c, roleOf(x,i))}</em></span>`).join('')}</div>`; }
   /* 실제 들어간 역할대로: 내가 본 색 / 포인트 / 포인트 2 / 함께 / 함께 2 */
   const cs=(out&&out.colors)||[], n={}; const tag=(x,i)=>{ const r=roleOf(x,i); if(r==='main') return '내가 본 색'; n[r]=(n[r]||0)+1; return (r==='accent'?'포인트':'함께')+(n[r]>1?' '+n[r]:''); };
@@ -1525,7 +1610,7 @@ const calTag = (c, plain) => `<span class="tag" style="border:1px solid var(--li
 function colorBlock(c, plain){
   c=okColors(c); const cs=(c&&c.colors)||[]; if(!cs.length) return '';
   const pct=x=>x.share!=null?` · ${Math.round(x.share*100)}%`:'';
-  return `<div class="cblock"><div class="row between"><b>이 기록의 색</b>${calTag(c, plain)}</div>
+  return `<div class="cblock"><div class="row between"><b>${biIn('이 기록의 색','Colors of this record')}</b>${calTag(c, plain)}</div>
     ${colorBand(c, 44)}
     <div class="clabs">${(()=>{ const accN=cs.filter((x,i)=>roleOf(x,i)==='accent').length; let a=0;   /* 포인트 색이 둘이면 «포인트 색 1 · 포인트 색 2» */
       return cs.map((x,i)=>{ const role=roleOf(x,i), nm=roleName(c, role)+(role==='accent'&&accN>1?' '+(++a):''); return `<span style="flex:${i?1:2}"><b>${nm}</b><br><span class="xs muted">${h(x.hex)}${role==='accent'?'':pct(x)}</span></span>`; }).join(''); })()}</div>
@@ -1571,8 +1656,8 @@ async function takePhoto(file, which){
 }
 function mb(n){ return n>=1024*1024 ? (n/1048576).toFixed(1)+'MB' : Math.max(1,Math.round(n/1024))+'KB'; }
 /* 사진이 없을 때: 큰 단추 둘. 사진이 있으면: 사진 아래 작은 한 줄(왼쪽 다시 짚기 등 · 오른쪽 사진 바꾸기) */
-const pickBtns = n => `<div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn dark" data-pick="${n}" data-cap="1">카메라로 찍기</button><button class="btn light" data-pick="${n}" data-cap="0">앨범에서 선택</button></div>`;
-const swapRow = (n, left) => `<div class="swaprow"><span class="sl">${left||''}</span><span class="sr"><span class="xs muted">사진 바꾸기</span><button type="button" class="link" data-pick="${n}" data-cap="1">다시 찍기</button><span class="muted" aria-hidden="true">·</span><button type="button" class="link" data-pick="${n}" data-cap="0">앨범에서</button></span></div>`;
+const pickBtns = n => `<div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn dark" data-pick="${n}" data-cap="1">${btnL('카메라로 찍기','Take a Photo')}</button><button class="btn light" data-pick="${n}" data-cap="0">${btnL('앨범에서 선택','From Album')}</button></div>`;
+const swapRow = (n, left) => `<div class="swaprow"><span class="sl">${left||''}</span><span class="sr"><span class="xs muted">${btnL('사진 바꾸기','Change Photo')}</span><button type="button" class="link" data-pick="${n}" data-cap="1">${btnL('다시 찍기','Retake')}</button><span class="muted" aria-hidden="true">·</span><button type="button" class="link" data-pick="${n}" data-cap="0">${btnL('앨범에서','From Album')}</button></span></div>`;
 /* 주민 화면에는 보이지 않는다(크기가 커져도 «축소»라고 나오고, 필요 없는 정보) — 부르는 곳 없음 */
 function sizeNote(p){ return p ? `<p class="xs muted">원본 ${mb(p.bytes)} → 올릴 크기 ${mb(p.sent)} (${p.ow}×${p.oh}px, 색 비교용으로 자동 축소)</p>` : ''; }
 function withTimeout(promise, ms){ return Promise.race([promise, new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')), ms))]); }
@@ -1715,11 +1800,12 @@ const signedIn = () => !!(S.user && !S.user.is_anonymous);
 function myHome(){ if(S.me) return '#/'; const k=Object.keys(S.part||{}).find(x=>ED[x]); return k ? '#/'+ED[k].base : ''; }
 /* 로그인·가입을 마친 뒤 갈 곳: ctx의 미션 화면. 정보가 없으면 내 기록이 있는 곳, 그것도 없으면 랜딩 */
 function afterAuth(){ const c=getCtx(); location.hash = (c!=='hunters' && ED[c]) ? '#/'+ED[c].base : (myHome() || '#/home'); }
-const pwField = (id, label, auto, hint) => `<div class="field"><label for="${id}">${label}</label>
+const PW_EN = {'비밀번호':'Password','비밀번호 한 번 더':'Password again'};
+const pwField = (id, label, auto, hint) => `<div class="field"><label for="${id}">${PW_EN[label]?biIn(label, PW_EN[label]):label}</label>
   <div style="position:relative"><input id="${id}" class="input" type="password" autocomplete="${auto}" maxlength="72" style="padding-right:64px">
   <button type="button" class="link" data-peek="${id}" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">보기</button></div>${hint?`<span class="hint">${hint}</span>`:''}</div>`;
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-peek]'); if(!b) return; const i=$('#'+b.dataset.peek); i.type = i.type==='password'?'text':'password'; b.textContent = i.type==='password'?'보기':'숨기기'; });
-const idField = (id, hint) => `<div class="field"><label for="${id}">아이디</label><input id="${id}" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" maxlength="20" placeholder="예: dodong77">${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+const idField = (id, hint) => `<div class="field"><label for="${id}">${biIn('아이디','ID')}</label><input id="${id}" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" maxlength="20" placeholder="예: dodong77">${hint?`<span class="hint">${hint}</span>`:''}</div>`;
 function busyBtn(b, on, label){ b.disabled=on; b.innerHTML = on ? '<span class="spinner"></span> 잠시만요…' : label; }
 function showErr(msg){ const el=$('#accerr'); if(el){ el.textContent=msg; el.hidden=!msg; if(msg) el.scrollIntoView({block:'center', behavior:'smooth'}); } }
 
@@ -1727,18 +1813,18 @@ function vLogin(){
   const c=ctxInfo();
   return `<div class="stack" style="gap:14px">
     <a class="link" href="${c.back}" style="align-self:flex-start">${h(c.backText)}</a>
-    <div class="stack" style="gap:4px"><p class="eyebrow">${h(c.name)}</p><h1 class="h1">로그인</h1>
-      <p>아이디와 비밀번호로 어느 휴대폰에서나 내 기록을 이어 갈 수 있어요.</p></div>
+    <div class="stack" style="gap:4px"><p class="eyebrow">${h(c.name)}</p><h1 class="h1">${bi('로그인','Log In')}</h1>
+      <p>아이디와 비밀번호로 어느 휴대폰에서나 내 기록을 이어 갈 수 있어요.${enLine('Use your ID and password to continue on any phone.')}</p></div>
     ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 누른 뒤 다시 로그인해 주세요.</div>`:''}
     <form id="loginf" class="card stack" style="gap:12px" novalidate>
       ${idField('lid')}
       ${pwField('lpw','비밀번호','current-password')}
       <div id="accerr" class="err" role="alert" hidden></div>
-      <button class="btn main block" id="lgo" type="submit">로그인</button>
+      <button class="btn main block" id="lgo" type="submit">${btnL('로그인','Log In')}</button>
     </form>
-    ${c.pub ? `<div class="card stack" style="gap:8px"><p class="h3">처음이에요</p>
-      <p class="small">${h(c.name)}은 별칭만 정하면 바로 기록할 수 있어요. 아이디는 기록을 올린 뒤에 만들 수 있어요.</p>
-      <a class="btn block" href="${c.home}">별칭으로 참여하기</a></div>`
+    ${c.pub ? `<div class="card stack" style="gap:8px"><p class="h3">${biIn('처음이에요','New here?')}</p>
+      <p class="small">${h(c.name)}은 별칭만 정하면 바로 기록할 수 있어요. 아이디는 기록을 올린 뒤에 만들 수 있어요.${enLine('Just pick a nickname to start. You can create an ID after your first record.')}</p>
+      <a class="btn block" href="${c.home}">${btnL('별칭으로 참여하기','Join')}</a></div>`
     : `<div class="card stack" style="gap:8px"><p class="h3">${c.key==='ulleung'?'처음이에요':'울릉 색채수집단에 처음 참여해요'}</p>
       <p class="small">설명회나 단톡방에서 받은 <b>참여 코드</b>로 아이디를 만들어요.</p>
       <a class="btn block" href="#/signup">참여 코드로 가입하기</a></div>
@@ -1802,7 +1888,7 @@ function vUpgrade(pub){
   const n = S.records.length, nick = pub ? ((S.part[CUR.slug]||{}).nickname||'') : (S.me.nickname||'');
   return `<div class="stack" style="gap:14px">
     ${pub?`<a class="link" href="${homeHref()}" style="align-self:flex-start">← ${h(CUR.name)}</a>`:''}
-    <div class="stack" style="gap:4px"><p class="eyebrow">${pub?h(CUR.name):'울릉 색채수집단'} · 한 번만</p><h1 class="h1">${pub?'아이디 만들기':'아이디를 만들고, 이름을 정해 주세요'}</h1>
+    <div class="stack" style="gap:4px"><p class="eyebrow">${pub?h(CUR.name):'울릉 색채수집단'} · 한 번만</p><h1 class="h1">${pub?bi('아이디 만들기','Create ID'):'아이디를 만들고, 이름을 정해 주세요'}</h1>
       <p>${pub?'지금은 이 휴대폰·이 브라우저에만 이어져 있어요. <b>아이디와 비밀번호</b>를 만들면 휴대폰을 바꿔도, 다른 미션에 참여해도 기록이 한곳에 모여요.':'이제 개인 링크 대신 <b>아이디와 비밀번호</b>로 들어와요. 휴대폰을 바꾸거나 다른 브라우저에서 열어도 내 기록이 그대로 보여요.'}</p></div>
     ${n?`<div class="ok small">지금까지 올린 기록 <b>${n}건</b>은 새 아이디로 그대로 옮겨져요.</div>`:''}
     <form id="upf" class="card stack" style="gap:12px" novalidate>
@@ -1813,7 +1899,7 @@ function vUpgrade(pub){
       ${pwField('upw','비밀번호','new-password','6자 이상. 숫자만 써도 돼요.')}
       ${pwField('upw2','비밀번호 한 번 더','new-password')}
       <div id="accerr" class="err" role="alert" hidden></div>
-      <button class="btn main block" id="ugo" type="submit">아이디 만들기</button>
+      <button class="btn main block" id="ugo" type="submit">${btnL('아이디 만들기','Create ID')}</button>
     </form>
     <p class="small muted">아이디와 비밀번호는 종이에 적어 두세요. 이미 아이디를 만들었다면 <a href="#/login" data-logout-to-login>로그인 화면</a>으로 가세요.</p>
   </div>`;
@@ -1962,8 +2048,8 @@ function topRight(){
   /* 아이디로 로그인한 사람(세션이 있고 익명이 아님)은 어느 화면에서나 머리글에서 로그아웃. 울릉 초대가 없는 공개 미션 계정도 마찬가지 */
   const authed = signedIn();
   if(S.me && S.me.role==='admin' && authed) s = r.startsWith('admin') ? `<a href="#/">기록 화면</a>` : `<a href="#/admin">관리</a>`;
-  else if(!authed && !(CUR.mode==='invite' && S.me) && r!=='login' && r!=='signup' && r!=='account') s = `<a href="#/login">로그인</a>`;
-  const outLink = authed ? `<a href="#/" data-logout>로그아웃</a>` : '';
+  else if(!authed && !(CUR.mode==='invite' && S.me) && r!=='login' && r!=='signup' && r!=='account') s = `<a href="#/login">${btnL('로그인','Log In')}</a>`;
+  const outLink = authed ? `<a href="#/" data-logout>${btnL('로그아웃','Log Out')}</a>` : '';
   /* 이름: 울릉 주민은 눌러서 바꿀 수 있고, 공개 미션에서는 그 미션의 별칭을 보여 준다 */
   if(CUR.mode==='public'){ const nk=(S.part[CUR.slug]||{}).nickname; if(authed && nk && !about) s += `<span class="who"><span>${h(nk)}</span></span>`; }
   else if(authed && S.me && S.me.role!=='admin' && !about) s += `<a href="#/" class="who" data-rename-top title="이름 바꾸기" aria-label="${h(S.me.nickname||'이름 없음')} — 이름 바꾸기"><span>${h(S.me.nickname||'이름 정하기')}</span> ✎</a>`;
@@ -1985,8 +2071,11 @@ async function render(){
   const full = route();
   if(full.startsWith('i/')) return; // 처리 중
   await useEd(edOf(full));
-  topRight();
   const r = sub();
+  /* 한영 병기: 미션 소개는 그 미션, 로그인·가입은 들어온 미션, 그 밖에는 지금 미션을 따른다 */
+  BIL = !!((r.startsWith('about/') ? ED[r.slice(6).split('/')[0]] : (r==='login' || r==='signup') ? ED[getCtx()] : (r.startsWith('admin') ? null : CUR)) || {}).bilingual;
+  document.documentElement.classList.toggle('bil', BIL);
+  topRight();
   const v = $('#view');
   if(r.startsWith('about/')){ v.innerHTML = await vAbout(r.slice(6)); return; }
   if(CUR.mode==='public'){
@@ -2265,18 +2354,24 @@ function aboutInner(key, eds){
   if(key==='camellia'){
     const e = eds.camellia || {};
     const places = (e.places||[]).map(p=>p.name).filter(Boolean);
-    const need = e.mission_need || 5;
+    const need = e.mission_need || 5, pen = periodEn(e.period||'11.22 – 12.11'), np = places.length||10;
+    const T = en => BIL ? ` data-en="${en}"` : '';
     return `
-    <div class="card stack" style="gap:10px"><p class="h3">미션</p>
-      <dl><dt>질문</dt><dd>${h(e.question||'오늘 동백은 무슨 색인가요?')}</dd><dt>기간</dt><dd>${h(e.period||'11.22 – 12.11')}</dd><dt>준비물</dt><dd>동백 키링<br><span class="small muted">${h(e.tool_where||'카멜리아힐·뚜띠콜로리에서 받아요')}</span></dd>
-      ${places.length?`<dt>참여 장소</dt><dd>${places.map(h).join(' · ')}</dd>`:''}
-      <dt>참여</dt><dd>별칭만 정하면 누구나 (회원가입 없음)</dd>
-      ${e.reward?`<dt>스탬프</dt><dd>참여 장소 ${places.length||10}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요</dd>`:''}</dl></div>
-    <div class="card stack" style="gap:10px"><p class="h3">이렇게 기록해요</p>
-      <ol class="tips" style="gap:8px"><li><b>키링을 대고 한 장</b> — 대상 바로 옆, 같은 빛 아래에서</li><li><b>키링을 빼고 한 장</b> — 같은 자리에서 바로 이어서 (건너뛸 수 있어요)</li><li><b>가장 가까운 칸 고르기</b> — 키링 30칸 중 대상과 가장 비슷한 칸. 맞는 칸이 없어도 괜찮아요</li><li><b>참여 장소와 이름·이야기</b> — 위치는 휴대폰으로 자동 기록</li></ol>
-      <p class="small muted">키링의 색 조각은 실제로 색을 재어 둔 기준색입니다. 함께 찍으면 빛과 휴대폰이 바꾼 색을 되돌려 대상의 색을 숫자로 남길 수 있어요.</p></div>
-    <div class="card stack" style="gap:6px"><p class="h3">함께하는 곳</p><p class="small">${h(e.partner||'나우다 × 카멜리아힐')} · 컬러랩제주</p>
-      <p class="small muted">올린 기록은 컬러랩제주가 확인한 뒤 이 페이지에 공개합니다.</p></div>`;
+    <div class="card stack" style="gap:10px"><p class="h3"${T('Mission')}>미션</p>
+      <dl><dt>${bi('질문','Question')}</dt><dd>${h(e.question||'오늘 동백은 무슨 색인가요?')}${enLine('What color are the camellias today?')}</dd>
+      <dt>${bi('기간','Dates')}</dt><dd>${h(e.period||'11.22 – 12.11')}${pen?enLine(pen):''}</dd>
+      <dt>${bi('준비물','What to bring')}</dt><dd>동백 키링${enLine('Camellia color keyring')}<span class="small muted">${h(e.tool_where||'카멜리아힐·뚜띠콜로리에서 받아요')}${enLine(`Get one at ${nt('Camellia Hill')} or ${nt('Tutti Colori')}`)}</span></dd>
+      ${places.length?`<dt>${bi('참여 장소','Spots')}</dt><dd><span translate="no">${places.map(h).join(' · ')}</span>${enLine(`${places.length} camellia spots in Jeju`)}</dd>`:''}
+      <dt>${bi('참여','Who can join')}</dt><dd>별칭만 정하면 누구나 (회원가입 없음)${enLine('Anyone. Just pick a nickname, no sign-up.')}</dd>
+      ${e.reward?`<dt>${bi('스탬프','Stamps')}</dt><dd>참여 장소 ${np}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요${enLine(`Record at ${need} of the ${np} spots to complete the mission. ${EN.reward}`)}</dd>`:''}</dl></div>
+    <div class="card stack" style="gap:10px"><p class="h3"${T('How to record')}>이렇게 기록해요</p>
+      <ol class="tips" style="gap:8px"><li><b>키링을 대고 한 장</b> — 대상 바로 옆, 같은 빛 아래에서${enLine('One photo with the keyring, right next to the subject in the same light')}</li>
+        <li><b>칸과 대상 짚기</b> — 키링에서 내가 본 색과 가장 비슷한 칸, 그리고 대상을 한 번씩. 딱 맞는 칸이 없어도 괜찮아요${enLine('Tap the closest swatch, then the subject. No match is fine too.')}</li>
+        <li><b>키링을 빼고 한 장</b> — 같은 자리에서 바로 이어서. 사진 속 색은 저절로 찾아요${enLine('One photo without the keyring. Colors are found automatically.')}</li>
+        <li><b>참여 장소와 이름·이야기</b> — 위치는 휴대폰으로 자동 기록${enLine('Spot, color name and a short story')}</li></ol>
+      <p class="small muted">키링의 색 조각은 실제로 색을 재어 둔 기준색입니다. 함께 찍으면 빛과 휴대폰이 바꾼 색을 되돌려 대상의 색을 숫자로 남길 수 있어요. 키링이 없어도 사진 한 장으로 참여할 수 있어요.${enLine('The keyring’s swatches are measured reference colors. No keyring? You can still join with one photo.')}</p></div>
+    <div class="card stack" style="gap:6px"><p class="h3"${T('Partners')}>함께하는 곳</p><p class="small" translate="no">${h(e.partner||'나우다 × 카멜리아힐')} · 컬러랩제주</p>
+      <p class="small muted">올린 기록은 컬러랩제주가 확인한 뒤 이 페이지에 공개합니다.${enLine('Records are published here after review by ColorLab Jeju.')}</p></div>`;
   }
   if(key==='tradition') return `
     <div class="card stack" style="gap:10px"><p class="h3">무엇을 찾나요</p>
@@ -2295,11 +2390,11 @@ function aboutInner(key, eds){
       <p class="small muted">올린 기록은 컬러랩제주가 확인한 뒤 이 페이지에 공개합니다.</p></div>`;
 }
 /* 안내 카드(.card > .h3 + 내용)를 접는 안내(details)로 바꾼다 */
-function foldCards(html){
+function foldCards(html, shut){
   const t=document.createElement('div'); t.innerHTML=html; const cards=[...t.children].filter(c=>c.classList.contains('card') && c.querySelector('.h3'));
   const open=cards.find(c=>c.querySelector('.h3').textContent.trim()==='이렇게 기록해요')||cards[0];
   const rest=[...t.children].filter(c=>!cards.includes(c)).map(c=>c.outerHTML).join('');   /* 카드가 아닌 알림(곧 열려요 등)은 그대로 */
-  return cards.map(c=>{ const h3=c.querySelector('.h3'), title=h3.textContent; h3.remove(); return `<details class="fold" ${c===open?'open':''}><summary>${h(title)}</summary><div class="stack small" style="gap:8px">${c.innerHTML}</div></details>`; }).join('')+rest;
+  return cards.map(c=>{ const h3=c.querySelector('.h3'), title=h3.textContent, en=h3.dataset.en||''; h3.remove(); return `<details class="fold" ${c===open&&!shut?'open':''}><summary>${en?`<span>${h(title)} <span class="bi-en in">${h(en)}</span></span>`:h(title)}</summary><div class="stack small" style="gap:8px">${c.innerHTML}</div></details>`; }).join('')+rest;
 }
 const GAL_PAGE = 24;
 /* 주소: about/<미션>[/intro|records|mine]. 탭이 없으면 로그인한 주민(참여자)은 «모인 기록», 그 밖에는 «소개» */
@@ -2311,6 +2406,7 @@ async function vAbout(path){
   const eds = (key==='camellia') ? await loadAllEditions().catch(()=>({})) : {};
   const inner = aboutInner(key, eds);
   const tab = (t0==='records' || t0==='intro') ? t0 : (member ? 'records' : 'intro');
+  if(ed && ed.aboutB) return vAboutB(key, x, ed, eds, member, mineHref, t0, inner);
   const mineN = (member && ed===CUR) ? S.records.length : null;
   const mineLabel = `내 기록${mineN!=null?` <b>${mineN}</b>`:''}`;
   setTimeout(()=>fillGallery(key), 0);
@@ -2344,7 +2440,46 @@ async function vAbout(path){
   </div></div>
   <div class="ab-bar">${member?`<a class="btn light mine" href="${mineHref}">${mineLabel}</a>`:''}<button class="btn main rec" data-rec="${h(key)}">${member?'＋ 기록하기':'기록하기'}</button></div>`;
 }
-document.addEventListener('click', e=>{ if(e.target.id==='aboutback') go(''); });
+/* 소개 페이지 B안: 회색 띠(왼쪽 사진 + 오른쪽 미션 색 «소개» 칸) → 숫자 줄 → 왼쪽 둘러보기 + 오른쪽 기록 격자.
+   미션 색은 «소개» 칸 한 곳에만 쓴다. 지금은 ED.camellia.aboutB만 켜 둔다 */
+function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
+  const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
+  const mineN = (member && ed.slug===CUR.slug) ? S.records.length : null;
+  setTimeout(()=>{ fillGallery(key); if(t0==='records'){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({block:'start'}); } }, 0);
+  const l2ko = [period, ed.whereKo].filter(Boolean).join(' · '), l2en = [pen, ed.whereEn].filter(Boolean).join(' · ');
+  return `<div class="ab abB" data-tab="records" data-key="${h(key)}">
+  <section class="abB-top"><div class="abB-in">
+    <button class="link abB-back" id="aboutback">← ${nt('컬러헌터스')}</button>
+    <div class="abB-ph">${LANDING_IMG[key]?`<img src="${LANDING_IMG[key]}" alt="${h(x.title)}">`:''}
+      <div class="abB-cap"><p class="c1"><b translate="no">${h(x.title)}</b>${BIL&&ed.titleEn?`<span translate="no">${h(ed.titleEn)}</span>`:''}</p>
+        ${l2ko?`<p class="c2">${h(l2ko)}${BIL&&l2en?`<span>${h(l2en)}</span>`:''}</p>`:''}</div></div>
+    <div class="abB-about" style="--mc:${h(x.color||'#242A26')}">
+      <div class="row between" style="gap:10px;align-items:center"><h1 class="abB-h">소개${BIL?' <span>/ About</span>':''}</h1><span class="abB-badge" data-ghunters hidden></span></div>
+      <p class="abB-ko">${h(e.intro||x.text)}</p>
+      ${BIL&&ed.introEn?`<p class="abB-en">${h(ed.introEn)}</p>`:''}
+      <div class="abB-btns"><button class="btn w" data-rec="${h(key)}">${btnL('＋ 기록하기','＋ Record')}</button><a class="btn" href="#/about/${h(key)}/records" data-toresults>${btnL('모인 기록 보기','View Results')}</a></div>
+    </div>
+  </div></section>
+  <div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>
+  <div class="abB-body">
+    <aside class="abB-side">
+      <p class="abB-ex">둘러보기${BIL?' <span>/ Explore</span>':''}</p>
+      ${member?`<a class="abB-mine" href="${mineHref}"><span>${btnL('내 기록','My Records')}${mineN!=null?` <b>${mineN}</b>`:''}</span><span>→</span></a>`:''}
+      <div id="gside"></div>
+      <div class="ab-fold">${foldCards(inner, true)}</div>
+    </aside>
+    <div class="abB-main">
+      <p class="small muted" id="gnote" hidden></p>
+      <div class="gbar"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-gview="photo">${btnL('사진','Photos')}</button><button type="button" data-gview="color">${btnL('색만','Colors')}</button></div></div>
+      <div id="gallery"><div class="card muted small">${biT('불러오는 중…','Loading…')}</div></div>
+      <div id="gmore"></div>
+    </div>
+  </div></div>
+  <div class="ab-bar">${member?`<a class="btn light mine" href="${mineHref}">${btnL('내 기록','My Records')}${mineN!=null?` <b>${mineN}</b>`:''}</a>`:''}<button class="btn main rec" data-rec="${h(key)}">${btnL(member?'＋ 기록하기':'기록하기','＋ Record')}</button></div>`;
+}
+document.addEventListener('click', e=>{ if(e.target.closest('#aboutback')) go('');
+  /* «View Results»: 같은 주소에 있을 때도 기록 줄로 내려간다 */
+  if(e.target.closest('[data-toresults]')){ const el=document.querySelector('.abB-nums'); if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); } } });
 const REC_NOTE = {
   ulleung:['울릉색채수집 프로젝트는 색채수집단이 기록해요','울릉 색채수집단으로 함께하는 주민·조사단이 아이디로 로그인해 기록합니다. 참여 문의는 컬러랩제주로 연락해 주세요.'],
   tradition:['곧 열려요','한옥 컬러헌팅 프로그램과 함께 기록을 시작합니다.']
@@ -2388,6 +2523,7 @@ async function galPage(key, g, offset){
   const rows = j.records || [];
   g.scope = j.scope==='group' ? 'group' : 'public';
   g.total = j.total!=null ? j.total : rows.length; g.counts = j.counts || {};
+  g.stats = j.stats || null; g.pcounts = j.place_counts || null;   /* 소개 페이지 B안의 숫자 줄·장소별 건수 (서버가 주지 않으면 비워 둔다) */
   g.list = offset ? g.list.concat(rows) : rows;
   if(!offset && !g.cat) g.recent = rows.slice(0,4);
   g.at = Date.now();
@@ -2407,6 +2543,23 @@ const galCard = (r,i) => `<button class="gcard" data-g="${i}">
       ${colorBand(r.colors, 10)}
       <div class="gtxt"><b>${h(r.name)}</b><span>${h(r.category)}${r.area?' · '+h(r.area):''}</span>${r.status&&r.status!=='approved'?`<span>${tag(r.status)}</span>`:''}</div>
     </button>`;
+/* B안 카드: 인정된 기록은 사진 왼쪽 위에 검정 배지 (바깥 공개 범위는 모두 인정된 기록) */
+const galCardB = (r,i) => galCard(r,i).replace('<div class="gimg">', `<div class="gimg">${(!r.status || r.status==='approved')?`<span class="vbadge">${biT('인정','Verified').replace(' / ',' ')}</span>`:''}`);
+/* B안: 숫자 줄(숫자 위, 한영 작은 글씨 아래)과 왼쪽 단의 분류·참여 장소 목록 */
+function drawAboutB(key, g){
+  const st=g.stats||{}, n=v=>v!=null ? String(v) : '–', pub=g.scope!=='group';
+  const nums=[['기록','Records',g.total],['모인 색','Colors',st.colors],['참여자','Hunters',st.hunters],['장소','Places',st.places],['인정','Verified',st.verified!=null?st.verified:(pub?g.total:null)]];
+  const nb=$('#gnums'); if(nb) nb.innerHTML=nums.map(([ko,en,v])=>`<div><b>${h(n(v))}</b><span>${ko}${BIL?`<small>${en}</small>`:''}</span></div>`).join('');
+  document.querySelectorAll('[data-ghunters]').forEach(el=>{ el.hidden = st.hunters==null; el.textContent = st.hunters==null ? '' : (BIL ? `참여자 ${st.hunters} / Hunters ${st.hunters}` : `참여자 ${st.hunters}`); });
+  const side=$('#gside'); if(!side) return;
+  const cats=ED[key] ? ED[key].cats.map(c=>c.v) : [], places=((S.allEd&&S.allEd[key]&&S.allEd[key].places)||[]).filter(p=>p.id && p.name), pc=g.pcounts;
+  const wide=matchMedia('(min-width:700px)').matches, was=[...side.querySelectorAll('details')].map(d=>d.open);
+  side.innerHTML=`<details class="fold" ${(was.length?was[0]:wide)?'open':''}><summary><span>${biIn('분류','Categories')}</span></summary><div class="abB-list">
+      <button type="button" data-gcat="" aria-pressed="${!g.cat}"><span>${biIn('전체','All')}</span><i>${g.total}</i></button>
+      ${cats.map(v=>`<button type="button" data-gcat="${h(v)}" aria-pressed="${g.cat===v}"><span>${catL(v)}</span><i>${g.counts[v]||0}</i></button>`).join('')}</div></details>
+    ${places.length?`<details class="fold" ${(was.length>1?was[1]:wide)?'open':''}><summary><span>${biIn('참여 장소','Spots')}</span></summary><div class="abB-list">
+      ${places.map(p=>`<div><span translate="no">${h(p.name)}</span><i>${pc?(pc[p.id]||0):''}</i></div>`).join('')}</div></details>`:''}`;
+}
 /* «색만» 타일: 위 64% 내가 본 색, 아래 함께 보인 색 2 */
 function galTile(r,i){
   const c=okColors(r.colors), cs=(c&&c.colors)||[];
@@ -2416,8 +2569,9 @@ function galTile(r,i){
 }
 function drawGallery(key){
   const g = S.gallery[key], box = $('#gallery'), root = document.querySelector('.ab'); if(!g || !box || !root || root.dataset.key!==key) return;
-  const grp = g.scope==='group', shown = g.cat ? (g.counts[g.cat]||0) : g.total;
+  const grp = g.scope==='group', shown = g.cat ? (g.counts[g.cat]||0) : g.total, B = root.classList.contains('abB');
   document.querySelectorAll('[data-gtotal]').forEach(el=>el.textContent = g.total ? String(g.total) : '');
+  if(B) drawAboutB(key, g);
   const gn = $('#gnote'); if(gn){ gn.hidden = !grp; gn.textContent = grp ? '수집단 안에서만 보이는 화면이에요. 올리자마자 서로 볼 수 있고, 확인 중인 기록도 함께 보여요. 바깥에는 컬러랩제주가 고른 기록만 나가요.' : ''; }
   /* «소개» 탭 맨 위: 최근 기록 4장 */
   const rc = $('#grecent');
@@ -2433,9 +2587,9 @@ function drawGallery(key){
   if(g.err){ box.innerHTML = `<div class="card muted small">기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`; if(more) more.innerHTML=''; return; }
   if(!g.total){ if(more) more.innerHTML='';
     box.innerHTML = grp ? `<div class="card stack" style="gap:6px"><p class="small">아직 올라온 기록이 없어요.</p><p class="small muted">수집단이 올린 기록은 올리자마자 이곳에서 함께 볼 수 있어요.</p></div>`
-      : `<div class="card stack" style="gap:6px"><p class="small">아직 공개된 기록이 없어요.</p><p class="small muted">참여자가 올린 기록은 컬러랩제주의 확인을 거쳐 이곳에 차례로 쌓입니다.</p></div>`; return; }
-  box.innerHTML = g.list.length ? `<div class="gal${g.view==='color'?' colors':''}">${g.list.map(g.view==='color'?galTile:galCard).join('')}</div>` : `<div class="card muted small">이 분류에는 아직 기록이 없어요.</div>`;
-  if(more) more.innerHTML = g.list.length<shown ? `<button type="button" class="btn light block" id="gmorebtn" ${g.busy?'disabled':''}>${g.busy?'불러오는 중…':`더 보기 <span class="muted" style="font-weight:400">· ${g.list.length} / ${shown}건</span>`}</button>` : '';
+      : `<div class="card stack" style="gap:6px"><p class="small">아직 공개된 기록이 없어요.${enLine('No public records yet.')}</p><p class="small muted">참여자가 올린 기록은 컬러랩제주의 확인을 거쳐 이곳에 차례로 쌓입니다.${enLine('Records appear here after review.')}</p></div>`; return; }
+  box.innerHTML = g.list.length ? `<div class="gal${g.view==='color'?' colors':''}">${g.list.map(g.view==='color'?galTile:B?galCardB:galCard).join('')}</div>` : `<div class="card muted small">${biT('이 분류에는 아직 기록이 없어요.','No records in this category yet.')}</div>`;
+  if(more) more.innerHTML = g.list.length<shown ? `<button type="button" class="btn light block" id="gmorebtn" ${g.busy?'disabled':''}>${g.busy?biT('불러오는 중…','Loading…'):`${btnL('더 보기','Show More')} <span class="muted" style="font-weight:400">· ${g.list.length} / ${shown}${btnL('건','')}</span>`}</button>` : '';
 }
 document.addEventListener('click', async e=>{
   const root = e.target.closest('.ab'); if(!root) return; const key = root.dataset.key, g = S.gallery[key]; if(!g) return;
@@ -2461,7 +2615,7 @@ function openRecord(r){
   const fig=(p,i)=>{ const c=okCrop(p.crop), css=c && !p.cropped, v=(p.kind===roiKind) ? toView(c, roi) : null, vis=v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1, alt=`${r.name}${ps.length>1?' — '+cap(p.kind):''}`;
     return `<figure><span class="phw${css?' fit':''}" ${c?`data-cw="${c.w}" data-ch="${c.h}" data-ar="${fitAR(c)}"`:''} ${css?'data-css="1"':''}>${css?`<span class="cropv" style="display:block;${fitStyle(c)}">${fitImg(p.url, c, alt)}</span>`:`<img src="${h(p.url)}" alt="${h(alt)}" ${i?'loading="lazy"':''}>`}${vis?`<span class="roi" data-roi aria-hidden="true" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%"></span><span class="roilab" aria-hidden="true" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%">색을 뽑은 곳</span>`:''}${ps.length>1?`<span class="phcap">${cap(p.kind)}</span>`:''}</span></figure>`; };
   d.innerHTML = `<div class="sheet-in rv" role="dialog" aria-modal="true" aria-label="${h(r.name)}">
-    <button class="link" data-close style="align-self:flex-end">닫기 ✕</button>
+    <button class="link" data-close style="align-self:flex-end">${btnL('닫기 ✕','Close ✕')}</button>
     <div class="rv-grid${ps.length?'':' nophoto'}">
       ${ps.length?`<div class="rv-ph"><div class="swipe" data-swipe>${ps.map(fig).join('')}</div>
         ${ps.length>1?`<div class="swnav"><button class="btn light" data-sw="-1" aria-label="이전 사진">‹</button><span class="small muted" data-swn>1 / ${ps.length} · 옆으로 넘겨 보세요</span><button class="btn light" data-sw="1" aria-label="다음 사진">›</button></div>`:''}</div>`:''}
@@ -2549,16 +2703,20 @@ function bindConsent(){
 
 function vJoin(){
   return `<div class="stack" style="gap:14px">
-    <a class="link" href="#/about/${CUR.about}" style="align-self:flex-start">← ${h(CUR.name)} 소개</a>
-    <div class="stack" style="gap:4px"><p class="eyebrow">${h(CUR.name)} · 누구나 참여</p><h1 class="h1">${h(CUR.joinTitle)}</h1>
-    <p>별칭만 정하면 바로 기록할 수 있어요. 회원가입은 필요 없습니다.</p></div>
-    <div class="field"><label for="jnick">별칭 <span style="color:var(--bad-ink)">*</span></label><input id="jnick" class="input" maxlength="20" placeholder="${h(CUR.nickPh)}" autocomplete="nickname"><span class="hint">공개 기록에 기여자로 표시돼요. 실명은 적지 않아도 됩니다.</span></div>
-    <label class="check"><input type="checkbox" id="j1"><span><b>사진과 이야기의 이용</b><br><span class="small muted">${h(CUR.useText)}</span></span></label>
-    <label class="check"><input type="checkbox" id="j2"><span><b>위치 정보</b><br><span class="small muted">찍은 장소를 남깁니다. 공개 지도에는 약 100m 단위로 흐리게 표시합니다.</span></span></label>
-    <label class="check"><input type="checkbox" id="j3"><span><b>나이</b><br><span class="small muted">만 14세 이상이에요. 14세 미만은 보호자와 함께 참여해 주세요.</span></span></label>
-    <div class="notice small">기록은 <b>지금 쓰는 이 휴대폰의 이 브라우저</b>에 이어져요. 다른 기기에서는 내 기록 목록이 보이지 않아요. 이미 올린 기록은 그대로 남습니다.</div>
-    <p class="small muted">이미 아이디가 있다면 <a href="#/login">로그인</a>해서 이어 가세요.</p>
-    <div class="actionbar"><button class="btn main block" id="join" disabled>참여하고 기록 시작</button></div>
+    <a class="link" href="#/about/${CUR.about}" style="align-self:flex-start">${BIL?'← About':`← ${h(CUR.name)} 소개`}</a>
+    <div class="stack" style="gap:4px"><p class="eyebrow">${h(CUR.name)} · 누구나 참여${BIL?' · Open to all':''}</p><h1 class="h1">${bi(h(CUR.joinTitle), h(CUR.joinTitleEn||''))}</h1>
+    <p>별칭만 정하면 바로 기록할 수 있어요. 회원가입은 필요 없습니다.${enLine('Pick a nickname and start right away. No sign-up needed.')}</p></div>
+    <div class="field"><label for="jnick">${biIn('별칭','Nickname')} <span style="color:var(--bad-ink)">*</span></label><input id="jnick" class="input" maxlength="20" placeholder="${h(CUR.nickPh)}" autocomplete="nickname"><span class="hint">공개 기록에 기여자로 표시돼요. 실명은 적지 않아도 됩니다.${enLine('Shown as the contributor on public records. No real name needed.')}</span></div>
+    <label class="check"><input type="checkbox" id="j1"><span><b>${biIn('사진과 이야기의 이용','Use of photos & stories')}</b><br><span class="small muted">${h(CUR.useText)}</span></span></label>
+    <label class="check"><input type="checkbox" id="j2"><span><b>${biIn('위치 정보','Location')}</b><br><span class="small muted">찍은 장소를 남깁니다. 공개 지도에는 약 100m 단위로 흐리게 표시합니다.</span></span></label>
+    <label class="check"><input type="checkbox" id="j3"><span><b>${biIn('나이','Age')}</b><br><span class="small muted">만 14세 이상이에요. 14세 미만은 보호자와 함께 참여해 주세요.</span></span></label>
+    ${BIL?`<details class="ensum"><summary>English summary</summary><ol>
+      <li><b>Photos &amp; stories.</b> You keep the copyright. You allow use in the “${h(CUR.titleEn||CUR.name)}” record book, the ${nt('ColorHunters')} map, research and exhibitions, credited by nickname. Commercial use needs a separate agreement and your consent.</li>
+      <li><b>Location.</b> We keep where the photo was taken. Public maps blur it to about 100 m.</li>
+      <li><b>Age.</b> You are 14 or older. Under 14, please join with a guardian.</li></ol></details>`:''}
+    <div class="notice small">기록은 <b>지금 쓰는 이 휴대폰의 이 브라우저</b>에 이어져요. 다른 기기에서는 내 기록 목록이 보이지 않아요. 이미 올린 기록은 그대로 남습니다.${enLine('Your records stay linked to this browser on this phone.')}</div>
+    <p class="small muted">이미 아이디가 있다면 <a href="#/login">${btnL('로그인','Log In')}</a>${BIL?'':'해서 이어 가세요.'}${enLine('Already have an ID? Log in to continue.')}</p>
+    <div class="actionbar"><button class="btn main block" id="join" disabled>${btnL('참여하고 기록 시작','Join')}</button></div>
   </div>`;
 }
 function bindJoin(){
@@ -2566,7 +2724,7 @@ function bindJoin(){
   const upd=()=>{ b.disabled = !n.value.trim() || !boxes.every(x=>x.checked); };
   n.addEventListener('input', upd); boxes.forEach(x=>x.addEventListener('change', upd));
   b.addEventListener('click', async ()=>{
-    b.disabled=true; b.innerHTML='<span class="spinner"></span> 준비하는 중…';
+    b.disabled=true; b.innerHTML='<span class="spinner"></span> '+btnL('준비하는 중…','Just a moment…');
     try{
       await ensureSession();
       const {data, error} = await sb.rpc('join_edition', {p_edition:CUR.slug, p_nickname:n.value.trim(), p_version:CUR.consentVer||''});
@@ -2575,8 +2733,8 @@ function bindJoin(){
       await loadMine().catch(()=>{});
       S.draft = newDraft(); go('new');
     }catch(e){
-      console.warn(e); b.disabled=false; b.textContent='참여하고 기록 시작';
-      toast('참여하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 3500);
+      console.warn(e); b.disabled=false; b.textContent=btnL('참여하고 기록 시작','Join');
+      toast(biT('참여하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.','Couldn’t join. Check your connection and try again.'), 3500);
     }
   });
 }
@@ -2591,36 +2749,36 @@ function vHome(){
   const held=S.records.filter(r=>r.status==='held');
   return `
   <div class="stack" style="gap:4px"><p class="eyebrow">${h(S.edition?S.edition.name:CUR.name)}</p>
-    <h1 class="h1">${h(myNick())}${h(CUR.homeTitle)}</h1></div>
-  ${accAsk() && S.records.length>0 && !accLater('home') ? `<div class="notice small row between" id="accbar" style="gap:8px;align-items:center"><span>기록을 내 컬러저널에 남기려면 <a href="${homeHref()}account"><b>아이디 만들기</b></a></span><button type="button" class="link" data-acclater="home" aria-label="닫기" style="flex:none;padding:4px 6px">✕</button></div>` : ''}
+    <h1 class="h1">${bi(nt(h(myNick()))+h(CUR.homeTitle), h(CUR.homeTitleEn||''))}</h1></div>
+  ${accAsk() && S.records.length>0 && !accLater('home') ? `<div class="notice small row between" id="accbar" style="gap:8px;align-items:center"><span>${BIL?'기록을 내 컬러저널에 남기려면 / To keep your records: ':'기록을 내 컬러저널에 남기려면 '}<a href="${homeHref()}account"><b>${btnL('아이디 만들기','Create ID')}</b></a></span><button type="button" class="link" data-acclater="home" aria-label="닫기" style="flex:none;padding:4px 6px">✕</button></div>` : ''}
   ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}</div>`:''}
   <div class="stats">
-    <div class="stat"><b>${c.total}</b><span>올린 기록</span></div>
-    <div class="stat"><b>${c.approved}</b><span>인정</span></div>
-    <div class="stat"><b>${c.pending + (q)}</b><span>확인 중</span></div>
+    <div class="stat"><b>${c.total}</b><span>${bi('올린 기록','Records')}</span></div>
+    <div class="stat"><b>${c.approved}</b><span>${bi('인정','Verified')}</span></div>
+    <div class="stat"><b>${c.pending + (q)}</b><span>${bi('확인 중','In review')}</span></div>
   </div>
-  ${q?`<div class="notice"><b>보내지 못한 기록 ${q}건</b>이 휴대폰에 남아 있어요. 인터넷이 잡히는 곳에서 아래 버튼을 눌러 주세요.<div style="margin-top:10px"><button class="btn dark sm" id="retry">지금 보내기</button></div></div>`:''}
-  ${held.length?`<div class="notice"><b>보완 요청 ${held.length}건</b> — 아래 노란 칸을 눌러 고쳐서 다시 내 주세요.</div>`:''}
-  ${(()=>{ const empty=S.records.filter(r=>!r.is_memory && (r.status==='pending'||r.status==='approved') && !(r.story||'').trim()); return (CUR.conditions && empty.length) ? `<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>이야기가 비어 있는 기록 ${empty.length}건</b><br><span class="muted">현장에서는 빨리 올리고, 이야기는 컴퓨터로 차분히 채워도 돼요.</span></span><button class="btn light sm" data-fill="${h(empty[0].id)}">채우러 가기</button></div>` : ''; })()}
+  ${q?`<div class="notice"><b>보내지 못한 기록 ${q}건</b>이 휴대폰에 남아 있어요. 인터넷이 잡히는 곳에서 아래 버튼을 눌러 주세요.${enLine(`${q} record${q>1?'s':''} not sent yet. Press the button when you’re online.`)}<div style="margin-top:10px"><button class="btn dark sm" id="retry">${btnL('지금 보내기','Send Now')}</button></div></div>`:''}
+  ${held.length?`<div class="notice"><b>보완 요청 ${held.length}건</b> — 아래 노란 칸을 눌러 고쳐서 다시 내 주세요.${enLine('Fix requested: tap the yellow item below, fix it and resubmit.')}</div>`:''}
+  ${(()=>{ const empty=S.records.filter(r=>!r.is_memory && (r.status==='pending'||r.status==='approved') && !(r.story||'').trim()); return (CUR.conditions && empty.length) ? `<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>이야기가 비어 있는 기록 ${empty.length}건</b><br><span class="muted">${CUR.mode==='public'?'이야기는 나중에 채워도 돼요.':'현장에서는 빨리 올리고, 이야기는 컴퓨터로 차분히 채워도 돼요.'}${enLine('Some records have no story yet. You can add it later.')}</span></span><button class="btn light sm" data-fill="${h(empty[0].id)}">${btnL('채우러 가기','Add Story')}</button></div>` : ''; })()}
   ${CUR.stamps?vStamps():''}
   ${CUR.mode==='invite' && S.me && !isAnonUser() && (S.renaming || (isNumberNick(S.me.nickname) && S.me.role!=='admin')) ? vNickForm(S.renaming?'이름 바꾸기':'이름을 정해 주세요 — 지금은 번호로 되어 있어요') : ''}
   ${vSavedCard()}
-  <button class="btn main block" style="min-height:64px;font-size:20px" id="start">＋ 기록 남기기</button>
-  <details class="card"><summary class="h3" style="cursor:pointer">무엇을 기록하나요?</summary>
-    <div class="stack" style="margin-top:10px">${CUR.cats.map(x=>`<div><b>${h(x.v)}</b> <span class="muted small">— ${h(x.ex)}</span></div>`).join('')}
-    <p class="small muted">${h(CUR.homeNote)}</p></div>
+  <button class="btn main block" style="min-height:64px;font-size:20px" id="start">${btnL('＋ 기록 남기기','＋ Record')}</button>
+  <details class="card"><summary class="h3" style="cursor:pointer">${biIn('무엇을 기록하나요?','What to record')}</summary>
+    <div class="stack" style="margin-top:10px">${CUR.cats.map(x=>`<div><b>${catL(x.v)}</b> <span class="muted small">— ${h(x.ex)}</span></div>`).join('')}
+    <p class="small muted">${h(CUR.homeNote)}${enLine('Leave at least one record at each spot to get its stamp. Please avoid close-ups of people’s faces.')}</p></div>
   </details>
   <div class="stack">
-    <p class="h3">내 기록</p>
+    <p class="h3">${biIn('내 기록','My Records')}</p>
     ${S.queue.map(it=>`<div class="rec"><div class="th">${it.thumb?`<img src="${h(it.thumb)}" alt="">`:'대기'}</div><div class="stack" style="gap:2px"><b>${h(it.row.local_name||'(이름 없음)')}</b><span class="small muted">${h(it.row.category||'')} · 휴대폰에 저장됨</span><span><span class="tag warn">보내기 대기</span></span></div></div>`).join('')}
     ${S.records.length? S.records.map(r=>`<button class="rec ${r.status==='held'?'held':''}" data-open="${h(r.id)}">
         <div class="th" data-th="${h(r.id)}">${S.thumbs[r.id]?`<img src="${h(S.thumbs[r.id])}" alt="">`:(r.is_memory?'기억 카드':'')}</div>
         <div class="stack" style="gap:2px;min-width:0"><b>${h(r.local_name||r.color_name)}</b>
-        <span class="small muted">${h(r.category)} · ${h(r.area||r.place_name||'')} · ${fmt(r.created_at)}</span>
+        <span class="small muted">${h(r.category)} · <span translate="no">${h(r.area||r.place_name||'')}</span> · ${fmt(r.created_at)}</span>
         <span>${tag(r.status)}${r.status==='held'&&r.review_memo?` <span class="small" style="color:var(--warn-ink)">${h(r.review_memo)}</span>`:''}</span></div></button>`).join('')
-      : (S.queue.length?'':`<div class="card muted">아직 올린 기록이 없어요. 위 버튼으로 첫 기록을 남겨 보세요.</div>`)}
+      : (S.queue.length?'':`<div class="card muted">아직 올린 기록이 없어요. 위 버튼으로 첫 기록을 남겨 보세요.${enLine('No records yet. Press the button above to add your first one.')}</div>`)}
   </div>
-  <p class="small" style="text-align:center"><a href="#/about/${CUR.about}">모인 기록 둘러보기 →</a> · <a href="${homeHref()}mine">내 기록 모아 보기 →</a>${CUR.mode==='invite'?` · <a href="#/home">컬러헌터스 둘러보기 →</a>`:''}</p>
+  <p class="small" style="text-align:center"><a href="#/about/${CUR.about}${BIL?'/records':''}">${btnL('모인 기록 둘러보기 →','View Results →')}</a> · <a href="${homeHref()}mine">${btnL('내 기록 모아 보기 →','My Records →')}</a>${CUR.mode==='invite'?` · <a href="#/home">컬러헌터스 둘러보기 →</a>`:''}</p>
   <p class="xs muted" style="text-align:center">${h(CUR.foot)}</p>
   ${CUR.mode==='invite' && S.me && S.me.login_id ? `<p class="xs muted" style="text-align:center">아이디 <b>${h(S.me.login_id)}</b> · <a href="#/" data-rename>이름 바꾸기</a> · <a href="#/" data-logout>로그아웃</a></p>` : ''}`;
 }
@@ -2640,20 +2798,20 @@ const rewardShort = t => (t||'').replace(/^\d+곳 달성자 중 /,'') || '경품
 function vStamps(){
   const st = stampState(); if(!st.places.length) return '';
   const reward = rewardShort((S.edition&&S.edition.reward)||'');
-  const c = S.contact[CUR.slug];
+  const c = S.contact[CUR.slug], left = st.need-st.done;
   let tail = '';
-  if(c) tail = `<div class="ok small">추첨 응모를 마쳤어요 (${fmt(c.consent_at)}). 당첨되면 남겨 주신 연락처로 알려 드려요.</div>`;
+  if(c) tail = `<div class="ok small">추첨 응모를 마쳤어요 (${fmt(c.consent_at)}). 당첨되면 남겨 주신 연락처로 알려 드려요.${enLine('You’re entered in the draw. We’ll contact you if you win.')}</div>`;
   else if(st.done >= st.need) tail = `<div class="stack" style="gap:10px;border-top:1px solid var(--line);padding-top:12px">
-      <p><b>${st.need}곳 달성!</b> ${h(reward)}에 응모할 수 있어요.</p>
-      <div class="field"><label for="ctname">이름</label><input id="ctname" class="input" maxlength="30" autocomplete="name"></div>
-      <div class="field"><label for="ctphone">휴대폰 번호</label><input id="ctphone" class="input" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></div>
-      <label class="check"><input type="checkbox" id="ctok"><span><b>개인정보 수집·이용 동의</b><br><span class="small muted">이름과 휴대폰 번호는 추첨과 경품 안내에만 쓰고, 미션이 끝나고 경품 발송을 마치면 지웁니다. 공개 기록에는 별칭만 나옵니다.</span></span></label>
+      <p><b>${st.need}곳 달성!</b> ${h(reward)}에 응모할 수 있어요.${enLine('Mission complete! '+EN.reward)}</p>
+      <div class="field"><label for="ctname">${biIn('이름','Name')}</label><input id="ctname" class="input" maxlength="30" autocomplete="name"></div>
+      <div class="field"><label for="ctphone">${biIn('휴대폰 번호','Mobile number (Korea)')}</label><input id="ctphone" class="input" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></div>
+      <label class="check"><input type="checkbox" id="ctok"><span><b>${biIn('개인정보 수집·이용 동의','Consent to use personal data')}</b><br><span class="small muted">이름과 휴대폰 번호는 추첨과 경품 안내에만 쓰고, 미션이 끝나고 경품 발송을 마치면 지웁니다. 공개 기록에는 별칭만 나옵니다.${enLine('Used only for the draw and prize notice, then deleted. Public records show your nickname only.')}</span></span></label>
       <p class="xs muted">기록이 확인 과정에서 반려되면 그 장소의 스탬프는 빠지고, 추첨은 인정된 기록 기준으로 합니다.</p>
-      <button class="btn main block" id="ctsend" disabled>추첨 응모하기</button></div>`;
-  else tail = `<p class="small muted">${st.need-st.done}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.</p>`;
+      <button class="btn main block" id="ctsend" disabled>${btnL('추첨 응모하기','Enter the Draw')}</button></div>`;
+  else tail = `<p class="small muted">${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.${enLine(`Record at ${left} more spot${left>1?'s':''} to complete the mission. ${EN.reward}`)}</p>`;
   return `<div class="card stack" style="gap:12px">
-    <div class="row between"><p class="h3">장소 스탬프</p><b>${st.done} / ${st.need}곳</b></div>
-    <div class="stamps">${st.places.map(p=>`<div class="stamp ${st.ids.has(p.id)?'on':''}"><i>${st.ids.has(p.id)?'✓':''}</i>${h(p.name)}</div>`).join('')}</div>
+    ${BIL?`<p class="h3">스탬프 <b>${st.done}/${st.need}</b> <span class="bi-en in">Stamps</span></p>`:`<div class="row between"><p class="h3">장소 스탬프</p><b>${st.done} / ${st.need}곳</b></div>`}
+    <div class="stamps" translate="no">${st.places.map(p=>`<div class="stamp ${st.ids.has(p.id)?'on':''}"><i>${st.ids.has(p.id)?'✓':''}</i>${h(p.name)}</div>`).join('')}</div>
     ${tail}</div>`;
 }
 document.addEventListener('input', e=>{
@@ -2669,7 +2827,7 @@ document.addEventListener('click', async e=>{
   const b=e.target; busyBtn(b, true);
   const {error} = await sb.rpc('submit_mission_contact', {p_edition:CUR.slug, p_name:$('#ctname').value.trim(), p_phone:$('#ctphone').value, p_version:CUR.consentVer||''});
   if(error){
-    busyBtn(b, false, '추첨 응모하기');
+    busyBtn(b, false, btnL('추첨 응모하기','Enter the Draw'));
     const m=error.message||'';
     toast(/phone/.test(m)?'휴대폰 번호를 다시 확인해 주세요':/mission not done/.test(m)?'아직 장소가 모자라요':'응모하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 3500); return;
   }
@@ -2682,21 +2840,21 @@ const canDelete = r => r && r.status==='pending';
 const delWhy = r => r.status==='approved' ? '인정된 기록은 지울 수 없어요. 감추려면 열어서 공개를 꺼 주세요.' : r.status==='held' ? '보완 요청을 받은 기록은 고쳐서 다시 내 주세요.' : r.status==='rejected' ? '반려된 기록은 고치거나 지울 수 없어요.' : '';
 function vMine(){
   const list=S.records;
-  return `<a class="link" href="#/about/${CUR.about}">← 모인 기록 둘러보기</a>
-  <div class="stack" style="gap:4px"><p class="eyebrow">${h(CUR.name)}</p><h1 class="h1">내 기록</h1>
-    <p class="small muted">내가 올린 기록 ${list.length}건이에요. 비공개로 둔 기록도 여기서는 보여요.</p></div>
+  return `<a class="link" href="#/about/${CUR.about}${BIL?'/records':''}">${btnL('← 모인 기록 둘러보기','← View Results')}</a>
+  <div class="stack" style="gap:4px"><p class="eyebrow">${h(CUR.name)}</p><h1 class="h1">${bi('내 기록','My Records')}</h1>
+    <p class="small muted">내가 올린 기록 ${list.length}건이에요. 비공개로 둔 기록도 여기서는 보여요.${enLine(`${list.length} record${list.length===1?'':'s'}. Private ones are shown here too.`)}</p></div>
   ${list.length ? `<div class="gal">${list.map(r=>`
     <div class="gcard mine">
       <button class="gimg" data-open="${h(r.id)}" data-th="${h(r.id)}" style="border:0;padding:0;cursor:pointer;width:100%" aria-label="${h(r.local_name||r.color_name)} 열기">${S.thumbs[r.id]?`<img src="${h(S.thumbs[r.id])}" alt=""${focusStyle(r.photo2_crop?null:r.target_xy)}>`:`<span>${r.is_memory?'기억 카드':''}</span>`}</button>
       ${colorBand(r.colors, 10)}
-      <div class="gtxt"><b>${h(r.local_name||r.color_name)}</b><span>${h(r.category)}${(r.area||r.place_name)?' · '+h(r.area||r.place_name):''} · ${fmt(r.created_at)}</span><span>${tag(r.status)}${r.share?'':' <span class="tag">비공개</span>'}</span></div>
-      <div class="gacts">${r.status==='rejected'?'':`<button class="btn light" data-medit="${h(r.id)}">고치기</button>`}${canDelete(r)?`<button class="btn light" data-mdel="${h(r.id)}" style="color:var(--bad-ink)">지우기</button>`:''}${delWhy(r)?`<span class="small muted">${delWhy(r)}</span>`:''}</div>
-    </div>`).join('')}</div>` : `<div class="card muted">아직 올린 기록이 없어요.</div>`}
-  <a class="btn main block" href="${homeHref()}new" id="mnew">＋ 기록 남기기</a>`;
+      <div class="gtxt"><b>${h(r.local_name||r.color_name)}</b><span>${h(r.category)}${(r.area||r.place_name)?' · '+h(r.area||r.place_name):''} · ${fmt(r.created_at)}</span><span>${tag(r.status)}${r.share?'':` <span class="tag">${biT('비공개','Private').replace(' / ',' · ')}</span>`}</span></div>
+      <div class="gacts">${r.status==='rejected'?'':`<button class="btn light" data-medit="${h(r.id)}">${btnL('고치기','Edit')}</button>`}${canDelete(r)?`<button class="btn light" data-mdel="${h(r.id)}" style="color:var(--bad-ink)">${btnL('지우기','Delete')}</button>`:''}${delWhy(r)?`<span class="small muted">${delWhy(r)}</span>`:''}</div>
+    </div>`).join('')}</div>` : `<div class="card muted">${biT('아직 올린 기록이 없어요.','No records yet.')}</div>`}
+  <a class="btn main block" href="${homeHref()}new" id="mnew">${btnL('＋ 기록 남기기','＋ Record')}</a>`;
 }
 async function deleteRecord(id){
   const r=S.records.find(x=>x.id===id); if(!r || !canDelete(r)) return false;
-  if(!confirm(`«${r.local_name||r.color_name}» 기록을 지울까요?\n사진과 글이 모두 지워지고 되돌릴 수 없어요.`)) return false;
+  if(!confirm(`«${r.local_name||r.color_name}» 기록을 지울까요?\n사진과 글이 모두 지워지고 되돌릴 수 없어요.`+(BIL?'\n\nDelete this record? Photos and text will be removed for good.':''))) return false;
   const {data, error}=await sb.from('records').delete().eq('id', id).eq('status','pending').select('id');
   if(error || !data || !data.length){ toast('지우지 못했어요. 이미 확인이 끝난 기록일 수 있어요. 새로고침해 주세요.'); return false; }
   const paths=[r.photo1_path, r.photo1_preview, r.photo1_keyring_path, r.photo2_path, r.photo2_preview].filter(Boolean);
@@ -2713,6 +2871,12 @@ document.addEventListener('click', async e=>{
   if(e.target.id==='recrop'){ const r=S.records.find(x=>x.id===sub().slice(4)); e.target.disabled=true; await refitRecord(r); if(sub().startsWith('rec/')) render(); return; }
   if(e.target.id==='rdel'){ const id=sub().slice(4); e.target.disabled=true; if(await deleteRecord(id)) go('mine'); else e.target.disabled=false; }
 });
+/* «고른 칸»: 방법 v3 기록은 ①에서 짚은 칸의 색(없으면 «맞는 칸 없음»), 예전 기록은 칸 번호 */
+function refLabel(r){
+  const c=r.colors, rf=isV3(c) ? c.ref : null;
+  if(rf) return (rf.kind==='match' && HEXOK.test(rf.hex||'')) ? `<i class="sw" style="background:${h(rf.hex)}"></i> <span class="small muted">${h(rf.hex)}</span>` : biT('맞는 칸 없음 (자동으로 맞춤)','No matching swatch');
+  return chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex);
+}
 function vRecord(id){
   const r=S.records.find(x=>x.id===id); if(!r) return `<div class="card">기록을 찾을 수 없어요. <a href="${homeHref()}">돌아가기</a></div>`;
   setTimeout(async ()=>{ for(const k of ['photo1_path','photo2_path']){ if(!r[k]) continue; const {data}=await sb.storage.from(BUCKET).createSignedUrl(r[k],3600); const el=document.querySelector(`[data-ph="${k}"]`); if(!el||!data) continue; const c=k==='photo2_path'?okCrop(r.photo2_crop):null;
@@ -2720,20 +2884,20 @@ function vRecord(id){
       if(c){ const badge=el.querySelector('.badge'); el.className='cropv'; el.style.cssText='border-radius:14px;'+fitStyle(c); el.innerHTML=fitImg(data.signedUrl, c, '')+(badge?`<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700">${h(badge.textContent)}</span>`:''); }
       else { const badge=el.querySelector('.badge'); el.innerHTML=`<img src="${h(data.signedUrl)}" alt="">`+(badge?badge.outerHTML:''); } } },0);
   const editing = S.textEdit===r.id && canEditText(r);
-  return `<div><button type="button" class="btn light" data-rback>← 내 기록</button></div>
+  return `<div><button type="button" class="btn light" data-rback>${btnL('← 내 기록','← My Records')}</button></div>
   <div class="card stack">
     <div class="row between"><h1 class="h2">${h(r.local_name||r.color_name)}</h1>${tag(r.status)}</div>
     ${r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
     ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div>`)}
     ${colorBlock(r.colors, noTool(r))}
-    <dl><dt>분류</dt><dd>${h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:'키링'}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(CUR.placeLabel)}</dt><dd>${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>이야기</dt><dd>${h(r.story||'—')}</dd><dt>찍은 때</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
+    <dl><dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:bi('키링','Keyring')}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
     ${editing?vTextForm(r):''}
-    <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b><br><span class="small muted">${CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}</span></span></label>
-    ${editing?'':`<button type="button" class="btn main block" data-rback>← 내 기록으로</button>
-    ${canEditText(r)?'<button class="btn light block" id="tedit">✎ 고치기</button>':''}
-    ${canDelete(r)?'<button type="button" class="link xs muted" id="rdel" style="align-self:center;font-size:13px;color:var(--ink3)">이 기록 지우기</button>':''}`}
+    <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}${enLine('Turn off to keep this record private.')}</span></span></label>
+    ${editing?'':`<button type="button" class="btn main block" data-rback>${btnL('← 내 기록으로','← My Records')}</button>
+    ${canEditText(r)?`<button class="btn light block" id="tedit">${btnL('✎ 고치기','✎ Edit')}</button>`:''}
+    ${canDelete(r)?`<button type="button" class="link xs muted" id="rdel" style="align-self:center;font-size:13px;color:var(--ink3)">${btnL('이 기록 지우기','Delete This Record')}</button>`:''}`}
   </div>
-  ${editing?'<div class="actionbar"><div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="tcancel">취소</button><button class="btn main" id="tsave">수정 완료</button></div></div>':''}`;
+  ${editing?`<div class="actionbar"><div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="tcancel">${btnL('취소','Cancel')}</button><button class="btn main" id="tsave">${btnL('수정 완료','Save')}</button></div></div>`:''}`;
 }
 /* ---------- 이름(제목)·쓰임·이야기 고치기 ---------- */
 const canEditText = r => r && r.status!=='rejected' && r.status!=='held';
@@ -2747,22 +2911,22 @@ function vEditFields(r){
   const t=teditState(r);
   const cats=CUR.cats.map(c=>c.v).filter(v=>v!=='기억 카드');
   const other=t.areaOther || (!!t.area && !S.places.some(p=>p.name===t.area));
-  return `<div class="field"><label for="ecat">분류</label><select id="ecat" class="input">${cats.map(v=>`<option value="${h(v)}" ${v===t.cat?'selected':''}>${h(v)}</option>`).join('')}</select>
+  return `<div class="field"><label for="ecat">${biIn('분류','Category')}</label><select id="ecat" class="input">${cats.map(v=>`<option value="${h(v)}" ${v===t.cat?'selected':''}>${h(v)}${BIL&&EN.cats[v]?' / '+EN.cats[v]:''}</option>`).join('')}</select>
       ${subDef(CUR,t.cat)?subBox('esub', subDef(CUR,t.cat), !!t.sub):CUR.catHint?`<span class="hint">${h(CUR.catHint)}</span>`:''}</div>
-    <div class="field"><label for="earea">${h(CUR.placeLabel)}</label><select id="earea" class="input">${S.places.map(p=>`<option value="${h(p.name)}" ${!other&&t.area===p.name?'selected':''}>${h(p.name)}</option>`).join('')}<option value="${OTHER_AREA}" ${other?'selected':''}>기타 (직접 적기)</option></select>
-      ${other?`<input id="eareatxt" class="input" maxlength="30" style="margin-top:8px" value="${h(t.area)}" placeholder="예: 내수전 약수터" aria-label="어디인가요?">`:''}</div>
+    <div class="field"><label for="earea">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="earea" class="input" ${BIL?'translate="no"':''}>${S.places.map(p=>`<option value="${h(p.name)}" ${!other&&t.area===p.name?'selected':''}>${h(p.name)}</option>`).join('')}<option value="${OTHER_AREA}" ${other?'selected':''}>${biT('기타 (직접 적기)','Other (type it in)')}</option></select>
+      ${other?`<input id="eareatxt" class="input" maxlength="30" style="margin-top:8px" value="${h(t.area)}" placeholder="${h(CUR.areaPh||'예: 내수전 약수터')}" aria-label="어디인가요?">`:''}</div>
     ${vWhen(t.when, r.lat, r.lng)}
-    <div class="field"><span class="label" style="font-weight:600">날씨</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(x=>`<button type="button" class="chip" data-ewx="${h(x)}" aria-pressed="${t.wx===x}">${h(x)}</button>`).join('')}</div></div>`;
+    <div class="field"><span class="label" style="font-weight:600">${biIn('날씨','Weather')}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(x=>`<button type="button" class="chip" data-ewx="${h(x)}" aria-pressed="${t.wx===x}">${biIn(h(x), EN.wx[x]||'')}</button>`).join('')}</div></div>`;
 }
 function vTextForm(r){
   const t=canEditFields(r)?teditState(r):null; const qcat=t?t.cat:r.category;
   return `<div class="card stack" style="gap:12px;background:var(--paper,#F4F6F7)">
-    <p class="h3">${canEditFields(r)?'고치기':CUR.usage?'이름·쓰임·이야기 고치기':'색 이름·이야기 고치기'}</p>
+    <p class="h3">${canEditFields(r)?biIn('고치기','Edit'):CUR.usage?'이름·쓰임·이야기 고치기':biIn('색 이름·이야기 고치기','Edit name & story')}</p>
     ${canEditFields(r)?'<p class="small muted">현장에서는 빨리 올리고, 글과 분류는 컴퓨터로 차분히 고쳐도 돼요.</p>':''}
-    <div class="field"><label for="ln2">${h(CUR.nameLabel)} <span style="color:var(--bad-ink)">*</span></label><input id="ln2" class="input" maxlength="40" value="${h(t&&t.ln!=null?t.ln:(r.local_name||r.color_name||''))}"></div>
+    <div class="field"><label for="ln2">${biIn(h(CUR.nameLabel),'Color name')} <span style="color:var(--bad-ink)">*</span></label><input id="ln2" class="input" maxlength="40" value="${h(t&&t.ln!=null?t.ln:(r.local_name||r.color_name||''))}"></div>
     ${canEditFields(r)?vEditFields(r):''}
     ${CUR.usage&&!r.is_memory?`<div class="field"><label for="us2" id="us2label">${h(usageQ(CUR, qcat, t?t.sub:subOf(r)).q)}</label><input id="us2" class="input" maxlength="500" value="${h(t&&t.us!=null?t.us:(r.usage||''))}" placeholder="${h(usageQ(CUR,qcat).ph)}"></div>`:''}
-    <div class="field"><label for="sto2">들려줄 이야기 ${r.is_memory?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto2" class="input" maxlength="1000">${h(t&&t.st!=null?t.st:(r.story||''))}</textarea>
+    <div class="field"><label for="sto2">${biIn('들려줄 이야기','Story')} ${r.is_memory?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto2" class="input" maxlength="1000">${h(t&&t.st!=null?t.st:(r.story||''))}</textarea>
       <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span></div>
     ${r.status==='approved'?'<p class="xs muted">이미 인정된 기록이에요. 고친 내용은 공개 기록에 바로 반영되고, 컬러랩제주가 한 번 더 살펴봐요.</p>':''}
     ${r.photo2_path?'<button type="button" class="link" id="recrop" style="align-self:flex-start">사진 맞추기(②) — ② 사진의 틀 다시 잡기</button>':''}
@@ -2882,17 +3046,17 @@ function vWhen(w, lat, lng){
   const t=w.taken?new Date(w.taken):null, asking=!w.taken && w.src!=='unknown';
   const dv=t?`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`:'', hv=t?t.getHours():-1, mv=t?Math.floor(t.getMinutes()/10)*10:0;
   const form=(w.edit||asking)?`<div class="whenform"><input type="date" class="input" data-wdate value="${dv}" aria-label="찍은 날짜">
-      <select class="input" data-whour aria-label="시"><option value="">시</option>${Array.from({length:24},(_, i)=>`<option value="${i}" ${i===hv?'selected':''}>${i<12?'오전':'오후'} ${i%12||12}시</option>`).join('')}</select>
-      <select class="input" data-wmin aria-label="분">${[0,10,20,30,40,50].map(m=>`<option value="${m}" ${m===mv?'selected':''}>${pad(m)}분</option>`).join('')}</select></div>`:'';
+      <select class="input" data-whour aria-label="시"><option value="">${biT('시','Hour')}</option>${Array.from({length:24},(_, i)=>`<option value="${i}" ${i===hv?'selected':''}>${i<12?'오전':'오후'} ${i%12||12}시${BIL?` / ${i%12||12} ${i<12?'AM':'PM'}`:''}</option>`).join('')}</select>
+      <select class="input" data-wmin aria-label="분">${[0,10,20,30,40,50].map(m=>`<option value="${m}" ${m===mv?'selected':''}>${pad(m)}${btnL('분','')}</option>`).join('')}</select></div>`:'';
   let head;
-  if(w.src==='unknown') head=`<p>찍은 시각을 정확히 몰라요 <button type="button" class="link" data-wfix>시각 적기</button></p><span class="hint">아래 «그때를 내 말로»에 기억나는 대로 적어 주세요.</span>`;
-  else if(asking) head=`<p><b>사진에 찍은 시각이 없어요. 언제 찍었나요?</b></p><span class="hint">메신저로 받은 사진은 시각과 위치가 지워져요. 앨범의 원본으로 올려 주세요.</span>${form}
-      <p class="small" data-wout></p><button type="button" class="link" data-wunk style="align-self:flex-start">정확히 모르겠어요</button>`;
-  else head=`<p><b data-wout>${h(whenOut(w,lat,lng))}</b> <button type="button" class="link" data-wfix>${w.edit?'닫기':'고치기'}</button></p>${form}
+  if(w.src==='unknown') head=`<p>찍은 시각을 정확히 몰라요${enLine('Time unknown')} <button type="button" class="link" data-wfix>${btnL('시각 적기','Enter Time')}</button></p><span class="hint">아래 «그때를 내 말로»에 기억나는 대로 적어 주세요.</span>`;
+  else if(asking) head=`<p><b>사진에 찍은 시각이 없어요. 언제 찍었나요?</b>${enLine('This photo has no time. When did you take it?')}</p><span class="hint">메신저로 받은 사진은 시각과 위치가 지워져요. 앨범의 원본으로 올려 주세요.</span>${form}
+      <p class="small" data-wout></p><button type="button" class="link" data-wunk style="align-self:flex-start">${btnL('정확히 모르겠어요','I’m Not Sure')}</button>`;
+  else head=`<p><b data-wout>${h(whenOut(w,lat,lng))}</b> <button type="button" class="link" data-wfix>${w.edit?btnL('닫기','Close'):btnL('고치기','Edit')}</button></p>${form}
       <span class="hint">${w.src==='exif'?'사진에 담긴 시각과 위치로 해 높이를 계산해 붙였어요.':'적어 주신 시각과 위치로 해 높이를 계산해 붙였어요.'}</span>`;
-  return `<div class="field" data-when><span class="label" style="font-weight:600">찍은 때</span>${head}</div>
-    <div class="field" data-when><label for="wnote">그때를 내 말로 <span class="muted" style="font-weight:400">(선택)</span></label><input id="wnote" class="input" maxlength="40" value="${h(w.note||'')}" placeholder="예: 썰물 때">
-      <div style="display:flex;flex-wrap:wrap;gap:8px">${NOTE_EX.map(x=>`<button type="button" class="chip" data-wex="${h(x)}">${h(x)}</button>`).join('')}</div></div>`;
+  return `<div class="field" data-when><span class="label" style="font-weight:600">${biIn('찍은 때','Time')}</span>${head}</div>
+    <div class="field" data-when><label for="wnote">${biIn('그때를 내 말로','In your own words')} <span class="muted" style="font-weight:400">${btnL('(선택)','(optional)')}</span></label><input id="wnote" class="input" maxlength="40" value="${h(w.note||'')}" placeholder="예: ${h((CUR.noteEx||NOTE_EX)[0])}">
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${(CUR.noteEx||NOTE_EX).map(x=>`<button type="button" class="chip" data-wex="${h(x)}">${h(x)}</button>`).join('')}</div></div>`;
 }
 /* 지금 화면의 찍은 때 칸이 어느 기록 것인지 */
 function whenCtx(){
@@ -3035,23 +3199,24 @@ const tapMark = (v, sz, col, label, fill) => (v && v.x>=0 && v.x<=1 && v.y>=0 &&
 const bubble = (n, html, ok) => `<div class="bub${ok?' ok':''}" id="tapmsg"><span class="bn" aria-hidden="true">${n}</span><span>${html}</span></div>`;
 function vP1Two(d, why, tips){
   const p=d.p1, tl=toolShort(d), mt=toolMatch(d), st=p1Stage(d), cells=!!mt, ref=p.ref, josa=(w,a,b)=>jo(w,a,b).slice(w.length);
-  const lead = tl==='톤파인더' ? '사진 속 톤파인더에서' : mt===tl ? `${h(tl)} 중에서` : `${h(tl)}에서`, cellW = mt===tl ? mt : '칸';
+  const lead = (tl==='톤파인더' || !CUR.tools) ? `사진 속 ${h(tl)}에서` : mt===tl ? `${h(tl)} 중에서` : `${h(tl)}에서`, cellW = mt===tl ? mt : '칸';
+  const pl = (ko, en) => BIL ? `${ko} · ${en}` : ko;
   const pills = cells
-    ? `<div class="stps"><span class="stp ${st==='ref'?'now':'ok'}">${st==='ref'?'1 기준 짚기':p.nomatch?'✓ 자동으로 맞춤':'✓ 기준 짚기'}</span><span class="stp ${st==='pt'?'now':st==='done'?'ok':''}">${st==='done'?'✓ 대상 짚기':'2 대상 짚기'}</span></div>`
-    : `<div class="stps"><span class="stp ${st==='done'?'ok':'now'}">${st==='done'?'✓ 대상 짚기':'1 대상 짚기'}</span></div>`;
-  const bub = st==='ref' ? bubble(1, `${lead} <b>내가 본 색과 가장 비슷한 ${h(cellW)}</b>${josa(cellW,'을','를')} 한 번 눌러 주세요`)
-    : st==='pt' ? bubble(cells?2:1, `${cells?'이제 ':''}사진에서 <b>기록할 대상</b>을 한 번 눌러 주세요`)
-    : bubble('✓', `잘 짚었어요. <b>${h(jo(tl,'을','를'))} 뺀 사진</b>을 올리러 가요`, true);
+    ? `<div class="stps"><span class="stp ${st==='ref'?'now':'ok'}">${st==='ref'?pl('1 기준 짚기','Swatch'):p.nomatch?pl('✓ 자동으로 맞춤','Auto'):pl('✓ 기준 짚기','Swatch')}</span><span class="stp ${st==='pt'?'now':st==='done'?'ok':''}">${st==='done'?pl('✓ 대상 짚기','Target'):pl('2 대상 짚기','Target')}</span></div>`
+    : `<div class="stps"><span class="stp ${st==='done'?'ok':'now'}">${st==='done'?pl('✓ 대상 짚기','Target'):pl('1 대상 짚기','Target')}</span></div>`;
+  const bub = st==='ref' ? bubble(1, `${lead} <b>내가 본 색과 가장 비슷한 ${h(cellW)}</b>${josa(cellW,'을','를')} 한 번 눌러 주세요${enLine('Tap the swatch closest to the color you saw')}`)
+    : st==='pt' ? bubble(cells?2:1, `${cells?'이제 ':''}사진에서 <b>기록할 대상</b>을 한 번 눌러 주세요${enLine(cells?'Now tap what you’re recording':'Tap what you’re recording')}`)
+    : bubble('✓', `잘 짚었어요. <b>${h(jo(tl,'을','를'))} 뺀 사진</b>을 올리러 가요${enLine('All set')}`, true);
   const match = ref && ref.kind==='match';
-  const left = match ? (p.pt ? '<button type="button" class="link" id="retapall">다시 짚기</button><span class="muted" aria-hidden="true">·</span><button type="button" class="link" id="retapref">기준만 다시</button>' : '<button type="button" class="link" id="retapref">기준 다시 짚기</button>')
-    : p.pt ? '<button type="button" class="link" id="retapall">다시 짚기</button>' : '';
-  return `<h1 class="h2">① ${h(jo(tl,'을','를'))} 대고 한 장</h1>
+  const left = match ? (p.pt ? `<button type="button" class="link" id="retapall">${btnL('다시 짚기','Tap Again')}</button><span class="muted" aria-hidden="true">·</span><button type="button" class="link" id="retapref">${btnL('기준만 다시','Reset Swatch')}</button>` : `<button type="button" class="link" id="retapref">${btnL('기준 다시 짚기','Reset Swatch')}</button>`)
+    : p.pt ? `<button type="button" class="link" id="retapall">${btnL('다시 짚기','Tap Again')}</button>` : '';
+  return `<h1 class="h2">${bi(`① ${h(jo(tl,'을','를'))} 대고 한 장`,'① With the keyring')}</h1>
       ${pills}
       ${bub}
-      <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(p.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${match?tapMark(ref, 24, '#23434F', '고른 칸'):''}${p.pt?tapMark(p.pt, 26, '#A6503F', '대상'):''}</div><span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">① ${h(jo(tl,'과','와'))} 함께</span>${zbarHtml(p)}</div>
+      <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(p.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${match?tapMark(ref, 24, '#23434F', btnL('고른 칸','Swatch')):''}${p.pt?tapMark(p.pt, 26, '#A6503F', btnL('대상','Target')):''}</div><span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">${BIL?'① With keyring':`① ${h(jo(tl,'과','와'))} 함께`}</span>${zbarHtml(p)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(p)}</p>
-      ${cells?`<label class="nmcheck"><input type="checkbox" id="nm1" ${p.nomatch?'checked':''}><span><b style="color:var(--ink)">딱 맞는 칸이 없어요</b><br><span class="small muted">${h(tl)}의 흰색과 다른 색 칸으로 자동으로 맞출게요.</span></span></label>`:''}
-      ${match?`<div class="pairbox"><div><i style="background:${h(ref.hex)}"></i><b>고른 칸</b><span>내가 본 색과 비슷</span></div><div>${p.pt?`<i style="background:${h(p.pt.hex)}"></i>`:'<i class="wait">아직</i>'}<b>대상</b><span>사진 속 색</span></div></div>`:''}
+      ${cells?`<label class="nmcheck"><input type="checkbox" id="nm1" ${p.nomatch?'checked':''}><span><b style="color:var(--ink)">${biIn('딱 맞는 칸이 없어요','No matching swatch')}</b><br><span class="small muted">${h(tl)}의 흰색과 다른 색 칸으로 자동으로 맞출게요.${enLine('We’ll calibrate with the keyring’s white and other swatches.')}</span></span></label>`:''}
+      ${match?`<div class="pairbox"><div><i style="background:${h(ref.hex)}"></i><b>${biIn('고른 칸','Swatch')}</b><span>내가 본 색과 비슷</span></div><div>${p.pt?`<i style="background:${h(p.pt.hex)}"></i>`:'<i class="wait">아직</i>'}<b>${biIn('대상','Target')}</b><span>사진 속 색</span></div></div>`:''}
       ${swapRow(1, left)}
       ${why}
       ${tips}`;
@@ -3074,32 +3239,32 @@ function acc2Of(d){
 }
 function vComp(d){
   const p=d.p2; if(!p) return '';
-  if(p.cerr) return `<div class="notice small">사진 속 색을 찾지 못했어요. 색 구성 없이 올려도 괜찮아요. 다시 하려면 «사진 맞추기 다시»를 눌러 주세요.</div>`;
-  if(!p.comp) return `<p class="small muted"><span class="spinner"></span> 사진 속 색을 찾고 있어요…</p>`;
+  if(p.cerr) return `<div class="notice small">사진 속 색을 찾지 못했어요. 색 구성 없이 올려도 괜찮아요. 다시 하려면 «${btnL('사진 맞추기 다시','Adjust Crop')}»를 눌러 주세요.${enLine('We couldn’t find the colors. You can still submit without them.')}</div>`;
+  if(!p.comp) return `<p class="small muted"><span class="spinner"></span> ${biT('사진 속 색을 찾고 있어요…','Finding colors…')}</p>`;
   const acc=acc2Of(d), a=p.accent, open=!!(a || p.amode || p.moreOpen), tapOn=!!(a && a.from==='tap');
-  const pct=c=>{ const v=Math.round(c.share*100); return v<1?'1% 미만':v+'%'; };
+  const pct=c=>{ const v=Math.round(c.share*100); return v<1?btnL('1% 미만','under 1%'):v+'%'; };
   return `<div class="stack" style="gap:10px" id="comp">
-    <div class="row between"><b class="small">사진 속 색</b><span class="xs muted">자동으로 찾았어요</span></div>
+    <div class="row between"><b class="small">${biIn('사진 속 색','Colors in the photo')}</b><span class="xs muted">${btnL('자동으로 찾았어요','자동 · Auto')}</span></div>
     <div class="cband" style="height:18px;gap:0;border-radius:6px;overflow:hidden" role="img" aria-label="사진 속 색 ${p.comp.map(c=>c.hex+' '+pct(c)).join(', ')}">${p.comp.map(c=>`<i style="flex:${Math.max(c.share,0.01)};background:${h(c.hex)}"></i>`).join('')}</div>
     <div class="cchips ro">${p.comp.map(c=>`<span><i style="background:${h(c.hex)}"></i><span>${pct(c)}</span></span>`).join('')}</div>
-    <details class="card why" id="amore" ${open?'open':''}><summary><span><b>강조색 남기기 <span class="muted" style="font-weight:400">(선택)</span></b>${a?` <i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border-radius:3px;border:1px solid var(--line);background:${h(a.hex)}"></i>`:''}<br><span class="xs muted" style="font-weight:400">작지만 눈에 띄는 색이 있으면 하나만 남겨요</span></span></summary>
+    <details class="card why" id="amore" ${open?'open':''}><summary><span><b>강조색 남기기 <span class="muted" style="font-weight:400">(선택)</span></b>${a?` <i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border-radius:3px;border:1px solid var(--line);background:${h(a.hex)}"></i>`:''}<br><span class="xs muted" style="font-weight:400">작지만 눈에 띄는 색이 있으면 하나만 남겨요${enLine('Accent color (optional): keep one small but striking color')}</span></span></summary>
       <div class="stack" style="gap:8px;margin-top:12px" id="apick2">
-        <div class="cchips">${acc.map((c,i)=>{ const on=!!(a && a.from==='auto' && a.hex===c.hex); return `<button type="button" data-acc2="${i}" aria-pressed="${on}" aria-label="강조색 후보 ${h(c.hex)}"><i style="background:${h(c.hex)}"></i><span>${on?'✓ 골랐어요':'후보 '+(i+1)}</span></button>`; }).join('')}
-          <button type="button" data-acc2="tap" aria-pressed="${tapOn}"><i class="${tapOn?'':'dash'}" ${tapOn?`style="background:${h(a.hex)}"`:''}>${tapOn?'':'＋'}</i><span>${tapOn?'✓ 직접 짚음':'＋ 직접 짚기'}</span></button></div>
-        ${p.amode?'<p class="small" style="margin:0;color:#A6503F;font-weight:600">위 사진에서 강조색이 있는 곳을 한 번 눌러 주세요.</p>':acc.length?'':'<p class="xs muted" style="margin:0">자동으로 찾은 후보는 없어요. 남기고 싶은 색이 있으면 직접 짚어 주세요.</p>'}
-        <button type="button" class="link" data-acc2="none" style="align-self:flex-start;padding:4px">${a?'강조색 넣지 않기':'강조색 없음 ✓'}</button></div></details>
+        <div class="cchips">${acc.map((c,i)=>{ const on=!!(a && a.from==='auto' && a.hex===c.hex); return `<button type="button" data-acc2="${i}" aria-pressed="${on}" aria-label="강조색 후보 ${h(c.hex)}"><i style="background:${h(c.hex)}"></i><span>${on?btnL('✓ 골랐어요','✓ Picked'):btnL('후보 ','Option ')+(i+1)}</span></button>`; }).join('')}
+          <button type="button" data-acc2="tap" aria-pressed="${tapOn}"><i class="${tapOn?'':'dash'}" ${tapOn?`style="background:${h(a.hex)}"`:''}>${tapOn?'':'＋'}</i><span>${tapOn?btnL('✓ 직접 짚음','✓ Tapped'):btnL('＋ 직접 짚기','＋ Tap to Pick')}</span></button></div>
+        ${p.amode?`<p class="small" style="margin:0;color:#A6503F;font-weight:600">위 사진에서 강조색이 있는 곳을 한 번 눌러 주세요.${enLine('Tap the accent color in the photo above')}</p>`:acc.length?'':`<p class="xs muted" style="margin:0">자동으로 찾은 후보는 없어요. 남기고 싶은 색이 있으면 직접 짚어 주세요.${enLine('No suggestions. Tap the photo to pick one yourself.')}</p>`}
+        <button type="button" class="link" data-acc2="none" style="align-self:flex-start;padding:4px">${a?btnL('강조색 넣지 않기','Remove Accent'):btnL('강조색 없음 ✓','No Accent ✓')}</button></div></details>
   </div>`;
 }
 function vP2Two(d, gap){
   const p=d.p2, only=noRing(d), c=okCrop(p.crop), tl=toolShort(d), a=p.accent;
-  const bub = p.amode ? bubble('＋', '사진에서 <b>강조색</b>이 있는 곳을 한 번 눌러 주세요')
-    : !only ? '' : !p.pt ? bubble(1, '사진에서 <b>기록할 대상</b>을 한 번 눌러 주세요') : bubble('✓', '잘 짚었어요. 아래에서 <b>사진 속 색</b>을 확인해 주세요', true);
-  const marks = (only && p.pt ? tapMark(toView(c, p.pt), 26, '#A6503F', '대상') : '') + (a && a.from==='tap' ? tapMark(toView(c, a), 20, '#23434F', '강조색', a.hex) : '');
+  const bub = p.amode ? bubble('＋', '사진에서 <b>강조색</b>이 있는 곳을 한 번 눌러 주세요'+enLine('Tap the accent color in the photo'))
+    : !only ? '' : !p.pt ? bubble(1, '사진에서 <b>기록할 대상</b>을 한 번 눌러 주세요'+enLine('Tap what you’re recording')) : bubble('✓', '잘 짚었어요. 아래에서 <b>사진 속 색</b>을 확인해 주세요'+enLine('All set'), true);
+  const marks = (only && p.pt ? tapMark(toView(c, p.pt), 26, '#A6503F', btnL('대상','Target')) : '') + (a && a.from==='tap' ? tapMark(toView(c, a), 20, '#23434F', btnL('강조색','Accent'), a.hex) : '');
   const alt = only ? '찍은 사진' : tl+' 없이 찍은 사진';
   return `${bub}
-      <div id="tapwrap2" class="zbox${c?' cropv':''}" style="border-radius:14px;cursor:crosshair;touch-action:${zTouch(p)};${c?fitStyle(c):`aspect-ratio:${p.w}/${p.h}`}"><div class="zin" style="${zinStyle(p)}">${c?fitImg(p.url, c, alt):`<img src="${h(p.url)}" alt="${h(alt)}" draggable="false">`}${marks}</div>${only?'':`<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">② ${h(tl)} 없이</span>`}${zbarHtml(p)}</div>
+      <div id="tapwrap2" class="zbox${c?' cropv':''}" style="border-radius:14px;cursor:crosshair;touch-action:${zTouch(p)};${c?fitStyle(c):`aspect-ratio:${p.w}/${p.h}`}"><div class="zin" style="${zinStyle(p)}">${c?fitImg(p.url, c, alt):`<img src="${h(p.url)}" alt="${h(alt)}" draggable="false">`}${marks}</div>${only?'':`<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">${BIL?'② Without keyring':`② ${h(tl)} 없이`}</span>`}${zbarHtml(p)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(p)}</p>
-      ${swapRow(2, (only && p.pt ? '<button class="link" id="retap2">다시 짚기</button>' : '')+'<button type="button" class="link" id="refit">사진 맞추기 다시</button>')}
+      ${swapRow(2, (only && p.pt ? `<button class="link" id="retap2">${btnL('다시 짚기','Reset Target')}</button>` : '')+`<button type="button" class="link" id="refit">${btnL('사진 맞추기 다시','Adjust Crop')}</button>`)}
       ${vComp(d)}
       ${gap!=null && gap>GAP_WARN_MIN?`<div class="notice">두 사진을 찍은 시간이 <b>${Math.round(gap)}분</b> 차이 나요. 빛이 바뀌었을 수 있으니, 가능하면 같은 자리에서 다시 이어서 찍어 주세요.</div>`:''}`;
 }
@@ -3125,25 +3290,27 @@ const isMemory = d => d.category==='기억 카드';
 const noRing = d => d.keyring==='없음';
 /* 색 잣대 단계를 넘어가려면: 하나를 골랐고, «기타»면 도구 이름을 적었다 */
 const ringOk = d => !!d.keyring && (d.keyring!=='기타' || !!(d.toolNote||'').trim());
-function steps(d){ if(CUR.chips) return ['what','p1','p2','chip','where','words']; return isMemory(d) ? ['what','where','words'] : noRing(d) ? ['what','ring','p2','where','words'] : ['what','ring','p1','p2','where','words']; }
+function steps(d){ if(CUR.chips) return ['what','p1','p2','chip','where','words'];
+  const st = isMemory(d) ? ['what','where','words'] : noRing(d) ? ['what','ring','p2','where','words'] : ['what','ring','p1','p2','where','words'];
+  return CUR.ringFixed ? st.filter(x=>x!=='ring') : st; }   /* 색 잣대가 하나로 정해진 미션은 고르는 단계가 없다 */
 
 function vDraft(){
   const d=S.draft; const st=steps(d); const k=st[d.step-1];
   const prog=`<div class="progress">${st.map((_,i)=>`<i class="${i<d.step?'on':''}"></i>`).join('')}</div>`;
-  const head=`<div class="row between"><button class="link" id="back">← 이전으로</button><span class="small muted">${d.step} / ${st.length}</span></div>${prog}
+  const head=`<div class="row between"><button class="link" id="back">${btnL('← 이전으로','← Back')}</button><span class="small muted">${d.step} / ${st.length}</span></div>${prog}
     ${d.mode==='edit'?`<div class="notice small"><b>보완 요청</b> ${h(d.memo||'')} ${h((d.reasons||[]).join(', '))}</div>`:''}
     ${d.mode==='new' && !draftHasContent(d) ? vSavedCard() : ''}`;
   let body='', foot='';
   if(k==='what'){
     const tiles = CUR.cats.every(x=>x.s);
-    body=`<h1 class="h2">무엇을 기록하나요?</h1>${CUR.catHint?`<p class="small muted">${h(CUR.catHint)}</p>`:''}`
+    body=`<h1 class="h2">${bi('무엇을 기록하나요?','What did you find?')}</h1>${CUR.catHint?`<p class="small muted">${h(CUR.catHint)}</p>`:''}`
       + (tiles
         /* 한눈에 보이게: 사진으로 찍는 분류는 3열 정사각 타일, 기억 카드(사진 없음)는 아래에 얇게 따로 */
         ? `<div class="cats">${CUR.cats.filter(x=>x.v!=='기억 카드').map(x=>`<button class="cat" data-cat="${h(x.v)}" aria-pressed="${d.category===x.v}" aria-label="${h(x.v)} — ${h(x.ex)}">${catIcon(x.v)}<b>${h(x.v)}</b><span>${h(x.s)}</span></button>`).join('')}</div>`
           + (subDef(CUR,d.category) ? subBox('sub', subDef(CUR,d.category), !!d.sub) : '')
           + CUR.cats.filter(x=>x.v==='기억 카드').map(x=>`<button class="cat wide" data-cat="${h(x.v)}" aria-pressed="${d.category===x.v}" aria-label="${h(x.v)} — ${h(x.ex)}">${catIcon(x.v)}<b>${h(x.v)}</b><span>${h(x.s)}</span></button>`).join('')
-        : `<div class="stack">${CUR.cats.map(x=>`<button class="choice" data-cat="${h(x.v)}" aria-pressed="${d.category===x.v}"><b>${h(x.v)}</b><span>${h(x.ex)}</span></button>`).join('')}</div>`);
-    foot=`<button class="btn main block" id="next" ${d.category?'':'disabled'}>다음</button>`;
+        : `<div class="stack">${CUR.cats.map(x=>`<button class="choice" data-cat="${h(x.v)}" aria-pressed="${d.category===x.v}"><b>${catL(x.v)}</b><span>${h(x.ex)}</span></button>`).join('')}</div>`);
+    foot=`<button class="btn main block" id="next" ${d.category?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='ring'){
     body=`<h1 class="h2">${h(CUR.ringQ)}</h1><p class="muted small">${h(CUR.ringHint)}</p>`
       + (CUR.tools
@@ -3157,7 +3324,7 @@ function vDraft(){
           /* 색 잣대 없이 사진만 — 풍경·지질처럼 잣대를 대기 어려운 대상은 조금 더 눈에 띄게 */
           + `<button class="cat wide photoonly${d.category==='풍경·지질'?' strong':''}" data-ring="없음" aria-pressed="${noRing(d)}"><span aria-hidden="true" style="font-size:20px;line-height:1">📷</span><b>색 잣대 없이 사진만</b><span>보정 없이 사진 그대로의 색으로 남아요</span></button>`
         : `<div class="rings" style="grid-template-columns:repeat(${CUR.rings.length},1fr)">${CUR.rings.map(x=>`<button class="ring" style="color:${x.c}" data-ring="${x.v}" aria-pressed="${d.keyring===x.v}"><i></i><b>${h(x.t||x.v)}</b><span>${h(x.ex)}</span></button>`).join('')}</div>`);
-    foot=`<button class="btn main block" id="next" ${ringOk(d)?'':'disabled'}>다음</button>`;
+    foot=`<button class="btn main block" id="next" ${ringOk(d)?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='p1'){
     const tl=toolShort(d), tw=CUR.tools?TOOL_WORD:'키링', tool=TOOLS[d.keyring]||{};
     const tapW=toolTap(d), josa=(w,a,b)=>jo(w,a,b).slice(w.length);
@@ -3174,43 +3341,46 @@ function vDraft(){
       ${tool.note?`<p class="small muted">${h(tool.note)}</p>`:''}</details>` : '';
     const mark = (pt, kind) => pt ? `<span aria-hidden="true" class="${kind==='t'?'zmt':''}" style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:${(pt.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:${kind==='k'?24:28}px;height:${kind==='k'?24:28}px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px ${kind==='k'?'#224653':'#A6503F'};${kind==='t'?'background:rgba(166,80,63,.35);':''}pointer-events:none"></span><span style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:calc(${(pt.y*100).toFixed(2)}% + ${kind==='k'?18:20}px);transform:translateX(-50%);background:${kind==='k'?'#224653':'#A6503F'};color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;pointer-events:none">${kind==='k'?h(tl):'대상'}</span>` : '';
     const isFrame = d.keyring==='컬러프레임', has1=!!(d.p1||d.oldP1);
-    body=`<h1 class="h2">① ${h(jo(tl,'을','를'))} 대고 한 장</h1>
+    body=`<h1 class="h2">${bi(`① ${h(jo(tl,'을','를'))} 대고 한 장`,'① With the keyring')}</h1>
       ${why}
       ${d.p1&&CUR.taps?`<div class="notice small" id="tapmsg" style="margin:0">${tapMsg}</div>
       <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${d.p1.w}/${d.p1.h};touch-action:${zTouch(d.p1)}"><div class="zin" style="${zinStyle(d.p1)}"><img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 ${h(jo(tl,'과','와'))} 대상을 짚어요" draggable="false">${d.p1.txy?roiMarks(d.p1.txy, d.p1.ow, d.p1.oh, d.p1.r):''}${mark(d.p1.kxy,'k')}${mark(d.p1.txy,'t')}${accMark(d.p1)}</div><span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">① ${h(jo(tl,'과','와'))} 함께</span>${zbarHtml(d.p1)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(d.p1)}</p>
       ${swapRow(1, d.p1.kxy?'<button class="link" id="retap">다시 짚기</button>':'')}
       ${vColorPick(d.p1, 1, d.category)}`
-      :`<div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진"><span class="badge">① ${h(jo(tl,'과','와'))} 함께</span>`:d.oldP1?'<span class="muted small">이미 올린 사진이 있어요 (바꾸려면 다시 찍기)</span>':'<span class="muted">아직 사진이 없어요</span>'}</div>
+      :`<div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진"><span class="badge">① ${h(jo(tl,'과','와'))} 함께</span>`:d.oldP1?'<span class="muted small">이미 올린 사진이 있어요 (바꾸려면 다시 찍기)</span>':`<span class="muted">${biT('아직 사진이 없어요','No photo yet')}</span>`}</div>
       ${has1?swapRow(1,''):''}`}
       ${has1?'':pickBtns(1)}
-      ${has1?'<details class="card why"><summary><b>다시 찍을 때 살펴볼 것</b></summary><ul class="tips" style="margin-top:10px">':'<div class="card"><ul class="tips">'}${isFrame
+      ${has1?`<details class="card why" data-tips><summary><b>${biIn('다시 찍을 때 살펴볼 것','Tips for retaking')}</b></summary><ul class="tips" style="margin-top:10px">`:'<div class="card"><ul class="tips">'}${isFrame
         ? `<li>프레임 <b>창 안에 대상</b>이 보이게, 흰 테두리가 다 나오게</li><li>프레임과 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)</li><li>흰 테두리에 그림자가 지지 않게</li><li>플래시·필터는 끄고</li>`
-        : `<li>${h(jo(tl,'을','를'))} 대상 <b>바로 옆, 같은 높이</b>에</li><li>${h(jo(tl,'과','와'))} 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)</li><li>${h(jo(tl,'이','가'))} 화면의 5분의 1 이상 보이게</li><li>손가락이 색 조각을 가리지 않게</li><li>플래시·필터는 끄고</li>`}</ul>${has1?'</details>':'</div>'}`;
+        : `<li>${h(jo(tl,'을','를'))} 대상 <b>바로 옆, 같은 높이</b>에${enLine('Hold the keyring right next to the subject, at the same height')}</li><li>${h(jo(tl,'과','와'))} 대상이 <b>같은 빛</b>을 받게 (반은 그늘, 반은 햇빛 ✕)${enLine('Same light on both (not half shade, half sun)')}</li><li>${h(jo(tl,'이','가'))} 화면의 5분의 1 이상 보이게${enLine('The keyring fills at least 1/5 of the frame')}</li><li>손가락이 색 조각을 가리지 않게${enLine('Don’t cover the swatches with your fingers')}</li><li>플래시·필터는 끄고${enLine('Flash and filters off')}</li>`}</ul>${has1?'</details>':'</div>'}`;
     /* 방법 v3: 사진이 있으면 두 점 짚기 화면으로 (찍는 요령은 사진 아래 접힌 상자 그대로) */
-    if(CUR.taps && d.p1){ const ti=body.lastIndexOf('<details class="card why"><summary><b>다시 찍을 때'); body=vP1Two(d, why, ti>=0?body.slice(ti):''); }
+    if(CUR.taps && d.p1){ const ti=body.lastIndexOf('<details class="card why" data-tips>'); body=vP1Two(d, why, ti>=0?body.slice(ti):''); }
     /* 다음이 ② 사진이면 무엇을 하러 가는지 단추에 적는다 */
-    foot=`<button class="btn main block" id="next" ${p1Ready(d)?'':'disabled'}>${steps(d)[d.step]==='p2'?`② ${h(tl)} 없는 사진 추가하기 →`:'다음'}</button>`;
+    /* 색 잣대가 하나로 정해진 미션(동백): 키링이 없는 사람은 여기서 «사진만»으로 건너간다 */
+    if(CUR.ringFixed && !d.oldP1) body+=`<button type="button" class="link" id="noring" style="align-self:center;padding:8px">${biT(`${h(tl)} 없이 사진만 올릴게요`,'No keyring? Photo only')}</button>`;
+    foot=`<button class="btn main block" id="next" ${p1Ready(d)?'':'disabled'}>${BIL?'Next →':steps(d)[d.step]==='p2'?`② ${h(tl)} 없는 사진 추가하기 →`:'다음'}</button>`;
   } else if(k==='p2'){
     const gap = (d.p1&&d.p2&&d.p1.exif.taken&&d.p2.exif.taken) ? Math.abs(new Date(d.p1.exif.taken)-new Date(d.p2.exif.taken))/60000 : null;
     body= noRing(d)
-      ? `<h1 class="h2">사진 한 장</h1><p class="muted small">오늘 본 색이 잘 보이게 찍어요. 플래시·필터·보정 기능은 끄고, 해를 정면으로 마주 보지 않게.</p>`
-      : `<h1 class="h2">② ${h(toolShort(d))}만 빼고 한 장</h1><p class="muted small">같은 자리, 같은 빛에서 바로 이어서 찍어요. ${CUR.mode==='public'?'오늘 본 색이 잘 보이게.':'자원의 모양이 잘 보이게 가까이.'}</p>`;
+      ? `<h1 class="h2">${bi('사진 한 장','One photo')}</h1><p class="muted small">오늘 본 색이 잘 보이게 찍어요. 플래시·필터·보정 기능은 끄고, 해를 정면으로 마주 보지 않게.${enLine('Flash, filters and edits off. Don’t shoot straight into the sun.')}</p>`
+      : `<h1 class="h2">${BIL?bi(`② ${h(jo(toolShort(d),'을','를'))} 빼고 한 장`,'② Without the keyring'):`② ${h(toolShort(d))}만 빼고 한 장`}</h1><p class="muted small">같은 자리, 같은 빛에서 바로 이어서 찍어요. ${CUR.mode==='public'?'오늘 본 색이 잘 보이게.':'자원의 모양이 잘 보이게 가까이.'}${enLine('Same spot, same light, right after the first shot.')}</p>`;
     const head2=body;
     body+= (noRing(d) && d.p2) ? `
       <div class="notice small" style="margin:0">${d.p2.txy?'잘 짚었어요. 다시 하려면 «다시 짚기»':'사진에서 <b>기록할 대상</b>을 한 번 눌러 주세요'}</div>
       ${(()=>{ const p=d.p2, c=okCrop(p.crop), v=p.txy?toView(c, p.txy):null, W=c?c.w*p.w:p.ow, H=c?c.h*p.h:p.oh, rr=(p.r||COLORS.roi)*(c?Math.min(p.w,p.h)/Math.min(W,H):1);
         return `<div id="tapwrap2" class="zbox${c?' cropv':''}" style="border-radius:14px;cursor:crosshair;touch-action:${zTouch(p)};${c?fitStyle(c):`aspect-ratio:${p.w}/${p.h}`}"><div class="zin" style="${zinStyle(p)}">${c?fitImg(p.url, c, '찍은 사진 — 눌러서 대상을 짚어요'):`<img src="${h(p.url)}" alt="찍은 사진 — 눌러서 대상을 짚어요" draggable="false">`}${v?roiMarks(v, W, H, rr)+`<span aria-hidden="true" class="zmt" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #A6503F;background:rgba(166,80,63,.35);pointer-events:none"></span>`+accMark(p, c):''}</div>${zbarHtml(p)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(p)}</p>`; })()}` : `
-      ${d.p2&&okCrop(d.p2.crop)?`<div class="cropv" style="border-radius:14px;${fitStyle(d.p2.crop)}">${fitImg(d.p2.url, d.p2.crop, toolShort(d)+' 없이 찍은 사진')}<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">② ${h(toolShort(d))} 없이</span></div>`:`<div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="${h(toolShort(d))} 없이 찍은 사진"><span class="badge">② ${h(toolShort(d))} 없이</span>`:(d.oldP2?'<span class="muted small">이미 올린 사진이 있어요</span>':'<span class="muted">아직 사진이 없어요</span>')}</div>`}`;
+      ${d.p2&&okCrop(d.p2.crop)?`<div class="cropv" style="border-radius:14px;${fitStyle(d.p2.crop)}">${fitImg(d.p2.url, d.p2.crop, toolShort(d)+' 없이 찍은 사진')}<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;line-height:1.5">② ${h(toolShort(d))} 없이</span></div>`:`<div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="${h(toolShort(d))} 없이 찍은 사진"><span class="badge">② ${h(toolShort(d))} 없이</span>`:(d.oldP2?'<span class="muted small">이미 올린 사진이 있어요</span>':`<span class="muted">${biT('아직 사진이 없어요','No photo yet')}</span>`)}</div>`}`;
     body+=`
-      ${(d.p2||d.oldP2)?swapRow(2, (noRing(d)&&d.p2&&d.p2.txy?'<button class="link" id="retap2">다시 짚기</button>':'')+(d.p2?'<button type="button" class="link" id="refit">사진 맞추기 다시</button>':'')):pickBtns(2)}
+      ${(d.p2||d.oldP2)?swapRow(2, (noRing(d)&&d.p2&&d.p2.txy?'<button class="link" id="retap2">다시 짚기</button>':'')+(d.p2?`<button type="button" class="link" id="refit">${btnL('사진 맞추기 다시','Adjust Crop')}</button>`:'')):pickBtns(2)}
       ${noRing(d)&&d.p2?vColorPick(d.p2, 2, d.category):''}
       ${gap!=null && gap>GAP_WARN_MIN?`<div class="notice">두 사진을 찍은 시간이 <b>${Math.round(gap)}분</b> 차이 나요. 빛이 바뀌었을 수 있으니, 가능하면 같은 자리에서 다시 이어서 찍어 주세요.</div>`:''}`;
     if(CUR.taps && d.p2) body=head2+vP2Two(d, gap);
+    if(CUR.ringFixed && noRing(d) && !d.oldP2) body+=`<button type="button" class="link" id="hasring" style="align-self:center;padding:8px">${biT(`${h(CUR.ringName||'키링')}이 있어요`,'I have a keyring')}</button>`;
     foot = (CUR.chips && !(S.edition&&S.edition.photo2_required))
-      ? `<div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="skip">건너뛰기</button><button class="btn main" id="next" ${(d.p2||d.oldP2)?'':'disabled'}>다음</button></div>`
-      : `<button class="btn main block" id="next" ${p2Ready(d)?'':'disabled'}>다음</button>`;
+      ? `<div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="skip">건너뛰기</button><button class="btn main" id="next" ${(d.p2||d.oldP2)?'':'disabled'}>${btnL('다음','Next →')}</button></div>`
+      : `<button class="btn main block" id="next" ${p2Ready(d)?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='chip'){
     const cs=S.chips[CUR.tool]||[];
     if(!cs.length && !vDraft.chipTry){ vDraft.chipTry=true; loadChips(CUR.tool).then(l=>{ if(l.length && S.draft===d) render(); }).catch(()=>{}).finally(()=>{ vDraft.chipTry=false; }); }
@@ -3222,7 +3392,7 @@ function vDraft(){
       <p class="small"><b>안쪽 링</b> <span class="muted">(${cs.filter(c=>c.ring==='I').length}칸)</span></p><div class="chips">${grid('I')}</div>`
         :'<div class="notice small">키링 칸을 불러오지 못했어요. 인터넷이 잡히면 다시 열어 주세요. «맞는 칸이 없어요»로 넘어가도 됩니다.</div>'}
       <button class="choice" id="nomatch" aria-pressed="${d.noMatch}"><b>맞는 칸이 없어요</b><span>키링에 비슷한 색이 없을 때 — 이것도 소중한 기록이에요</span></button>`;
-    foot=`<button class="btn main block" id="next" ${(d.chip||d.noMatch)?'':'disabled'}>다음</button>`;
+    foot=`<button class="btn main block" id="next" ${(d.chip||d.noMatch)?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='where'){
     const opts=S.places.map(p=>`<option value="${h(p.name)}" ${d.area===p.name?'selected':''}>${h(p.name)}</option>`).join('');
     const other=areaIsOther(d);
@@ -3232,45 +3402,45 @@ function vDraft(){
       else if((d.p1||d.p2) && w.src==='exif'){ w.taken=null; w.src=''; } }
     const conds = (CUR.conditions && !isMemory(d)) ? `
       ${vWhen(d.when, d.lat, d.lng)}
-      <div class="field"><span class="label" style="font-weight:600">날씨</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(w=>`<button type="button" class="chip" data-wx="${h(w)}" aria-pressed="${d.weather===w}">${h(w)}</button>`).join('')}</div></div>` : '';
-    body=`<h1 class="h2">${conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?'}</h1>
-      ${CUR.stamps?'<p class="small muted">참여 장소에서 찍었다면 그 장소를 골라 주세요. 장소마다 스탬프가 하나씩 찍혀요.</p>':''}
-      <div class="field"><label for="area">${h(CUR.placeLabel)}</label><select id="area" class="input"><option value="">${h(CUR.placeLabel)} 고르기</option>${opts}<option value="${OTHER_AREA}" ${other?'selected':''}>기타 (직접 적기)</option></select></div>
-      ${other?`<div class="field"><label for="areatxt">어디인가요? <span style="color:var(--bad-ink)">*</span></label><input id="areatxt" class="input" maxlength="30" value="${h(d.area)}" placeholder="예: 내수전 약수터, 성인봉 가는 길"><span class="hint">목록에 없는 곳은 여기에 적어 주세요. 알려 주시면 목록에 넣을게요.</span></div>`:''}
+      <div class="field"><span class="label" style="font-weight:600">${biIn('날씨','Weather')}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(w=>`<button type="button" class="chip" data-wx="${h(w)}" aria-pressed="${d.weather===w}">${biIn(h(w), EN.wx[w]||'')}</button>`).join('')}</div></div>` : '';
+    body=`<h1 class="h2">${BIL?bi(conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?', conds?'Where & when':'Where'):conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?'}</h1>
+      ${CUR.stamps?`<p class="small muted">참여 장소에서 찍었다면 그 장소를 골라 주세요. 장소마다 스탬프가 하나씩 찍혀요.${enLine('If you took it at a partner spot, choose it. Each spot gives you one stamp.')}</p>`:''}
+      <div class="field"><label for="area">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="area" class="input" ${BIL?'translate="no"':''}><option value="">${biT(h(CUR.placeLabel)+' 고르기','Choose a spot')}</option>${opts}<option value="${OTHER_AREA}" ${other?'selected':''}>${biT('기타 (직접 적기)','Other (type it in)')}</option></select></div>
+      ${other?`<div class="field"><label for="areatxt">${biIn('어디인가요?','Where?')} <span style="color:var(--bad-ink)">*</span></label><input id="areatxt" class="input" maxlength="30" value="${h(d.area)}" placeholder="${h(CUR.areaPh||'예: 내수전 약수터, 성인봉 가는 길')}"><span class="hint">목록에 없는 곳은 여기에 적어 주세요. 알려 주시면 목록에 넣을게요.</span></div>`:''}
       ${conds}
-      <div class="stack"><div class="row between"><b>지도 위치</b><button class="btn light sm" id="gps">지금 위치 쓰기</button></div>
+      <div class="stack"><div class="row between"><b>${biIn('지도 위치','Map location')}</b><button class="btn light sm" id="gps">${btnL('지금 위치 쓰기','Use My Location')}</button></div>
       <p class="small muted" id="locmsg">${locMsg(d)}</p>
       <div class="map" id="map"></div>
-      <p class="xs muted">지도를 눌러 핀을 옮길 수 있어요. 인터넷이 약해 지도가 안 보이면 ${h(CUR.placeLabel)}만 골라도 됩니다.</p></div>`;
-    foot=`<button class="btn main block" id="next" ${whereOk(d)?'':'disabled'}>다음</button>`;
+      <p class="xs muted">지도를 눌러 핀을 옮길 수 있어요. 인터넷이 약해 지도가 안 보이면 ${h(CUR.placeLabel)}만 골라도 됩니다.${enLine('Tap the map to move the pin.')}</p></div>`;
+    foot=`<button class="btn main block" id="next" ${whereOk(d)?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='words'){
     /* 마지막 페이지: 글을 적고 바로 올린다. 위에는 올릴 사진과 색, 아래에는 앞 단계에서 저절로 채운 것(줄마다 «고치기») */
     const uq=usageQ(CUR, d.category, d.sub), st2=steps(d), has=x=>st2.includes(x);
     const cols = draftCols(d);
-    const fix = x => has(x) ? ` <button type="button" class="link" data-goto="${x}" style="padding:2px 4px;font-size:14px">고치기</button>` : '';
+    const fix = x => has(x) ? ` <button type="button" class="link" data-goto="${x}" style="padding:2px 4px;font-size:14px">${btnL('고치기','Edit')}</button>` : '';
     const shots = isMemory(d) ? '' : noRing(d)
       ? `<div class="shot" style="max-width:50%">${d.p2?`<img src="${h(d.p2.url)}" alt="">`:'<span class="small muted">이전 사진</span>'}</div>`
       : `<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot">${d.p1?`<img src="${h(d.p1.url)}" alt="">`:'<span class="small muted">이전 사진</span>'}<span class="badge">①</span></div><div class="shot">${d.p2?`<img src="${h(d.p2.url)}" alt="">`:`<span class="small muted">${d.oldP2?'이전 사진':'건너뜀'}</span>`}<span class="badge">②</span></div></div>`;
-    body=`<h1 class="h2">이름과 이야기를 적고 올려요</h1>
+    body=`<h1 class="h2">${bi('이름과 이야기를 적고 올려요','Name & story')}</h1>
       ${shots}
       <div id="wband" class="stack" style="gap:6px">${cols?savedBand(cols, 24):''}</div>
-      <div class="field"><label for="ln">${h(CUR.nameQ)} <span style="color:var(--bad-ink)">*</span></label><input id="ln" class="input" maxlength="40" value="${h(d.local_name)}" placeholder="${h(CUR.namePh)}">${CUR.nameHint?`<span class="hint">${h(CUR.nameHint)}</span>`:''}</div>
+      <div class="field"><label for="ln">${biIn(h(CUR.nameQ),'Color name')} <span style="color:var(--bad-ink)">*</span></label><input id="ln" class="input" maxlength="40" value="${h(d.local_name)}" placeholder="${h(CUR.namePh)}">${CUR.nameHint?`<span class="hint">${h(CUR.nameHint)}</span>`:''}</div>
       ${CUR.usage&&!isMemory(d)?`<div class="field"><label for="us">${h(uq.q)}</label><input id="us" class="input" maxlength="500" value="${h(d.usage)}" placeholder="${h(uq.ph)}"></div>`:''}
-      <div class="field"><label for="sto">들려줄 이야기 ${isMemory(d)?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto" class="input" maxlength="1000" placeholder="${h(isMemory(d)?CUR.storyPh:uq.story)}">${h(d.story)}</textarea>
-      <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span></div>
-      <div class="card"><p class="small" style="margin:0 0 6px"><b>자동으로 채운 것</b></p><dl class="autodl"><dt>분류</dt><dd>${h(d.category)}${d.sub?' · '+h(d.sub):''}${fix('what')}</dd>${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:'키링'}</dt><dd>${h(noRing(d)?(CUR.tools?NO_TOOL:'없음 (사진 한 장)'):toolName(d.keyring, d.toolNote))}${fix('ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${h(CUR.placeLabel)}</dt><dd>${h(d.area)} · ${d.lat?'지도 위치 있음':'지도 위치 없음'}${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>찍은 때</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
-      <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b><br><span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}</span></span></label>
+      <div class="field"><label for="sto">${biIn('들려줄 이야기','Story')} ${isMemory(d)?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto" class="input" maxlength="1000" placeholder="${h(isMemory(d)?CUR.storyPh:uq.story)}">${h(d.story)}</textarea>
+      <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.${enLine('Tap the mic on your keyboard to dictate. Any language is fine.')}</span></div>
+      <div class="card"><p class="small" style="margin:0 0 6px"><b>${biIn('자동으로 채운 것','Auto-filled')}</b></p><dl class="autodl"><dt>${biIn('분류','Category')}</dt><dd><span>${catL(d.category)}${d.sub?' · '+h(d.sub):''}</span>${fix('what')}</dd>${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:biIn('키링','Keyring')}</dt><dd><span>${noRing(d)?(CUR.tools?h(NO_TOOL):biIn('없음 (사진 한 장)','None (photo only)')):h(toolName(d.keyring, d.toolNote))}</span>${fix(CUR.ringFixed?(noRing(d)?'p2':'p1'):'ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${biIn(h(CUR.placeLabel),'Spot')}</dt><dd><span><span translate="no">${h(d.area)}</span> · ${d.lat?'지도 위치 있음':'지도 위치 없음'}</span>${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>${biIn('찍은 때','Time')}</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
+      <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}${enLine('The location is blurred to about 100 m on public maps.')}</span></span></label>
       ${d.error?`<div class="err">${h(d.error)}</div>`:''}`;
-    foot=`<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> 올리는 중…${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?'고쳐서 다시 내기':'제출하기')}</button>`;
+    foot=`<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> ${btnL('올리는 중…','Uploading…')}${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?btnL('고쳐서 다시 내기','Resubmit'):btnL('제출하기','Submit'))}</button>`;
   }
   return `${head}<div class="stack" style="gap:14px">${body}</div><div class="actionbar">${foot}</div>
     <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" hidden>`;
 }
 function wordsOk(d){ return d.local_name.trim().length>0 && (!isMemory(d) || d.story.trim().length>0); }
 function locMsg(d){
-  if(d.lat==null) return '아직 지도 위치가 없어요.';
+  if(d.lat==null) return biT('아직 지도 위치가 없어요.','No map location yet.');
   const src={exif:'사진에 담긴 위치', device:'휴대폰 현재 위치', map:'지도에서 고른 위치'}[d.locMethod]||'위치';
-  return `${src}를 썼어요${d.acc?` (오차 약 ${Math.round(d.acc)}m)`:''}.`;
+  return `${src}를 썼어요${d.acc?` (오차 약 ${Math.round(d.acc)}m)`:''}.`+(BIL?' / Location set.':'');
 }
 
 let pickTarget=1, mapObj=null, marker=null;
@@ -3281,7 +3451,7 @@ function bindDraft(){
   $('#back').onclick=()=>{
     if(d.step>1){ d.step--; render(); return; }
     const typed = d.mode==='new' && !!(d.p1 || d.p2 || d.area || d.local_name || d.usage || d.story || d.tod || d.weather || d.chip);
-    if(typed && !confirm('앞 화면으로 돌아갈까요? 넣은 사진과 글은 사라져요.')) return;
+    if(typed && !confirm(biT('앞 화면으로 돌아갈까요? 넣은 사진과 글은 사라져요.','Go back? Your photos and text will be lost.'))) return;
     if(d.mode==='new' && (!S.saved || S.saved.d.id===d.id)) dropSaved();   /* 기록하기를 아예 나가면 넣어 둔 것도 지운다 */
     S.draft=null;
     if(NAV>0) history.back(); else go(d.mode==='edit' ? 'rec/'+d.id : '');
@@ -3289,11 +3459,14 @@ function bindDraft(){
   document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ if(b.dataset.cat!==d.category){ d.category=b.dataset.cat; d.sub=''; } render(); });
   const sbx=$('#sub'); if(sbx) sbx.onchange=()=>{ const sd=subDef(CUR,d.category); d.sub=sbx.checked&&sd?sd.v:''; };
   document.querySelectorAll('[data-ring]').forEach(b=>b.onclick=()=>{ d.keyring=b.dataset.ring; if(noRing(d)) d.p1=null; render(); if(d.keyring==='기타'){ const t=$('#toolnote'); if(t && !t.value) t.focus(); } });
+  /* 색 잣대가 하나로 정해진 미션: «사진만» ↔ «키링이 있어요» */
+  const nr=$('#noring'); if(nr) nr.onclick=()=>{ if(d.p1 && !confirm(biT('키링과 함께 찍은 ① 사진은 빼고, 사진 한 장만 올릴까요?','Drop photo ① and submit one photo only?'))) return; d.keyring='없음'; d.p1=null; render(); window.scrollTo(0,0); };
+  const hr=$('#hasring'); if(hr) hr.onclick=()=>{ d.keyring=CUR.keyring||''; if(d.p2) d.p2.pt=null; render(); window.scrollTo(0,0); };
   const tn=$('#toolnote'); if(tn) tn.oninput=()=>{ d.toolNote=tn.value.slice(0,30); const n=$('#next'); if(n) n.disabled=!ringOk(d); };
   document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ pickTarget=+b.dataset.pick; (b.dataset.cap==='1'?$('#fcam'):$('#fgal')).click(); });
   ['#fcam','#fgal'].forEach(s=>{ const inp=$(s); inp.onchange=async ()=>{
     const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
-    toast('사진을 준비하고 있어요…', 1500);
+    toast(biT('사진을 준비하고 있어요…','Preparing the photo…'), 1500);
     try{
       const p=await takePhoto(f, pickTarget);
       p.fromCamera = (s==='#fcam');
@@ -3304,13 +3477,13 @@ function bindDraft(){
         d.p2=p; if(CUR.taps) compP2(d, p); if(d.lat==null && p.exif.lat!=null && d.locMethod!=='map'){ d.lat=p.exif.lat; d.lng=p.exif.lng; d.locMethod='exif'; d.acc=null; } }
       if(p.fromCamera && d.lat==null) tryGps(true);
       render();
-    }catch(e){ toast('사진을 읽지 못했어요. 다른 사진으로 해 주세요.'); }
+    }catch(e){ toast(biT('사진을 읽지 못했어요. 다른 사진으로 해 주세요.','Couldn’t read that photo. Please try another.')); }
   }; });
   /* ① 사진 짚기: 크게 보기(밀기·벌리기·＋−) 안에서 짧게 누르면 짚는다. 누르는 동안 확대경 */
   const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:d.p1.url}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
     const p=d.p1, pt=zinPt(tw, e); if(!inPt(pt)) return;
     if(CUR.taps){   /* 방법 v3: 첫 번째는 «고른 칸», 두 번째는 «대상» */
-      const st=p1Stage(d); if(st==='done'){ toast('다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }
+      const st=p1Stage(d); if(st==='done'){ toast(BIL?'다시 짚으려면 «Tap Again» / Press “Tap Again” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }
       const c=await readTap(p, pt); if(d.p1!==p || p1Stage(d)!==st) return;
       if(st==='ref'){ p.ref=Object.assign({kind:'match'}, c); p.kxy={x:pt.x, y:pt.y}; p.kblob=null; p.kbox=null; render();
         const kc=await cropKeyring(p.file, pt.x, pt.y, KCROP.matchFrac); if(kc && d.p1===p && p.ref && p.ref.kind==='match' && p.ref.x===pt.x && p.ref.y===pt.y){ p.kblob=kc.blob; p.kbox=kc.box; saveDraftSoon(); } }
@@ -3328,7 +3501,7 @@ function bindDraft(){
     if(CUR.taps){   /* 방법 v3: 강조색 직접 짚기, «사진만» 기록은 대상 짚기 */
       if(p.amode){ const c=await readTap(p, at); if(d.p2!==p) return; p.accent=Object.assign({from:'tap'}, c); p.amode=false; render(); }
       else if(noRing(d) && !p.pt){ const c=await readTap(p, at); if(d.p2!==p) return; p.pt=c; render(); }
-      else if(noRing(d)) toast('다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요');
+      else if(noRing(d)) toast(BIL?'다시 짚으려면 «Reset Target» / Press “Reset Target” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요');
       return; }
     if(p.txy && p.px && accentTapping(p)){ if(zvOf(p).s>1) await hiPixels(p); if(d.p2!==p) return; tapAccent(p, at); render(); return; }
     p.txy=at; p.ts=zvOf(p).s; render(); await findColors(p); if(d.p2===p && p.txy===at && steps(d)[d.step-1]==='p2') render();
@@ -3368,7 +3541,7 @@ function bindDraft(){
   }
   const nx=$('#next'); if(nx) nx.onclick=async()=>{
     if(k==='where' && CUR.conditions && !isMemory(d) && await nightLooksWrong(d)){
-      if(!confirm('밤에 찍은 사진이 맞나요?\n사진은 밝은데, 적힌 시각으로는 해가 진 뒤예요.\n맞으면 «확인», 시각을 고치려면 «취소»를 눌러 주세요.')){ d.when.edit=true; render(); return; }
+      if(!confirm('밤에 찍은 사진이 맞나요?\n사진은 밝은데, 적힌 시각으로는 해가 진 뒤예요.\n맞으면 «확인», 시각을 고치려면 «취소»를 눌러 주세요.'+(BIL?'\n\nWas this taken at night? The photo looks bright, but the time is after sunset. OK = yes, Cancel = fix the time.':''))){ d.when.edit=true; render(); return; }
       d.when.nightOk=true; }
     d.step++; render(); window.scrollTo(0,0); };
   const sk=$('#skip'); if(sk) sk.onclick=()=>{ d.p2=null; d.step++; render(); window.scrollTo(0,0); };
@@ -3396,7 +3569,7 @@ function bindDraft(){
     document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{ upd(); const i=steps(d).indexOf(b.dataset.goto); if(i>=0){ d.step=i+1; render(); window.scrollTo(0,0); } });
     $('#dshare').onchange=e=>{ d.share=e.target.checked; };
     /* 이름(기억 카드는 이야기도)이 비었으면 올리지 않고 그 칸으로 데려간다 */
-    $('#submit').onclick=()=>{ upd(); if(!wordsOk(d)){ const el=!d.local_name.trim() ? $('#ln') : $('#sto'); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus({preventScroll:true}); } toast(!d.local_name.trim()?'이름을 적어 주세요':'이야기를 적어 주세요'); return; } submitDraft(); };
+    $('#submit').onclick=()=>{ upd(); if(!wordsOk(d)){ const el=!d.local_name.trim() ? $('#ln') : $('#sto'); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus({preventScroll:true}); } toast(!d.local_name.trim()?biT('이름을 적어 주세요','Please enter a name'):'이야기를 적어 주세요'); return; } submitDraft(); };
   }
 }
 function tryGps(silent){
@@ -3428,7 +3601,9 @@ async function submitDraft(){
     share:!!d.share, user_agent:navigator.userAgent.slice(0,200), device_id:deviceId()
   };
   if(CUR.conditions && !isMemory(d)){ row.weather=d.weather||''; }
-  if(CUR.tool){ row.tool=CUR.tool; row.chip_code=d.chip||null; row.no_match=!!d.noMatch && !d.chip; }
+  if(CUR.tool && CUR.taps){   /* 방법 v3: 칸 번호(chip_code)는 쓰지 않는다. «딱 맞는 칸이 없어요»는 no_match로도 남긴다. 고치기에서 ① 사진을 바꾸지 않았으면 그대로 둔다 */
+    if(d.mode==='new' || d.p1 || noRing(d)){ row.tool=noRing(d)?null:CUR.tool; row.chip_code=null; row.no_match=!!(d.p1 && d.p1.ref && d.p1.ref.kind==='none'); } }
+  else if(CUR.tool){ row.tool=CUR.tool; row.chip_code=d.chip||null; row.no_match=!!d.noMatch && !d.chip; }
   if(d.p1){ row.photo1_taken_at=d.p1.exif.taken; row.exif1=d.p1.exif.raw; row.taken_at=d.p1.exif.taken;
     if(CUR.taps){ const rf=d.p1.ref;   /* 방법 v3: 칸을 짚었으면 그 자리, 아니면 {kind:'none'} */
       if(rf) row.keyring_xy = rf.kind==='match' ? Object.assign({x:rf.x, y:rf.y, kind:'match'}, d.p1.kbox?{crop:d.p1.kbox}:{}) : {kind:'none'};
@@ -3471,7 +3646,7 @@ async function submitDraft(){
     S.busy=false;
     const offline = !navigator.onLine || /fetch|network|Failed|timeout/i.test(String(e.message||e));
     if(offline){ S.lastDone={queued:true, mode:d.mode}; S.draft=null; if(d.mode==='new') await dropSaved(); S.queue=await idb.all().catch(()=>[]); go('done'); setTimeout(()=>processQueue(), 60000); }
-    else { d.error='올리지 못했어요: '+(e.message||e)+' — 잠시 뒤 다시 눌러 주세요. 입력한 내용은 그대로 있어요.'; render(); }
+    else { d.error='올리지 못했어요: '+(e.message||e)+' — 잠시 뒤 다시 눌러 주세요. 입력한 내용은 그대로 있어요.'+(BIL?' / Upload failed. Please try again in a moment. Your input is kept.':''); render(); }
   }
 }
 /* 공개 미션에 별칭만으로 참여한 사람(임시 계정)에게 아이디 만들기를 권한다. «나중에»·닫기는 이 탭에서만 기억 */
@@ -3480,16 +3655,22 @@ const accLater = k => { try{ return sessionStorage.getItem('ch_acc_'+k)==='1'; }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-acclater]'); if(!b) return; try{ sessionStorage.setItem('ch_acc_'+b.dataset.acclater, '1'); }catch(x){} const box=b.closest('#accask,#accbar'); if(box) box.remove(); });
 function vDone(){
   const q=S.lastDone&&S.lastDone.queued;
+  /* 스탬프 미션: 지금까지 찍힌 스탬프와 응모 조건을 한 줄로 */
+  const st=CUR.stamps ? stampState() : null, left=st ? Math.max(0, st.need-st.done) : 0, reward=rewardShort((S.edition&&S.edition.reward)||'');
+  const stamp=(st && st.places.length && !q) ? `<div class="card stack" style="gap:6px;text-align:left">
+      <p class="h3" style="margin:0">${BIL?`스탬프 <b>${st.done}/${st.need}</b> <span class="bi-en in">Stamps</span>`:`장소 스탬프 ${st.done} / ${st.need}곳`}</p>
+      <p class="small muted" style="margin:0">${left?`${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.`:`<b>${st.need}곳 달성!</b> 내 기록 화면에서 ${h(reward)}에 응모할 수 있어요.`}${enLine((left?`Record at ${left} more spot${left>1?'s':''} to complete the mission. `:'Mission complete! ')+EN.reward)}</p></div>` : '';
   return `<div class="card stack" style="gap:14px;text-align:center;padding:28px 18px">
     <p style="font-size:44px;line-height:1">${q?'📥':'✅'}</p>
-    <h1 class="h2">${q?'휴대폰에 저장했어요':'제출했어요'}</h1>
-    <p>${q?'인터넷이 잡히면 첫 화면에서 «지금 보내기»를 눌러 주세요. 저절로 보내지기도 해요.':'컬러랩제주가 확인한 뒤 인정하거나, 모자란 부분의 보완을 부탁드려요.'}</p>
-    <button class="btn main block" id="start">＋ 하나 더 기록하기</button>
-    <a class="btn light block" href="${homeHref()}">내 기록 보기</a></div>
+    <h1 class="h2">${q?bi('휴대폰에 저장했어요','Saved on your phone'):bi('제출했어요','Submitted')}</h1>
+    <p>${q?'인터넷이 잡히면 첫 화면에서 «'+btnL('지금 보내기','Send Now')+'»를 눌러 주세요. 저절로 보내지기도 해요.'+enLine('When you’re back online, press “Send Now” on the home screen.'):'컬러랩제주가 확인한 뒤 인정하거나, 모자란 부분의 보완을 부탁드려요.'+enLine('We’ll review it, then verify it or ask you for a fix.')}</p>
+    ${stamp}
+    <button class="btn main block" id="start">${btnL('＋ 하나 더 기록하기','＋ Record')}</button>
+    <a class="btn light block" href="${homeHref()}">${btnL('내 기록 보기','My Records')}</a></div>
     ${accAsk() && !accLater('done') ? `<div class="card stack" style="gap:10px" id="accask">
-      <p class="h3">이 기록을 내 컬러저널에 남길까요?</p>
-      <p class="small">지금은 이 휴대폰·이 브라우저에만 이어져 있어요. 아이디를 만들면 휴대폰을 바꿔도, 다른 미션에 참여해도 기록이 한곳에 모여요.</p>
-      <div class="rings" style="grid-template-columns:2fr 1fr"><a class="btn main" href="${homeHref()}account">아이디 만들기</a><button type="button" class="btn light" data-acclater="done">나중에</button></div></div>` : ''}`;
+      <p class="h3">${bi('이 기록을 내 컬러저널에 남길까요?','Keep this in your Color Journal?')}</p>
+      <p class="small">지금은 이 휴대폰·이 브라우저에만 이어져 있어요. 아이디를 만들면 휴대폰을 바꿔도, 다른 미션에 참여해도 기록이 한곳에 모여요.${enLine('Right now it’s linked only to this browser. Create an ID to keep your records across devices and missions.')}</p>
+      <div class="rings" style="grid-template-columns:2fr 1fr"><a class="btn main" href="${homeHref()}account">${btnL('아이디 만들기','Create ID')}</a><button type="button" class="btn light" data-acclater="done">${btnL('나중에','Later')}</button></div></div>` : ''}`;
 }
 
 /* ================= 관리자 ================= */

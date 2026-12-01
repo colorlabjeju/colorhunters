@@ -140,11 +140,25 @@ Deno.serve(async (req: Request) => {
     return group ? q.in("status", ["pending", "held", "approved"]) : q.eq("status", "approved").eq("public_pick", true);
   };
   // 전체 건수와 분류별 건수 — 분류 칩에 쓴다 (사진 서명 없이 분류 칸만 읽는다)
-  const { data: cats, error: cErr } = await scoped(sb.from("records").select("category")).limit(5000);
+  const { data: cats, error: cErr } = await scoped(sb.from("records").select("category,author,place_id,status,cs:colors->colors")).limit(5000);
   if (cErr) return json({ error: "load failed" }, 500);
   const counts: Record<string, number> = {};
   (cats ?? []).forEach((c: any) => { counts[c.category] = (counts[c.category] ?? 0) + 1; });
   const total = (cats ?? []).length;
+  // 소개 페이지의 숫자 줄 — 위와 같은 범위(보는 사람에게 보이는 기록)에서만 센다. 사람·장소는 «몇»인지만 내보낸다.
+  //  · colors: 기록에 남은 색의 수(기록마다 내가 본 색 + 강조색 등, 최대 3) · places: 기록이 있는 참여 장소 수 · verified: 인정된 기록 수
+  //  · hunters: 공개 미션은 참여(별칭)한 사람 수, 참여 목록이 없는 미션은 보이는 기록을 올린 사람 수
+  const place_counts: Record<string, number> = {};
+  const who = new Set<string>();
+  let nColors = 0, verified = 0;
+  (cats ?? []).forEach((c: any) => {
+    if (c.place_id) place_counts[c.place_id] = (place_counts[c.place_id] ?? 0) + 1;
+    if (c.author) who.add(c.author);
+    if (c.status === "approved") verified++;
+    if (Array.isArray(c.cs)) nColors += c.cs.filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 3).length;
+  });
+  const { count: joined } = await sb.from("participations").select("user_id", { count: "exact", head: true }).eq("edition", edition);
+  const stats = { records: total, colors: nColors, hunters: joined || who.size, places: Object.keys(place_counts).length, verified };
 
   let q = scoped(sb
     .from("records")
@@ -220,7 +234,7 @@ Deno.serve(async (req: Request) => {
       lng: hide ? null : Math.round(r.lng * 1000) / 1000,
     };
   });
-  return json({ edition, scope: group ? "group" : "public", count: out.length, total, counts, offset, limit, records: out }, 200, {
+  return json({ edition, scope: group ? "group" : "public", count: out.length, total, counts, stats, place_counts, offset, limit, records: out }, 200, {
     "Cache-Control": group ? "private, no-store" : "public, max-age=120",
   });
 });
