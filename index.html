@@ -704,6 +704,79 @@ a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-o
   .abB-n{flex:1}.abB-n b{font-size:24px}.abB-n span{font-size:13px}
   .abB-body{grid-template-columns:240px minmax(0,1fr);gap:36px;margin-top:28px;align-items:start}
 }
+/* ===== 색 지도 (동백 시험) ===== */
+.cmap{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.cmap-box{position:relative;height:320px;background:#E9E9E7;overflow:hidden}
+.cmap-el{position:absolute;inset:0;z-index:0;isolation:isolate;background:#E9E9E7;font:inherit}
+.cmap-tiles{filter:grayscale(1) brightness(1.06) contrast(.92)}
+.cmap-chips{position:absolute;left:8px;top:8px;right:8px;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cmap-chips::-webkit-scrollbar{display:none}
+.cmap-chips button,.cmap-btns button{flex:none;min-height:34px;padding:5px 11px;border:1px solid #111;background:#fff;color:#111;font:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;border-radius:2px;white-space:nowrap}
+.cmap-chips button[aria-pressed=true]{background:#111;color:#fff}
+.cmap-btns{position:absolute;right:8px;top:50px;z-index:2;display:flex;gap:6px}
+.cmap-btns [data-cmfull]{min-width:34px;padding:5px 8px;font-size:16px}
+.cmap-demo{position:absolute;left:0;right:0;bottom:0;z-index:2;background:#111;color:#fff;font-size:13px;font-weight:700;text-align:center;padding:6px 8px;pointer-events:none}
+.cmap-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:rgba(255,255,255,.94);border:1px solid #111;padding:6px 12px;font-size:13.5px;text-align:center;line-height:1.4;pointer-events:none;max-width:86%;white-space:nowrap}
+.cmap-empty small{display:block;font-size:12.5px;color:#555}
+.cmap-tip{position:absolute;left:8px;bottom:26px;z-index:2;background:rgba(17,17,17,.78);color:#fff;font-size:12px;padding:4px 8px;pointer-events:none}
+.cmap-box.demo .cmap-tip{bottom:58px}
+.cmap-box.demo .leaflet-bottom{bottom:32px}
+.cmap-box.on .cmap-tip{display:none}
+.cmap-box.full{position:fixed;inset:0;z-index:50;height:auto}
+html.cmfull{overflow:hidden}
+.cmap-legend{margin:0;font-size:13px;color:var(--e-mute,var(--ink3));display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.cmap-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:conic-gradient(#C8283C 0 33%,#EE9FAC 0 66%,#F7EDEE 0);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cmap-legend i.pl{background:#fff;box-shadow:0 0 0 3px #C9C9C9 inset,0 0 0 1px rgba(0,0,0,.25)}
+.cmk{background:none;border:0}
+.cmap-el .cmk span,.cmap-el .cmk b{padding:0;margin:0;min-height:0;border:0}
+.cm-pl{display:block;width:30px;height:30px;border-radius:50%;position:relative;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
+.cm-pl b{position:absolute;inset:6px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;line-height:1;color:#111;font-weight:700}
+.cm-pl.pick{box-shadow:0 0 0 3px #111,0 1px 4px rgba(0,0,0,.35)}
+.cm-cell{display:block;border-radius:50%;position:relative;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.28),0 1px 4px rgba(0,0,0,.3)}
+.cm-cell.multi b{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:9.5px;line-height:1;color:#111;font-weight:700}
+.cm-pt{display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.3)}
+.cmap-el .leaflet-popup-content-wrapper{border-radius:2px}
+.cmap-el .leaflet-popup-content{margin:10px 12px;font-size:13.5px;line-height:1.4;min-width:170px}
+.cmp-h{margin:0 0 6px;font-weight:700;font-size:14px}.cmp-h small{display:block;font-weight:400;font-size:12.5px;color:#555}
+.cmp-row{display:flex;align-items:center;gap:8px;padding:4px 0}
+.cmp-row+.cmp-row{border-top:1px solid #E5E5E5}
+.cmp-row i{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.cmp-row span{flex:1;min-width:0;display:flex;flex-direction:column}
+.cmp-row small span{display:inline}
+.cmp-row b{font-size:13px;letter-spacing:.02em}.cmp-row small{font-size:12px;color:#555}
+.cmp-row button{flex:none;border:1px solid #111;background:#fff;color:#111;font:inherit;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:2px;cursor:pointer;min-height:30px}
+.cmr{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.cmr-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cmr-h p{margin:0;font-weight:700;font-size:17px}.cmr-h p span,.cmg-col h3 span{font-weight:400;font-size:13px;color:var(--e-mute,var(--ink3))}
+.cmr-h div{display:flex;gap:6px}
+.cmr-h button{width:36px;height:36px;border:1px solid #111;background:#fff;color:#111;font-size:16px;cursor:pointer;border-radius:2px}
+.cmr-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.cmr-card{flex:none;width:160px;scroll-snap-align:start;display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--e-line,var(--line));background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.cmr-card[disabled]{cursor:default;opacity:1}
+.cmr-ph{display:block;width:100%;aspect-ratio:1;background:#DDD;position:relative;overflow:hidden}
+.cmr-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cmr-card .cband{gap:0}
+.cmr-card b{padding:8px 10px 0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmr-card small{padding:2px 10px 9px;font-size:12px;color:var(--e-mute,var(--ink3))}
+.cmg{margin-top:22px;border-top:4px solid #111;padding-top:12px;display:flex;flex-direction:column;gap:12px}
+.cmg>p{margin:0;font-weight:700;font-size:17px}.cmg>p span{font-weight:400;font-size:13px;color:var(--e-mute,var(--ink3))}
+.cmg-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cmg-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cmg-col h3{margin:0;font-size:15px;font-weight:700;font-family:inherit}
+.cmg-col ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cmg-col li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid var(--e-line,var(--line2));font-size:15px}
+.cmg-col li i{font-style:normal;font-size:13px;color:var(--e-mute,var(--ink3))}
+.cmg-sw{display:grid;grid-template-columns:repeat(6,minmax(0,64px));gap:6px}
+.cmg-sw div{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--e-mute,var(--ink3));min-width:0}
+.cmg-sw i{display:block;aspect-ratio:1;box-shadow:0 0 0 1px rgba(0,0,0,.14) inset}
+.cmg-none{margin:0;font-size:14px;color:var(--e-mute,var(--ink3))}
+@media(min-width:700px){
+  .cmap{margin-top:24px}
+  .cmap-box{height:440px}
+  .cmap-chips{right:190px}
+  .cmap-btns{top:8px}
+  .cmg-cols{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:28px}
+}
 .ensum{font-size:14px}.ensum summary{cursor:pointer;color:var(--ink3);font-weight:600}.ensum ol{margin:8px 0 0;padding-left:20px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
 </style>
 </head>
@@ -857,11 +930,6 @@ const CAM_CATS = [
   {v:'잎', ex:'동백잎, 새순, 단풍'},
   {v:'열매', ex:'동백 열매, 씨앗'},
   {v:'나무·껍질', ex:'줄기, 껍질, 이끼'},
-  {v:'흙·돌', ex:'흙길, 현무암, 돌담'},
-  {v:'바다·물', ex:'바다, 연못, 물빛'},
-  {v:'하늘', ex:'겨울 하늘, 빛'},
-  {v:'건축', ex:'건물, 담, 문'},
-  {v:'음식', ex:'동백차, 디저트'},
   {v:'기타', ex:'그 밖에 눈에 들어온 색'}
 ];
 const CAM_REASONS = ['키링이 안 보이거나 작음','키링과 대상의 빛이 다름','흔들리거나 흐린 사진','고른 칸이 사진과 많이 다름','필터·보정이 들어간 사진','장소가 맞지 않음','사람 얼굴이 크게 나옴'];
@@ -912,6 +980,17 @@ const ED = {
     tool:'keyring-flower', keyring:'꽃', ringName:'동백 키링', ringFixed:true, chips:false, taps:true, conditions:true, stamps:true, bilingual:true, aboutB:true,
     titleEn:'Colors of Jeju Camellia', whereKo:'제주 동백 여행지', whereEn:'Camellia spots in Jeju', joinTitleEn:'What color are the camellias today?', homeTitleEn:'Your camellia records',
     introEn:'Find and share the colors of winter camellias across Jeju with a camellia color keyring.',
+    introKo:'카멜리아힐·뚜띠콜로리에서 동백 키링을 받아 제주 동백 여행지를 돌며, 그날 그 자리의 동백 색을 찾아 남깁니다.',
+    /* 색 지도(시험): 'test'면 주소에 ?maptest=1(실제 기록) 또는 ?maptest=demo(화면 안 예시)가 있을 때만 그린다. 공개할 때 true로.
+       pickup: 키링을 받는 곳 — 참여 장소를 보여 줄 때 맨 앞에(저장 값은 그대로), 지도에서는 ★.
+       spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
+    colorMap:'test', hunterRank:false,
+    mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
+    pickup:['뚜띠콜로리','카멜리아힐'],
+    mapLegend:['색 = 그곳에서 찍힌 동백의 색','Color = camellia color recorded there'],
+    spotAt:{'뚜띠콜로리':[33.4519201,126.3898006], '카멜리아힐':[33.2901401,126.3683651], '상효원':[33.3060089,126.5846818],
+      '휴애리':[33.308545,126.634409], '루브린라운지':[33.2722843,126.6839449], '일출랜드':[33.3832875,126.8415363],
+      '생각하는정원':[33.325318,126.2548492], '파더스가든':[33.2801485,126.3657648], '삼달리 꽃밭에서':[33.368865,126.8659698], '스누피가든':[33.4441306,126.7781683]},
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'그날의 동백, 날씨, 함께 있던 사람, 떠오른 기억 무엇이든 한두 문장이면 돼요',
@@ -931,6 +1010,10 @@ const enLine = en => BIL ? `<span class="bi-en">${en}</span>` : '';
 const btnL = (ko, en) => BIL ? en : ko;
 const biT = (ko, en) => BIL ? `${ko} / ${en}` : ko;   /* 꾸밈 없는 글(고르기 칸·알림·placeholder) */
 const nt = s => `<span translate="no">${s}</span>`;   /* 고유 이름은 자동 번역하지 않게 */
+/* 참여 장소를 보여 줄 때만: 키링을 받는 곳(ED.*.pickup)을 맨 앞에. 저장 값과 DB의 순서는 그대로 */
+const pickFirst = (list, ed) => { const pk=(ed&&ed.pickup)||[]; if(!pk.length) return list||[];
+  const ix=p=>{ const i=pk.indexOf(p.name); return i<0 ? pk.length : i; };
+  return (list||[]).map((p,i)=>[p,i]).sort((a,b)=>ix(a[0])-ix(b[0]) || a[1]-b[1]).map(x=>x[0]); };
 /* 영어 문구 — 혜택 문구는 나우다 포인트·응모 대상이 외국인에게도 해당되는지 확인 전이라 한 줄로만 둔다(바꿀 때 여기만) */
 const EN = {
   reward:'Rewards are for nowda members. See details at the venue.',
@@ -2353,7 +2436,7 @@ function aboutInner(key, eds){
       <p class="small muted">정확한 위치와 사유지는 공개 지도에 나오지 않도록 흐리게 표시합니다.</p></div>`;
   if(key==='camellia'){
     const e = eds.camellia || {};
-    const places = (e.places||[]).map(p=>p.name).filter(Boolean);
+    const places = pickFirst(e.places, ED.camellia).map(p=>p.name).filter(Boolean);
     const need = e.mission_need || 5, pen = periodEn(e.period||'11.22 – 12.11'), np = places.length||10;
     const T = en => BIL ? ` data-en="${en}"` : '';
     return `
@@ -2363,7 +2446,7 @@ function aboutInner(key, eds){
       <dt>${bi('준비물','What to bring')}</dt><dd>동백 키링${enLine('Camellia color keyring')}<span class="small muted">${h(e.tool_where||'카멜리아힐·뚜띠콜로리에서 받아요')}${enLine(`Get one at ${nt('Camellia Hill')} or ${nt('Tutti Colori')}`)}</span></dd>
       ${places.length?`<dt>${bi('참여 장소','Spots')}</dt><dd><span translate="no">${places.map(h).join(' · ')}</span>${enLine(`${places.length} camellia spots in Jeju`)}</dd>`:''}
       <dt>${bi('참여','Who can join')}</dt><dd>별칭만 정하면 누구나 (회원가입 없음)${enLine('Anyone. Just pick a nickname, no sign-up.')}</dd>
-      ${e.reward?`<dt>${bi('스탬프','Stamps')}</dt><dd>참여 장소 ${np}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요${enLine(`Record at ${need} of the ${np} spots to complete the mission. ${EN.reward}`)}</dd>`:''}</dl></div>
+      ${e.reward?`<dt>${bi('스탬프','Stamps')}</dt><dd>참여 장소 ${np}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요${enLine(`Record at ${need} of the ${np} spots to enter the draw. ${EN.reward}`)}</dd>`:''}</dl></div>
     <div class="card stack" style="gap:10px"><p class="h3"${T('How to record')}>이렇게 기록해요</p>
       <ol class="tips" style="gap:8px"><li><b>키링을 대고 한 장</b> — 대상 바로 옆, 같은 빛 아래에서${enLine('One photo with the keyring, right next to the subject in the same light')}</li>
         <li><b>칸과 대상 짚기</b> — 키링에서 내가 본 색과 가장 비슷한 칸, 그리고 대상을 한 번씩. 딱 맞는 칸이 없어도 괜찮아요${enLine('Tap the closest swatch, then the subject. No match is fine too.')}</li>
@@ -2445,7 +2528,8 @@ async function vAbout(path){
 function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
   const mineN = (member && ed.slug===CUR.slug) ? S.records.length : null;
-  setTimeout(()=>{ fillGallery(key); if(t0==='records'){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({block:'start'}); } }, 0);
+  const cmode = cmapMode(key);
+  setTimeout(()=>{ fillGallery(key); if(cmode) cmapInit(key); if(t0==='records'){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({block:'start'}); } }, 0);
   const l2ko = [period, ed.whereKo].filter(Boolean).join(' · '), l2en = [pen, ed.whereEn].filter(Boolean).join(' · ');
   return `<div class="ab abB" data-tab="records" data-key="${h(key)}">
   <section class="abB-top"><div class="abB-in">
@@ -2455,12 +2539,13 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
         ${l2ko?`<p class="c2">${h(l2ko)}${BIL&&l2en?`<span>${h(l2en)}</span>`:''}</p>`:''}</div></div>
     <div class="abB-about" style="--mc:${h(x.color||'#242A26')}">
       <div class="row between" style="gap:10px;align-items:center"><h1 class="abB-h">소개${BIL?' <span>/ About</span>':''}</h1><span class="abB-badge" data-ghunters hidden></span></div>
-      <p class="abB-ko">${h(e.intro||x.text)}</p>
+      <p class="abB-ko">${h(ed.introKo||e.intro||x.text)}</p>
       ${BIL&&ed.introEn?`<p class="abB-en">${h(ed.introEn)}</p>`:''}
       <div class="abB-btns"><button class="btn w" data-rec="${h(key)}">${btnL('＋ 기록하기','＋ Record')}</button><a class="btn" href="#/about/${h(key)}/records" data-toresults>${btnL('모인 기록 보기','View Results')}</a></div>
     </div>
   </div></section>
   <div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>
+  ${cmode?cmapHtml(key, cmode, period):''}
   <div class="abB-body">
     <aside class="abB-side">
       <p class="abB-ex">둘러보기${BIL?' <span>/ Explore</span>':''}</p>
@@ -2477,6 +2562,225 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   </div></div>
   <div class="ab-bar">${member?`<a class="btn light mine" href="${mineHref}">${btnL('내 기록','My Records')}${mineN!=null?` <b>${mineN}</b>`:''}</a>`:''}<button class="btn main rec" data-rec="${h(key)}">${btnL(member?'＋ 기록하기':'기록하기','＋ Record')}</button></div>`;
 }
+/* ===== 색 지도 (동백 시험) =====
+   소개 페이지 B안의 숫자 줄 아래에 그리는 «색 지도»와 그 아래 영역(최근 줄 · 모아 보기).
+   미션 설정값(ED.*)으로만 움직인다: colorMap('test'|true) · mapView{center,zoom,wide} · pickup[] · mapLegend[ko,en] · spotAt{이름:[lat,lng]} · hunterRank.
+   자료: public-gallery?map=1&edition=<미션> → {points:[{id,lat,lng,hex,at,place_id,cat}], places:[{id,name,lat,lng,count,colors,last_at}]}
+   (좌표는 서버가 소수점 셋째 자리로 깎아 보낸다). ?maptest=demo 는 화면 안에서 만든 예시 점만 쓰고 저장·전송하지 않는다.
+   다른 미션으로 옮길 때는 이 구역과 CSS의 같은 이름 구역, vAboutB의 cmapHtml·cmapInit·cmapBelow 호출 세 곳만 보면 된다 */
+const CMAP = {};                       /* 미션별 상태 {mode, at, data, period, wide, on, map, gPts} */
+const CM_KST = 9*3600e3, CM_DAY = 864e5, CM_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CM_POP = {maxWidth:260, autoPanPaddingTopLeft:[12,96], autoPanPaddingBottomRight:[12,44]};   /* 팝업이 위쪽 칩·아래 띠에 가리지 않게 */
+const cmKst = ms => new Date(ms + CM_KST);   /* 한국 시각으로 읽기 — getUTC*로 꺼낸다 */
+/* 지도를 그릴지: '' | 'live'(서버 자료) | 'demo'(예시 자료) */
+function cmapMode(key){
+  const c = (ED[key]||{}).colorMap; if(c===true) return 'live'; if(c!=='test') return '';
+  const v = new URLSearchParams(location.search).get('maptest');
+  return v==='demo' ? 'demo' : v==='1' ? 'live' : '';
+}
+/* 상대 시간: 방금 · N분 전 · N시간 전 · N일 전, 7일이 넘으면 날짜 */
+function ago(at){
+  const t = typeof at==='number' ? at : Date.parse(at); if(!t || isNaN(t)) return '';
+  const m = Math.max(0, Math.floor((Date.now()-t)/60000));
+  if(m<1) return biT('방금','just now');
+  if(m<60) return biT(m+'분 전', m+' min ago');
+  if(m<1440){ const n=Math.floor(m/60); return biT(n+'시간 전', n+' h ago'); }
+  const d = Math.floor(m/1440); if(d<=7) return biT(d+'일 전', d+' d ago');
+  const k = cmKst(t); return biT(`${k.getUTCMonth()+1}월 ${k.getUTCDate()}일`, `${CM_MON[k.getUTCMonth()]} ${k.getUTCDate()}`);
+}
+/* 기간 칩: editions.period(«11.22 – 12.11»)의 시작부터 주마다 — «11월 4주 / Nov W4». 아직 오지 않은 주는 만들지 않는다 */
+function cmWeeks(period){
+  const m = String(period||'').match(/(\d{1,2})\.(\d{1,2})\s*[–~-]\s*(\d{1,2})\.(\d{1,2})/); if(!m) return [];
+  const now = Date.now(); let y = cmKst(now).getUTCFullYear();
+  let s = Date.UTC(y, m[1]-1, +m[2]) - CM_KST; if(s-now > 180*CM_DAY) s = Date.UTC(--y, m[1]-1, +m[2]) - CM_KST;
+  let e = Date.UTC(y, m[3]-1, +m[4]+1) - CM_KST; if(e<=s) e = Date.UTC(y+1, m[3]-1, +m[4]+1) - CM_KST;
+  const out = [];
+  for(let a=s; a<Math.min(e, now) && out.length<26; a+=7*CM_DAY){ const k=cmKst(a), mo=k.getUTCMonth(), w=Math.ceil(k.getUTCDate()/7);
+    out.push({id:'w'+out.length, a, b:Math.min(a+7*CM_DAY, e), ko:`${mo+1}월 ${w}주`, en:`${CM_MON[mo]} W${w}`}); }
+  return out;
+}
+/* 이번 주(월요일 0시, 한국 시각)의 시작 */
+function cmWeek0(){ const k=cmKst(Date.now()), dow=(k.getUTCDay()+6)%7; return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()-dow) - CM_KST; }
+function cmRange(st){
+  const w0 = cmWeek0();
+  if(st.period==='this') return [w0, Infinity];
+  if(st.period==='last') return [w0-7*CM_DAY, w0];
+  const w = (st.weeks||[]).find(x=>x.id===st.period); return w ? [w.a, w.b] : [-Infinity, Infinity];
+}
+/* 참여 장소의 자리: editions.places의 lat·lng, 없으면 ED.*.spotAt(이름) */
+function cmPlaces(key, list){
+  const at = (ED[key]||{}).spotAt || {}, num = v => typeof v==='number' && isFinite(v);
+  return (list||[]).filter(p=>p && p.id && p.name).map(p=>{ const f=at[p.name], ok=num(p.lat)&&num(p.lng);
+    return {id:p.id, name:p.name, lat: ok ? p.lat : f ? f[0] : null, lng: ok ? p.lng : f ? f[1] : null, count:0, colors:[], last_at:null}; });
+}
+/* 예시 자료(?maptest=demo): 참여 장소 6곳 둘레 30점 + 남해안 5점, 11.22부터 지금까지 고르게. 늘 같은 모양이 나오게 씨앗을 고정한다 */
+function cmDemo(key, places){
+  let seed = 20261122; const rnd = () => { seed|=0; seed = seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15, 1|seed); t = t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const HEX = ['#C8283C','#D23D55','#EE9FAC','#F6CED4','#F7EDEE'], now = Date.now();
+  let t0 = Date.UTC(cmKst(now).getUTCFullYear(), 10, 22) - CM_KST; if(t0>now) t0 -= 365*CM_DAY;
+  const r3 = v => Math.round(v*1000)/1000, at = i => new Date(t0 + (now-t0)*(i+.5)/35).toISOString();
+  const spots = places.filter(p=>p.lat!=null).slice(0,6), coast = [['여수 오동도',34.7445,127.7662],['여수 오동도',34.7447,127.7665],['통영',34.8455,128.4335],['거제 지심도',34.8235,128.7325],['거제 지심도',34.8237,128.7328]];
+  const pts = [];
+  for(let i=0;i<30;i++){ const p=spots[i%spots.length]; if(!p) break;
+    /* 장소마다 5점: 3점은 장소 옆 한 칸에 모으고(색 고리), 2점은 둘레에 흩는다 */
+    const k=i%spots.length, near=Math.floor(i/spots.length)<3, a=k*1.1, cy=p.lat+Math.sin(a)*.022, cx=p.lng+Math.cos(a)*.03;
+    const gy=(Math.floor(cy/0.01)+.5)*0.01, gx=(Math.floor(cx/0.012)+.5)*0.012;
+    pts.push({id:'demo-'+i, lat:r3(near ? gy+(rnd()-.5)*.006 : p.lat+(rnd()-.5)*.07), lng:r3(near ? gx+(rnd()-.5)*.008 : p.lng+(rnd()-.5)*.08), hex:HEX[Math.floor(rnd()*HEX.length)], place_id:p.id, cat:'꽃', name:'예시 '+(i+1)}); }
+  coast.forEach((c,i)=>pts.push({id:'demo-c'+i, lat:r3(c[1]), lng:r3(c[2]), hex:HEX[i%HEX.length], place_id:'', area:c[0], cat:'꽃', name:'예시 '+c[0]}));
+  /* 시간은 섞어서 고르게: 점마다 35칸 중 하나 */
+  const order = pts.map((_,i)=>i).sort(()=>rnd()-.5); pts.forEach((p,i)=>{ p.at = at(order[i]); p.t = Date.parse(p.at); });
+  const out = places.map(p=>{ const mine=pts.filter(x=>x.place_id===p.id).sort((a,b)=>b.t-a.t);
+    return Object.assign({}, p, {count:mine.length, colors:mine.slice(0,6).map(x=>x.hex), last_at:mine[0] ? mine[0].at : null}); });
+  return {points:pts, places:out, demo:true};
+}
+async function cmLoad(key, mode){
+  const eds = await loadAllEditions().catch(()=>({})), base = cmPlaces(key, (eds[key]||{}).places);
+  if(mode==='demo') return cmDemo(key, base);
+  let j = {}, err = false;
+  try{ const res = await fetch(`${SUPABASE_URL}/functions/v1/public-gallery?map=1&edition=${encodeURIComponent(key)}`, {headers:{Authorization:`Bearer ${ANON_JWT}`, apikey:ANON_JWT}});
+    if(!res.ok) throw new Error('map '+res.status); j = await res.json(); }catch(e){ err = true; j = {}; }
+  const num = v => typeof v==='number' && isFinite(v);
+  const points = (Array.isArray(j.points) ? j.points : []).filter(p=>p && p.id && num(p.lat) && num(p.lng) && HEXOK.test(p.hex||''))
+    .map(p=>({id:String(p.id), lat:p.lat, lng:p.lng, hex:p.hex.toUpperCase(), at:p.at, t:Date.parse(p.at)||0, place_id:p.place_id||'', area:p.area||'', cat:p.cat||''}));
+  const sp = {}; (Array.isArray(j.places) ? j.places : []).forEach(p=>{ if(p && p.id) sp[p.id] = p; });
+  const places = base.map(b=>{ const x=sp[b.id]||{}; return Object.assign({}, b, {count:+x.count||0, colors:(Array.isArray(x.colors)?x.colors:[]).filter(c=>HEXOK.test(c||'')).slice(0,6), last_at:x.last_at||null}); });
+  return {points, places, err};
+}
+/* Leaflet은 필요할 때만 — 이미 불러와 있으면 그대로 쓴다 */
+let CM_LEAF = null;
+function cmLeaflet(){
+  if(window.L && window.L.map) return Promise.resolve(window.L);
+  return CM_LEAF || (CM_LEAF = new Promise((ok, no)=>{
+    if(!document.querySelector('link[href*="leaflet"]')){ const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l); }
+    const sc=document.createElement('script'); sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload=()=>ok(window.L); sc.onerror=()=>{ CM_LEAF=null; no(new Error('leaflet')); }; document.head.appendChild(sc); }));
+}
+/* 지도 틀(숫자 줄 바로 아래) + 그 아래 영역이 들어갈 자리 */
+function cmapHtml(key, mode, period){
+  const cfg = ED[key]||{}, lg = cfg.mapLegend||[], weeks = cmWeeks(period), st = CMAP[key]||{};
+  const chip = (id, label) => `<button type="button" data-cmper="${id}" aria-pressed="${(st.period||'all')===id}">${label}</button>`;
+  return `<section class="cmap" data-cmap="${h(key)}" aria-label="${h(biT('색 지도','Color map'))}">
+    <div class="cmap-box${mode==='demo'?' demo':''}">
+      <div class="cmap-el" id="cmapel"></div>
+      <div class="cmap-chips" role="group" aria-label="${h(biT('기간','Period'))}">${chip('all', btnL('전체','All'))}${chip('this', btnL('이번 주','This week'))}${chip('last', btnL('지난주','Last week'))}${weeks.map(w=>chip(w.id, h(biT(w.ko, w.en)))).join('')}</div>
+      <div class="cmap-btns">${cfg.mapView&&cfg.mapView.wide?`<button type="button" data-cmreg>${btnL('전체 지역','All regions')}</button>`:''}<button type="button" data-cmfull aria-label="Full screen" aria-pressed="false">⤢</button></div>
+      <div class="cmap-empty" id="cmapempty" hidden></div>
+      <div class="cmap-tip">${h(biT('지도를 누르면 움직일 수 있어요','Tap the map to move it'))}</div>
+      ${mode==='demo'?`<div class="cmap-demo">예시 데이터 / Demo data</div>`:''}
+    </div>
+    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn('참여 장소 (★ 키링 받는 곳)','Spots (★ keyring pickup)')}</span></p>`:''}
+    <div id="cmrecent" hidden></div>
+    <div id="cmgather"></div>
+  </section>`;
+}
+const cmPlaceName = (D, p) => { const pl = p.place_id && D.places.find(x=>x.id===p.place_id); return pl ? pl.name : (p.area||''); };
+const cmRow = (D, p) => `<div class="cmp-row"><i style="background:${h(p.hex)}"></i><span><b>${h(p.hex)}</b><small>${[cmPlaceName(D,p) ? `<span translate="no">${h(cmPlaceName(D,p))}</span>` : '', h(ago(p.t))].filter(Boolean).join(' · ')}</small></span>${D.demo?'':`<button type="button" data-cmview="${h(p.id)}">${btnL('보기','View')}</button>`}</div>`;
+async function cmapInit(key){
+  const mode = cmapMode(key), el = $('#cmapel'); if(!mode || !el) return;
+  const cfg = ED[key]||{}, mv = cfg.mapView||{center:cfg.center, zoom:cfg.zoom};
+  let st = CMAP[key];
+  if(st && st.map){ try{ st.map.remove(); }catch(e){} }
+  if(!st || st.mode!==mode || Date.now()-st.at > 600000) st = CMAP[key] = {mode, at:Date.now(), period:'all', data:null};
+  st.map = null; st.on = false; st.wide = false;
+  st.weeks = cmWeeks(((S.allEd||{})[key]||{}).period);
+  let L;
+  try{ [L, st.data] = await Promise.all([cmLeaflet(), st.data || cmLoad(key, mode)]); }
+  catch(e){ if($('#cmapel')===el){ const em=$('#cmapempty'); em.hidden=false; em.textContent=biT('지도를 불러오지 못했어요','Could not load the map'); } return; }
+  if($('#cmapel')!==el || CMAP[key]!==st) return;
+  const D = st.data, box = el.closest('.cmap-box'), touch = matchMedia('(hover:none),(pointer:coarse)').matches || !!L.Browser.mobile;
+  const z0 = mv.zoom - (el.clientWidth<600 ? 1 : 0);   /* 좁은 화면은 한 단계 멀리 — 섬 전체가 들어오게 */
+  const map = st.map = L.map(el, {zoomControl:false, attributionControl:true, scrollWheelZoom:false, dragging:!touch, touchZoom:!touch, doubleClickZoom:!touch, minZoom:6, maxZoom:17}).setView(mv.center, z0);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
+  st.home = () => map.setView(mv.center, z0);
+  /* 한 번 눌러야 켜진다: 그 전에는 바퀴·손가락 끌기가 페이지 스크롤로 간다 */
+  st.act = on => { st.on = on; box.classList.toggle('on', on); map.scrollWheelZoom[on?'enable':'disable']();
+    if(touch){ map.dragging[on?'enable':'disable'](); map.touchZoom[on?'enable':'disable'](); map.doubleClickZoom[on?'enable':'disable'](); } };
+  el.addEventListener('click', ()=>{ if(!st.on) st.act(true); });
+  el.addEventListener('mouseleave', ()=>{ if(!touch && st.on && !box.classList.contains('full')) st.act(false); });
+  /* 참여 장소: 지름 30px 고정, 둘레는 그 장소 최근 색 고리(없으면 회색), 키링 받는 곳은 ★ */
+  const pk = cfg.pickup||[];
+  D.places.filter(p=>p.lat!=null && p.lng!=null).forEach(p=>{ const pick=pk.includes(p.name), cs=p.colors.slice(0,6);
+    const icon = L.divIcon({className:'cmk', iconSize:[30,30], iconAnchor:[15,15], html:`<span class="cm-pl${pick?' pick':''}" style="background:${cs.length?landRing(cs,30):'#C9C9C9'}"><b>${pick?'★':''}</b></span>`});
+    L.marker([p.lat,p.lng], {icon, alt:p.name, zIndexOffset:pick?900:700}).addTo(map)
+      .bindTooltip(`<span translate="no">${h(p.name)}</span>`, {direction:'top', offset:[0,-16]})
+      .bindPopup(`<p class="cmp-h"><span translate="no">${h(p.name)}</span>${pick?' ★':''}<small>${pick?h(biT('키링 받는 곳','Keyring pickup'))+' · ':''}${p.count?h(biT(`기록 ${p.count}건`, `${p.count} record${p.count>1?'s':''}`))+(p.last_at?' · '+h(ago(p.last_at)):''):h(biT('아직 기록이 없어요','No records yet'))}</small></p>`, Object.assign({offset:[0,-10]}, CM_POP)); });
+  st.gPts = L.layerGroup().addTo(map);
+  map.on('zoomend', ()=>cmapDraw(key));
+  map.on('popupopen', ev=>{ const n=ev.popup.getElement(); if(n) n.querySelectorAll('[data-cmview]').forEach(b=>{ b.onclick=()=>cmOpen(key, b.dataset.cmview); }); });
+  cmapDraw(key); cmapBelow(key);
+}
+/* 점 그리기: 줌 12 미만은 약 1km 칸(위도 0.01° × 경도 0.012°)으로 묶고, 12부터는 기록 하나씩. 색 평균은 내지 않는다 */
+function cmapDraw(key){
+  const st = CMAP[key]; if(!st || !st.map || !st.data) return;
+  const L = window.L, D = st.data, [a, b] = cmRange(st), pts = D.points.filter(p=>p.t>=a && p.t<b).sort((x,y)=>y.t-x.t);
+  st.gPts.clearLayers();
+  if(st.map.getZoom() < 12){
+    const cells = {}; pts.forEach(p=>{ const gy=Math.floor(p.lat/0.01), gx=Math.floor(p.lng/0.012), k=gy+'_'+gx; (cells[k] = cells[k] || {gy, gx, list:[]}).list.push(p); });
+    Object.values(cells).forEach(c=>{ const n=c.list.length, d=landRingSize(n), cs=[...new Set(c.list.map(p=>p.hex))].slice(0,6), multi=cs.length>1;
+      const icon = L.divIcon({className:'cmk', iconSize:[d,d], iconAnchor:[d/2,d/2], html:`<span class="cm-cell${multi?' multi':''}" style="width:${d}px;height:${d}px;background:${multi?landRing(cs,d):cs[0]}">${multi?`<b>${n}</b>`:''}</span>`});
+      L.marker([(c.gy+.5)*0.01, (c.gx+.5)*0.012], {icon, zIndexOffset:400, alt:biT(`기록 ${n}건`, `${n} records`)}).addTo(st.gPts)
+        .bindPopup(`<p class="cmp-h">${h(biT(`기록 ${n}건`, `${n} record${n>1?'s':''}`))}</p>${c.list.slice(0,5).map(p=>cmRow(D,p)).join('')}${n>5?`<p class="cmp-h" style="margin:6px 0 0"><small>${h(biT('더 가까이 보면 하나씩 보여요','Zoom in to see each record'))}</small></p>`:''}`, CM_POP); });
+  } else {
+    pts.slice().reverse().forEach(p=>{ const icon = L.divIcon({className:'cmk', iconSize:[14,14], iconAnchor:[7,7], html:`<span class="cm-pt" style="background:${h(p.hex)}"></span>`});
+      L.marker([p.lat,p.lng], {icon, zIndexOffset:400, alt:p.hex}).addTo(st.gPts).bindPopup(cmRow(D,p), CM_POP); });
+  }
+  const em = $('#cmapempty');
+  if(em){ const none=!D.points.length; em.hidden = !!pts.length;
+    em.innerHTML = none ? `아직 지도에 오른 기록이 없어요${BIL?'<small>No records on the map yet</small>':''}` : `이 기간에는 기록이 없어요${BIL?'<small>No records in this period</small>':''}`; }
+  document.querySelectorAll('[data-cmper]').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.cmper===st.period)));
+}
+/* 팝업의 «View»: 갤러리 목록에 있으면 그대로, 없으면 100건씩 받아 찾아서 연다 */
+async function cmOpen(key, id){
+  const g = S.gallery[key]; let r = g && g.list.find(x=>x.id===id);
+  if(!r){ try{ for(let off=0; off<1000 && !r; off+=100){ const rows=(await loadGallery(key, {limit:100, offset:off})).records||[]; r = rows.find(x=>x.id===id); if(rows.length<100) break; } }catch(e){} }
+  if(r){ const full=document.querySelector('.cmap-box.full'); if(full) cmFull(key, false); openRecord(r); } else toast(biT('기록을 열지 못했어요','Could not open the record'));
+}
+function cmFull(key, on){
+  const st = CMAP[key], box = document.querySelector('.cmap-box'); if(!st || !box) return;
+  box.classList.toggle('full', on); document.documentElement.classList.toggle('cmfull', on);
+  const b = box.querySelector('[data-cmfull]'); if(b){ b.textContent = on ? '✕' : '⤢'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); }
+  if(st.map){ st.map.invalidateSize(); if(st.act) st.act(on); }
+}
+/* 지도 아래: 최근 줄(공개 갤러리 최근 12건) · 모아 보기(많이 모인 장소 · 이번 주 색 · 참여자 순위) */
+function cmapBelow(key){
+  const mode = cmapMode(key), rc = $('#cmrecent'), ga = $('#cmgather'); if(!mode || !rc || !ga) return;
+  const cfg = ED[key]||{}, st = CMAP[key], g = S.gallery[key], D = (st && st.data) || {points:[], places:[]}, demo = mode==='demo';
+  const items = demo ? D.points.slice().sort((x,y)=>y.t-x.t).slice(0,12) : ((g && g.recent12) || []);
+  rc.hidden = !items.length;
+  rc.innerHTML = items.length ? `<div class="cmr"><div class="cmr-h"><p>최근 기록${BIL?' <span>/ Latest</span>':''}</p><div><button type="button" data-cmscroll="-1" aria-label="Previous">←</button><button type="button" data-cmscroll="1" aria-label="Next">→</button></div></div>
+    <div class="cmr-row" id="cmrrow">${items.map((r,i)=> demo
+      ? `<div class="cmr-card"><span class="cmr-ph" style="background:${h(r.hex)}"></span><div class="cband" style="height:10px;background:${h(r.hex)}"></div><b>${h(r.name)}</b><small>${h(ago(r.t))}</small></div>`
+      : `<button type="button" class="cmr-card" data-cmr="${i}"><span class="cmr-ph">${r.photo?`<img src="${h(r.photo)}" alt="" loading="lazy"${focusStyle(r.focus)}>`:''}</span>${colorBand(r.colors, 10)}<b>${h(r.name)}</b><small>${h(ago(r.at))}</small></button>`).join('')}</div></div>` : '';
+  const top = D.places.filter(p=>p.count>0).sort((x,y)=>y.count-x.count).slice(0,3);
+  const w0 = cmWeek0(), wk = D.points.filter(p=>p.t>=w0).sort((x,y)=>y.t-x.t).slice(0,6);
+  const soon = `<p class="cmg-none">${biT('기록이 모이면 보여요','Coming soon')}</p>`;
+  const col = (ko, en, body) => `<div class="cmg-col"><h3>${ko}${BIL?` <span>/ ${en}</span>`:''}</h3>${body}</div>`;
+  const cols = [
+    col('기록이 많이 모인 장소', 'Top spots', top.length ? `<ol>${top.map(p=>`<li><span translate="no">${h(p.name)}</span><i>${p.count}</i></li>`).join('')}</ol>` : soon),
+    col('이번 주 동백색', 'This week’s camellias', wk.length ? `<div class="cmg-sw">${wk.map(p=>`<div><i style="background:${h(p.hex)}"></i>${h(p.hex)}</div>`).join('')}</div>` : soon)
+  ];
+  /* 참여자 순위: ED.*.hunterRank를 켰을 때만 — 지금 받은 공개 기록의 별칭으로 센다 */
+  if(cfg.hunterRank){ const by={}; ((g && g.list)||[]).forEach(r=>{ if(r.by) by[r.by]=(by[r.by]||0)+1; });
+    const hs = Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,3);
+    cols.push(col('참여자 순위', 'Top hunters', hs.length ? `<ol>${hs.map(([n,c])=>`<li><span translate="no">${h(n)}</span><i>${c}</i></li>`).join('')}</ol>` : soon)); }
+  ga.innerHTML = `<div class="cmg"><p>동백 모아 보기${BIL?' <span>/ Highlights</span>':''}</p><div class="cmg-cols" style="--n:${cols.length}">${cols.join('')}</div></div>`;
+}
+document.addEventListener('click', e=>{
+  const sec = document.querySelector('[data-cmap]');
+  if(!sec){ return; }
+  const key = sec.dataset.cmap, st = CMAP[key]; if(!st) return;
+  /* 손가락 화면: 지도 밖을 누르면 다시 잠근다(페이지 스크롤이 지도에 걸리지 않게) */
+  if(st.on && st.act && !e.target.closest('.cmap-box')) st.act(false);
+  const per = e.target.closest('[data-cmper]'); if(per){ st.period = per.dataset.cmper; cmapDraw(key); return; }
+  const reg = e.target.closest('[data-cmreg]');
+  if(reg && st.map){ st.wide = !st.wide; const mv=(ED[key]||{}).mapView; if(st.wide) st.map.fitBounds(mv.wide); else st.home(); reg.textContent = st.wide ? btnL('제주','Jeju') : btnL('전체 지역','All regions'); return; }
+  if(e.target.closest('[data-cmfull]')){ cmFull(key, !document.querySelector('.cmap-box.full')); return; }
+  const sc = e.target.closest('[data-cmscroll]'); if(sc){ const row=$('#cmrrow'); if(row) row.scrollBy({left:+sc.dataset.cmscroll*344, behavior:'smooth'}); return; }
+  const card = e.target.closest('[data-cmr]'); if(card){ const g=S.gallery[key], r=g && g.recent12 && g.recent12[+card.dataset.cmr]; if(r) openRecord(r); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.querySelector('.cmap-box.full') && !document.querySelector('.sheet')){ const sec=document.querySelector('[data-cmap]'); if(sec) cmFull(sec.dataset.cmap, false); } });
+window.addEventListener('hashchange', ()=>document.documentElement.classList.remove('cmfull'));
+/* ===== 색 지도 끝 ===== */
 document.addEventListener('click', e=>{ if(e.target.closest('#aboutback')) go('');
   /* «View Results»: 같은 주소에 있을 때도 기록 줄로 내려간다 */
   if(e.target.closest('[data-toresults]')){ const el=document.querySelector('.abB-nums'); if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); } } });
@@ -2525,7 +2829,7 @@ async function galPage(key, g, offset){
   g.total = j.total!=null ? j.total : rows.length; g.counts = j.counts || {};
   g.stats = j.stats || null; g.pcounts = j.place_counts || null;   /* 소개 페이지 B안의 숫자 줄·장소별 건수 (서버가 주지 않으면 비워 둔다) */
   g.list = offset ? g.list.concat(rows) : rows;
-  if(!offset && !g.cat) g.recent = rows.slice(0,4);
+  if(!offset && !g.cat){ g.recent = rows.slice(0,4); g.recent12 = rows.filter(r=>!r.status || r.status==='approved').slice(0,12); }
   g.at = Date.now();
 }
 async function fillGallery(key){
@@ -2551,8 +2855,9 @@ function drawAboutB(key, g){
   const nums=[['기록','Records',g.total],['모인 색','Colors',st.colors],['참여자','Hunters',st.hunters],['장소','Places',st.places],['인정','Verified',st.verified!=null?st.verified:(pub?g.total:null)]];
   const nb=$('#gnums'); if(nb) nb.innerHTML=nums.map(([ko,en,v])=>`<div><b>${h(n(v))}</b><span>${ko}${BIL?`<small>${en}</small>`:''}</span></div>`).join('');
   document.querySelectorAll('[data-ghunters]').forEach(el=>{ el.hidden = st.hunters==null; el.textContent = st.hunters==null ? '' : (BIL ? `참여자 ${st.hunters} / Hunters ${st.hunters}` : `참여자 ${st.hunters}`); });
+  cmapBelow(key);
   const side=$('#gside'); if(!side) return;
-  const cats=ED[key] ? ED[key].cats.map(c=>c.v) : [], places=((S.allEd&&S.allEd[key]&&S.allEd[key].places)||[]).filter(p=>p.id && p.name), pc=g.pcounts;
+  const cats=ED[key] ? ED[key].cats.map(c=>c.v) : [], places=pickFirst((S.allEd&&S.allEd[key]&&S.allEd[key].places)||[], ED[key]).filter(p=>p.id && p.name), pc=g.pcounts;
   const wide=matchMedia('(min-width:700px)').matches, was=[...side.querySelectorAll('details')].map(d=>d.open);
   side.innerHTML=`<details class="fold" ${(was.length?was[0]:wide)?'open':''}><summary><span>${biIn('분류','Categories')}</span></summary><div class="abB-list">
       <button type="button" data-gcat="" aria-pressed="${!g.cat}"><span>${biIn('전체','All')}</span><i>${g.total}</i></button>
@@ -2808,10 +3113,10 @@ function vStamps(){
       <label class="check"><input type="checkbox" id="ctok"><span><b>${biIn('개인정보 수집·이용 동의','Consent to use personal data')}</b><br><span class="small muted">이름과 휴대폰 번호는 추첨과 경품 안내에만 쓰고, 미션이 끝나고 경품 발송을 마치면 지웁니다. 공개 기록에는 별칭만 나옵니다.${enLine('Used only for the draw and prize notice, then deleted. Public records show your nickname only.')}</span></span></label>
       <p class="xs muted">기록이 확인 과정에서 반려되면 그 장소의 스탬프는 빠지고, 추첨은 인정된 기록 기준으로 합니다.</p>
       <button class="btn main block" id="ctsend" disabled>${btnL('추첨 응모하기','Enter the Draw')}</button></div>`;
-  else tail = `<p class="small muted">${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.${enLine(`Record at ${left} more spot${left>1?'s':''} to complete the mission. ${EN.reward}`)}</p>`;
+  else tail = `<p class="small muted">${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.${enLine(`Record at ${left} more spot${left>1?'s':''} to enter the draw. ${EN.reward}`)}</p>`;
   return `<div class="card stack" style="gap:12px">
     ${BIL?`<p class="h3">스탬프 <b>${st.done}/${st.need}</b> <span class="bi-en in">Stamps</span></p>`:`<div class="row between"><p class="h3">장소 스탬프</p><b>${st.done} / ${st.need}곳</b></div>`}
-    <div class="stamps" translate="no">${st.places.map(p=>`<div class="stamp ${st.ids.has(p.id)?'on':''}"><i>${st.ids.has(p.id)?'✓':''}</i>${h(p.name)}</div>`).join('')}</div>
+    <div class="stamps" translate="no">${pickFirst(st.places, CUR).map(p=>`<div class="stamp ${st.ids.has(p.id)?'on':''}"><i>${st.ids.has(p.id)?'✓':''}</i>${h(p.name)}</div>`).join('')}</div>
     ${tail}</div>`;
 }
 document.addEventListener('input', e=>{
@@ -2913,7 +3218,7 @@ function vEditFields(r){
   const other=t.areaOther || (!!t.area && !S.places.some(p=>p.name===t.area));
   return `<div class="field"><label for="ecat">${biIn('분류','Category')}</label><select id="ecat" class="input">${cats.map(v=>`<option value="${h(v)}" ${v===t.cat?'selected':''}>${h(v)}${BIL&&EN.cats[v]?' / '+EN.cats[v]:''}</option>`).join('')}</select>
       ${subDef(CUR,t.cat)?subBox('esub', subDef(CUR,t.cat), !!t.sub):CUR.catHint?`<span class="hint">${h(CUR.catHint)}</span>`:''}</div>
-    <div class="field"><label for="earea">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="earea" class="input" ${BIL?'translate="no"':''}>${S.places.map(p=>`<option value="${h(p.name)}" ${!other&&t.area===p.name?'selected':''}>${h(p.name)}</option>`).join('')}<option value="${OTHER_AREA}" ${other?'selected':''}>${biT('기타 (직접 적기)','Other (type it in)')}</option></select>
+    <div class="field"><label for="earea">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="earea" class="input" ${BIL?'translate="no"':''}>${pickFirst(S.places, CUR).map(p=>`<option value="${h(p.name)}" ${!other&&t.area===p.name?'selected':''}>${h(p.name)}</option>`).join('')}<option value="${OTHER_AREA}" ${other?'selected':''}>${biT('기타 (직접 적기)','Other (type it in)')}</option></select>
       ${other?`<input id="eareatxt" class="input" maxlength="30" style="margin-top:8px" value="${h(t.area)}" placeholder="${h(CUR.areaPh||'예: 내수전 약수터')}" aria-label="어디인가요?">`:''}</div>
     ${vWhen(t.when, r.lat, r.lng)}
     <div class="field"><span class="label" style="font-weight:600">${biIn('날씨','Weather')}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(x=>`<button type="button" class="chip" data-ewx="${h(x)}" aria-pressed="${t.wx===x}">${biIn(h(x), EN.wx[x]||'')}</button>`).join('')}</div></div>`;
@@ -3394,7 +3699,7 @@ function vDraft(){
       <button class="choice" id="nomatch" aria-pressed="${d.noMatch}"><b>맞는 칸이 없어요</b><span>키링에 비슷한 색이 없을 때 — 이것도 소중한 기록이에요</span></button>`;
     foot=`<button class="btn main block" id="next" ${(d.chip||d.noMatch)?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='where'){
-    const opts=S.places.map(p=>`<option value="${h(p.name)}" ${d.area===p.name?'selected':''}>${h(p.name)}</option>`).join('');
+    const opts=pickFirst(S.places, CUR).map(p=>`<option value="${h(p.name)}" ${d.area===p.name?'selected':''}>${h(p.name)}</option>`).join('');
     const other=areaIsOther(d);
     /* 찍은 때: 사진에 담긴 시각이 있으면 그대로(손으로 고친 값은 지킨다), 없으면 묻는다 */
     if(CUR.conditions && !isMemory(d)){ const w=d.when, iso=(d.p1&&d.p1.exif.taken)||(d.p2&&d.p2.exif.taken);
@@ -3659,7 +3964,7 @@ function vDone(){
   const st=CUR.stamps ? stampState() : null, left=st ? Math.max(0, st.need-st.done) : 0, reward=rewardShort((S.edition&&S.edition.reward)||'');
   const stamp=(st && st.places.length && !q) ? `<div class="card stack" style="gap:6px;text-align:left">
       <p class="h3" style="margin:0">${BIL?`스탬프 <b>${st.done}/${st.need}</b> <span class="bi-en in">Stamps</span>`:`장소 스탬프 ${st.done} / ${st.need}곳`}</p>
-      <p class="small muted" style="margin:0">${left?`${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.`:`<b>${st.need}곳 달성!</b> 내 기록 화면에서 ${h(reward)}에 응모할 수 있어요.`}${enLine((left?`Record at ${left} more spot${left>1?'s':''} to complete the mission. `:'Mission complete! ')+EN.reward)}</p></div>` : '';
+      <p class="small muted" style="margin:0">${left?`${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.`:`<b>${st.need}곳 달성!</b> 내 기록 화면에서 ${h(reward)}에 응모할 수 있어요.`}${enLine((left?`Record at ${left} more spot${left>1?'s':''} to enter the draw. `:'Mission complete! ')+EN.reward)}</p></div>` : '';
   return `<div class="card stack" style="gap:14px;text-align:center;padding:28px 18px">
     <p style="font-size:44px;line-height:1">${q?'📥':'✅'}</p>
     <h1 class="h2">${q?bi('휴대폰에 저장했어요','Saved on your phone'):bi('제출했어요','Submitted')}</h1>

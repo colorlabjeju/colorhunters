@@ -111,6 +111,54 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // 색 지도 모드(?map=1&edition=<slug>): 소개 페이지의 «색 지도»용. 사진 주소 없이 점과 장소만 내보낸다.
+  //  · 공개 범위는 바깥(누구나)과 똑같다: 인정 + 공개 동의 + 운영진 «공개 선정». 로그인 여부와 상관없이 늘 이 범위.
+  //  · points: {id, lat, lng, hex, at, place_id, cat(, area)} — lat·lng는 소수점 셋째 자리(약 100m)로 깎은 값만. 원래 좌표는 내보내지 않는다.
+  //      위치가 없는 기록, 채취지를 숨기는 분류(HIDE_COORDS), 색이 없는 기록은 points에서 뺀다(장소 건수에는 넣는다).
+  //      hex = 기준 색 colors.colors[0](방법 v3의 «내가 본 색»), 없으면 예전 기록의 chip_hex. at = 찍은 때(taken_at), 없으면 올린 때.
+  //      area는 참여 장소가 아닌 곳(place_id 없음)에서 올린 기록에만 — 올린 사람이 적은 곳 이름.
+  //  · places: 미션의 참여 장소마다 {id, name, lat, lng, count, colors(최근 6색), last_at}. 좌표는 editions.places의 값, 없으면 null.
+  //  · 최근 순 3000건까지, 10분 캐시.
+  if (url.searchParams.get("map") === "1") {
+    if (!SLUG.test(edition)) return json({ error: "bad edition" }, 400);
+    const sbm = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const { data: ed, error: eErr } = await sbm.from("editions").select("places").eq("slug", edition).maybeSingle();
+    if (eErr) return json({ error: "load failed" }, 500);
+    const rows: any[] = [];
+    for (let from = 0; from < 3000; from += 1000) {
+      const { data, error } = await sbm.from("records")
+        .select("id,lat,lng,colors,chip_hex,taken_at,created_at,place_id,category,area")
+        .eq("edition", edition).eq("share", true).eq("status", "approved").eq("public_pick", true)
+        .order("created_at", { ascending: false }).order("id").range(from, from + 999);
+      if (error) return json({ error: "load failed" }, 500);
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    const num = (v: unknown) => typeof v === "number" && isFinite(v);
+    const r3 = (v: number) => Math.round(v * 1000) / 1000;
+    const hexOf = (r: any) => { const a = r.colors?.colors?.[0]?.hex, b = r.chip_hex; return HEX.test(a ?? "") ? String(a).toUpperCase() : HEX.test(b ?? "") ? String(b).toUpperCase() : null; };
+    const points: any[] = [];
+    const agg: Record<string, { count: number; colors: { hex: string; t: number }[]; last: string | null }> = {};
+    rows.forEach((r) => {
+      const hex = hexOf(r), at = r.taken_at || r.created_at, t = Date.parse(at) || 0;
+      if (r.place_id) {
+        const a = (agg[r.place_id] ??= { count: 0, colors: [], last: null });
+        a.count++;
+        if (hex) a.colors.push({ hex, t });
+        if (!a.last || t > (Date.parse(a.last) || 0)) a.last = at;
+      }
+      if (!hex || !num(r.lat) || !num(r.lng) || HIDE_COORDS.has(r.category)) return;
+      points.push({ id: r.id, lat: r3(r.lat), lng: r3(r.lng), hex, at, place_id: r.place_id || "", cat: r.category,
+        ...(!r.place_id && r.area ? { area: String(r.area).slice(0, 40) } : {}) });
+    });
+    const places = (Array.isArray(ed?.places) ? ed!.places : []).filter((p: any) => p?.id && p?.name).map((p: any) => {
+      const a = agg[p.id];
+      return { id: p.id, name: p.name, lat: num(p.lat) && num(p.lng) ? p.lat : null, lng: num(p.lat) && num(p.lng) ? p.lng : null,
+        count: a?.count ?? 0, colors: (a?.colors ?? []).sort((x, y) => y.t - x.t).slice(0, 6).map((c) => c.hex), last_at: a?.last ?? null };
+    });
+    return json({ edition, points, places }, 200, { "Cache-Control": "public, max-age=600" });
+  }
+
   if (!SLUG.test(edition)) return json({ error: "bad edition" }, 400);
   // 나눠 받기: limit(1~100)·offset. limit이 없으면 예전 화면처럼 한 번에 300건까지. category로 분류 하나만 고를 수 있다
   const int = (k: string) => { const v = url.searchParams.get(k); return v != null && /^\d{1,6}$/.test(v) ? parseInt(v, 10) : null; };
