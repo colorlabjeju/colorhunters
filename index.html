@@ -995,9 +995,10 @@ const ED = {
     introKo:'카멜리아힐·뚜띠콜로리에서 동백 키링을 받아 제주 동백 여행지를 돌며, 그날 그 자리의 동백 색을 찾아 남깁니다.',
     /* 색 지도: true면 늘 그린다('test'면 주소에 ?maptest=1이 있을 때만). ?maptest=demo는 화면 안 예시 자료로 그린다.
        showPending: 지도와 «최근 기록»에는 확인 중인 기록도 보인다(서버 public-gallery의 SHOW_PENDING과 짝). colorPanel: 카드의 정보 칸을 대표색으로 채운다.
+       noReview: 누구나 참여하는 미션 — 지도·최근 기록에서 확인 중/인정을 나누어 보이지 않는다(점선·상태 글 없음).
        pickup: 키링을 받는 곳 — 참여 장소를 보여 줄 때 맨 앞에(저장 값은 그대로), 지도에서는 ★.
        spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
-    colorMap:true, showPending:true, colorPanel:true, hunterRank:false,
+    colorMap:true, showPending:true, noReview:true, colorPanel:true, hunterRank:false,
     mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
     pickup:['뚜띠콜로리','카멜리아힐'],
     mapLegend:['색 = 그곳에서 찍힌 동백의 색','Color = camellia color recorded there'],
@@ -2664,7 +2665,8 @@ async function cmLoad(key, mode){
   let err = false; const [j, jr] = await Promise.all([get('map=1').catch(()=>{ err = true; return {}; }), get('recent=4').catch(()=>({}))]);
   const num = v => typeof v==='number' && isFinite(v), byId = {}; base.forEach(b=>{ byId[b.id] = b; });
   /* 서버가 status를 주지 않으면(예전 응답) 모두 인정·공개된 기록으로 본다 */
-  const stOf = p => ({status: p.status==='pending' ? 'pending' : 'approved', open: p.open!==undefined ? !!p.open : p.status===undefined});
+  const plain = !!(ED[key]||{}).noReview;   /* 확인 중/인정을 나누어 보이지 않는 미션 */
+  const stOf = p => ({status: (!plain && p.status==='pending') ? 'pending' : 'approved', open: p.open!==undefined ? !!p.open : p.status===undefined});
   const points = (Array.isArray(j.points) ? j.points : []).filter(p=>p && p.id && HEXOK.test(p.hex||'')).map(p=>{
     let lat = p.lat, lng = p.lng; const pl = byId[p.place_id];
     if(!(num(lat) && num(lng))){ if(!pl || pl.lat==null) return null; [lat, lng] = cmNear(pl, p.id); }
@@ -2677,7 +2679,7 @@ async function cmLoad(key, mode){
   /* 최근 기록: ?recent= 응답 {id, photo, name, category, area, place_name, hex, comp, at, status}. 예전 응답(갤러리 모양)이 와도 읽는다 */
   const recent = (Array.isArray(jr.records) ? jr.records : []).slice(0,4).map(r=>{ const c=r.colors||{}, m=(Array.isArray(c.colors)&&c.colors[0])||{};
     return Object.assign({id:String(r.id), photo:r.photo||'', focus:r.focus, name:r.name||'', category:r.category||'', place:r.place_name||r.area||'', hex:r.hex||m.hex||'', comp:r.comp||c.comp||[], at:r.at}, stOf(r)); });
-  return {points, places, recent, err};
+  return {points, places, recent, err, plain};
 }
 /* Leaflet은 필요할 때만 — 이미 불러와 있으면 그대로 쓴다 */
 let CM_LEAF = null;
@@ -2692,7 +2694,7 @@ function cmapHtml(key, mode, period){
   const cfg = ED[key]||{}, lg = cfg.mapLegend||[], weeks = cmWeeks(period), st = CMAP[key]||{};
   const chip = (id, label) => `<button type="button" data-cmper="${id}" aria-pressed="${(st.period||'all')===id}">${label}</button>`;
   return `<section class="cml" id="cmlatest" hidden><div class="cml-h"><p>최근 기록${BIL?' <span>/ Latest</span>':''}</p><button type="button" data-cmall>${btnL('모두 보기','View All')}</button></div><div class="cml-grid" id="cmlgrid"></div></section>
-  ${cfg.showPending?`<p class="cml-note">올린 기록은 바로 지도에 나타나요. 컬러랩제주가 확인하면 «인정» 표시가 붙어요.${enLine('Records appear on the map right away and get a Verified mark after review.')}</p>`:''}
+  ${cfg.showPending?`<p class="cml-note">${cfg.noReview?`올린 기록은 바로 지도에 나타나요.${enLine('Records appear on the map right away.')}`:`올린 기록은 바로 지도에 나타나요. 컬러랩제주가 확인하면 «인정» 표시가 붙어요.${enLine('Records appear on the map right away and get a Verified mark after review.')}`}</p>`:''}
   <section class="cmap" data-cmap="${h(key)}" aria-label="${h(biT('색 지도','Color map'))}">
     <div class="cmap-box${mode==='demo'?' demo':''}">
       <div class="cmap-el" id="cmapel"></div>
@@ -2702,14 +2704,14 @@ function cmapHtml(key, mode, period){
       <div class="cmap-tip">${h(biT('지도를 누르면 움직일 수 있어요','Tap the map to move it'))}</div>
       ${mode==='demo'?`<div class="cmap-demo">예시 데이터 / Demo data</div>`:''}
     </div>
-    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn('참여 장소 (★ 키링 받는 곳)','Spots (★ keyring pickup)')}</span>${cfg.showPending?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
+    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn('참여 장소 (★ 키링 받는 곳)','Spots (★ keyring pickup)')}</span>${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
     <div id="cmgather"></div>
   </section>`;
 }
 const cmPlaceName = (D, p) => { const pl = p.place_id && D.places.find(x=>x.id===p.place_id); return pl ? pl.name : (p.area||''); };
 /* 팝업 한 줄: 색 견본 · hex · 장소 · 상대 시간 · 상태. 사진은 넣지 않는다. «View»는 인정되어 목록에 공개된 기록만 */
 const cmRow = (D, p) => { const pend = p.status==='pending', pn = cmPlaceName(D,p);
-  return `<div class="cmp-row"><i style="background:${h(p.hex)}"></i><span><b>${h(p.hex)}</b><small>${[pn ? `<span translate="no">${h(pn)}</span>` : '', h(ago(p.t))].filter(Boolean).join(' · ')}</small><small class="cmp-st${pend?' wait':''}">${pend?'확인 중':'인정'}${BIL?(pend?' In review':' Verified'):''}${pend?` · ${h(biT('확인 후 공개돼요','Shown after review'))}`:''}</small></span>${p.open && !D.demo?`<button type="button" data-cmview="${h(p.id)}">${btnL('보기','View')}</button>`:''}</div>`; };
+  return `<div class="cmp-row"><i style="background:${h(p.hex)}"></i><span><b>${h(p.hex)}</b><small>${[pn ? `<span translate="no">${h(pn)}</span>` : '', h(ago(p.t))].filter(Boolean).join(' · ')}</small>${D.plain?'':`<small class="cmp-st${pend?' wait':''}">${pend?'확인 중':'인정'}${BIL?(pend?' In review':' Verified'):''}${pend?` · ${h(biT('확인 후 공개돼요','Shown after review'))}`:''}</small>`}</span>${p.open && !D.demo?`<button type="button" data-cmview="${h(p.id)}">${btnL('보기','View')}</button>`:''}</div>`; };
 async function cmapInit(key){
   const mode = cmapMode(key), el = $('#cmapel'); if(!mode || !el) return;
   const cfg = ED[key]||{}, mv = cfg.mapView||{center:cfg.center, zoom:cfg.zoom};
