@@ -2537,7 +2537,7 @@ async function vAbout(path){
   </div></div>
   <div class="ab-bar">${member?`<a class="btn light mine" href="${mineHref}">${mineLabel}</a>`:''}<button class="btn main rec" data-rec="${h(key)}">${member?'＋ 기록하기':'기록하기'}</button></div>`;
 }
-/* 소개 페이지 B안: 회색 띠(왼쪽 사진 + 오른쪽 미션 색 «소개» 칸) → 숫자 줄 → 왼쪽 둘러보기 + 오른쪽 기록 격자.
+/* 소개 페이지 B안: 회색 띠(왼쪽 사진 + 오른쪽 미션 색 «소개» 칸) → (색 지도가 있으면 최근 기록 · 색 지도 · 모아 보기) → 숫자 줄 → 왼쪽 둘러보기 + 오른쪽 기록 격자.
    미션 색은 «소개» 칸 한 곳에만 쓴다. 지금은 ED.camellia.aboutB만 켜 둔다 */
 function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
@@ -2558,8 +2558,8 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
       <div class="abB-btns"><button class="btn w" data-rec="${h(key)}">${btnL('＋ 기록하기','＋ Record')}</button><a class="btn" href="#/about/${h(key)}/records" data-toresults>${btnL('모인 기록 보기','View Results')}</a></div>
     </div>
   </div></section>
-  <div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>
   ${cmode?cmapHtml(key, cmode, period):''}
+  <div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>
   <div class="abB-body">
     <aside class="abB-side">
       <p class="abB-ex">둘러보기${BIL?' <span>/ Explore</span>':''}</p>
@@ -2813,7 +2813,7 @@ document.addEventListener('click', e=>{
   const reg = e.target.closest('[data-cmreg]');
   if(reg && st.map){ st.wide = !st.wide; const mv=(ED[key]||{}).mapView; if(st.wide) st.map.fitBounds(mv.wide); else st.home(); reg.textContent = st.wide ? btnL('제주','Jeju') : btnL('전체 지역','All regions'); return; }
   if(e.target.closest('[data-cmfull]')){ cmFull(key, !document.querySelector('.cmap-box.full')); return; }
-  if(e.target.closest('[data-cmall]')){ const el=document.querySelector('.abB-body'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if(e.target.closest('[data-cmall]')){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   const card = e.target.closest('[data-cmlatest]'); if(card){ const r=((st.data||{}).recent||[])[+card.dataset.cmlatest]; if(r) cmOpen(key, r.id); }
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.querySelector('.cmap-box.full') && !document.querySelector('.sheet')){ const sec=document.querySelector('[data-cmap]'); if(sec) cmFull(sec.dataset.cmap, false); } });
