@@ -999,6 +999,8 @@ const ED = {
        noReview: 누구나 참여하는 미션 — 올리면 바로 공개하고, 문제 있는 기록만 운영진이 «반려»로 내린다. 확인 중/인정을 나누어 보이지 않고, 추첨도 올린 장소(반려 제외)로 센다.
        pickup: 키링을 받는 곳 — 참여 장소를 보여 줄 때 맨 앞에(저장 값은 그대로), 지도에서는 ★.
        spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
+    /* 소개 페이지 머리: 왼쪽 그림(heroPos = 좁은 화면에서 잘릴 때 보일 자리)과 오른쪽 «소개» 칸 색 */
+    heroImg:'img/camellia-hero.webp', heroPos:'33% 50%', aboutColor:'#F73C5F',
     colorMap:true, showPending:true, noReview:true, colorPanel:true, hunterRank:false,
     mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
     pickup:['뚜띠콜로리','카멜리아힐'],
@@ -1037,9 +1039,14 @@ const EN = {
   status:{pending:'In review', approved:'Verified', held:'Fix requested', rejected:'Declined'}
 };
 const catL = v => BIL && EN.cats[v] ? biIn(h(v), EN.cats[v]) : h(v);
-/* «11.22 – 12.11» → «Nov 22 – Dec 11» (editions.period 값에서 만든다) */
-function periodEn(p){ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], m=String(p||'').match(/(\d{1,2})\.(\d{1,2})\s*[–~-]\s*(\d{1,2})\.(\d{1,2})/);
-  return (m && M[m[1]-1] && M[m[3]-1]) ? `${M[m[1]-1]} ${+m[2]} – ${M[m[3]-1]} ${+m[4]}` : ''; }
+/* editions.period 읽기: «11.22 – 12.11»처럼 월.일만 적은 값과 «2026. 12. 1 ~ 2027. 2. 28»처럼 연도까지 적은 값 모두.
+   → {y1, m1, d1, y2, m2, d2} (연도가 없으면 y는 null) */
+function periodParts(p){ const m=String(p||'').match(/(?:(\d{4})\.\s*)?(\d{1,2})\.\s*(\d{1,2})\.?\s*[–~-]\s*(?:(\d{4})\.\s*)?(\d{1,2})\.\s*(\d{1,2})/);
+  if(!m || m[2]<1 || m[2]>12 || m[5]<1 || m[5]>12) return null;
+  return {y1:m[1]?+m[1]:null, m1:+m[2], d1:+m[3], y2:m[4]?+m[4]:null, m2:+m[5], d2:+m[6]}; }
+/* «11.22 – 12.11» → «Nov 22 – Dec 11», «2026. 12. 1 ~ 2027. 2. 28» → «Dec 1, 2026 – Feb 28, 2027» */
+function periodEn(p){ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], q=periodParts(p); if(!q) return '';
+  return `${M[q.m1-1]} ${q.d1}${q.y1?', '+q.y1:''} – ${M[q.m2-1]} ${q.d2}${q.y2?', '+q.y2:''}`; }
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false}});
 
@@ -2204,7 +2211,7 @@ async function render(){
 
 /* ---------- 첫 화면 (로그인 전) ---------- */
 const LANDING = [
-  {key:'camellia', color:'#B31E28', badge:'진행 중', meta:'누구나 · 11.22 – 12.11 · 꽃 키링', card:'카멜리아힐에서 시작해 동백 여행지를 돌며 그날의 동백 색을 찾습니다.', title:'제주 동백의 색', tag:'시즌 미션 · 누구나 참여 · 12.11까지', sub:'카멜리아 동백', state:'참여 중', tone:'ok',
+  {key:'camellia', color:'#B31E28', badge:'진행 중', meta:'누구나 · 12.1 – 2.28 · 꽃 키링', card:'카멜리아힐에서 시작해 동백 여행지를 돌며 그날의 동백 색을 찾습니다.', title:'제주 동백의 색', tag:'시즌 미션 · 누구나 참여 · 2.28까지', sub:'카멜리아 동백', state:'참여 중', tone:'ok',
    desc:'겨울 정원에서 발견한 색을 함께 기록해요.',
    text:'카멜리아힐에서 시작해 제주 동백 여행지를 돌며, 그날 그 자리의 동백 색을 키링과 함께 찾아 남깁니다. 별칭만 정하면 누구나 참여할 수 있어요.',
    sw:[['#7E1A2C',3],['#A8283D',4],['#C9455A',3],['#E08A93',2],['#F1D3D2',2],['#2F4A2B',3],['#5E7146',2]]},
@@ -2453,12 +2460,12 @@ function aboutInner(key, eds){
   if(key==='camellia'){
     const e = eds.camellia || {};
     const places = pickFirst(e.places, ED.camellia).map(p=>p.name).filter(Boolean);
-    const need = e.mission_need || 5, pen = periodEn(e.period||'11.22 – 12.11'), np = places.length||10;
+    const need = e.mission_need || 5, pen = periodEn(e.period||'2026. 12. 1 ~ 2027. 2. 28'), np = places.length||10;
     const T = en => BIL ? ` data-en="${en}"` : '';
     return `
     <div class="card stack" style="gap:10px"><p class="h3"${T('Mission')}>미션</p>
       <dl><dt>${bi('질문','Question')}</dt><dd>${h(e.question||'오늘 동백은 무슨 색인가요?')}${enLine('What color are the camellias today?')}</dd>
-      <dt>${bi('기간','Dates')}</dt><dd>${h(e.period||'11.22 – 12.11')}${pen?enLine(pen):''}</dd>
+      <dt>${bi('기간','Dates')}</dt><dd>${h(e.period||'2026. 12. 1 ~ 2027. 2. 28')}${pen?enLine(pen):''}</dd>
       <dt>${bi('준비물','What to bring')}</dt><dd>동백 키링${enLine('Camellia color keyring')}<span class="small muted">${h(e.tool_where||'카멜리아힐·뚜띠콜로리에서 받아요')}${enLine(`Get one at ${nt('Camellia Hill')} or ${nt('Tutti Colori')}`)}</span></dd>
       ${places.length?`<dt>${bi('참여 장소','Spots')}</dt><dd><span translate="no">${places.map(h).join(' · ')}</span>${enLine(`${places.length} camellia spots in Jeju`)}</dd>`:''}
       <dt>${bi('참여','Who can join')}</dt><dd>별칭만 정하면 누구나 (회원가입 없음)${enLine('Anyone. Just pick a nickname, no sign-up.')}</dd>
@@ -2549,10 +2556,10 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   const l2ko = [period, ed.whereKo].filter(Boolean).join(' · '), l2en = [pen, ed.whereEn].filter(Boolean).join(' · ');
   return `<div class="ab abB" data-tab="records" data-key="${h(key)}">
   <section class="abB-top"><div class="abB-in">
-    <div class="abB-ph">${LANDING_IMG[key]?`<img src="${LANDING_IMG[key]}" alt="${h(x.title)}">`:''}
+    <div class="abB-ph">${(ed.heroImg||LANDING_IMG[key])?`<img src="${ed.heroImg||LANDING_IMG[key]}" alt="${h(x.title)}"${ed.heroPos?` style="object-position:${ed.heroPos}"`:''}>`:''}
       <div class="abB-cap"><p class="c1"><b translate="no">${h(x.title)}</b>${BIL&&ed.titleEn?`<span translate="no">${h(ed.titleEn)}</span>`:''}</p>
         ${l2ko?`<p class="c2">${h(l2ko)}${BIL&&l2en?`<span>${h(l2en)}</span>`:''}</p>`:''}</div></div>
-    <div class="abB-about" style="--mc:${h(x.color||'#242A26')}">
+    <div class="abB-about" style="--mc:${h(ed.aboutColor||x.color||'#242A26')}">
       <div class="row between" style="gap:10px;align-items:center"><h1 class="abB-h">소개${BIL?' <span>/ About</span>':''}</h1><span class="abB-badge" data-ghunters hidden></span></div>
       <p class="abB-ko">${h(ed.introKo||e.intro||x.text)}</p>
       ${BIL&&ed.introEn?`<p class="abB-en">${h(ed.introEn)}</p>`:''}
@@ -2603,12 +2610,12 @@ function ago(at){
   const d = Math.floor(m/1440); if(d<=7) return biT(d+'일 전', d+' d ago');
   const k = cmKst(t); return biT(`${k.getUTCMonth()+1}월 ${k.getUTCDate()}일`, `${CM_MON[k.getUTCMonth()]} ${k.getUTCDate()}`);
 }
-/* 기간 칩: editions.period(«11.22 – 12.11»)의 시작부터 주마다 — «11월 4주 / Nov W4». 아직 오지 않은 주는 만들지 않는다 */
+/* 기간 칩: editions.period의 시작부터 주마다 — «12월 1주 / Dec W1». 아직 오지 않은 주는 만들지 않는다 */
 function cmWeeks(period){
-  const m = String(period||'').match(/(\d{1,2})\.(\d{1,2})\s*[–~-]\s*(\d{1,2})\.(\d{1,2})/); if(!m) return [];
-  const now = Date.now(); let y = cmKst(now).getUTCFullYear();
-  let s = Date.UTC(y, m[1]-1, +m[2]) - CM_KST; if(s-now > 180*CM_DAY) s = Date.UTC(--y, m[1]-1, +m[2]) - CM_KST;
-  let e = Date.UTC(y, m[3]-1, +m[4]+1) - CM_KST; if(e<=s) e = Date.UTC(y+1, m[3]-1, +m[4]+1) - CM_KST;
+  const q = periodParts(period); if(!q) return [];
+  const now = Date.now(); let y = q.y1 || cmKst(now).getUTCFullYear();
+  let s = Date.UTC(y, q.m1-1, q.d1) - CM_KST; if(!q.y1 && s-now > 180*CM_DAY) s = Date.UTC(--y, q.m1-1, q.d1) - CM_KST;
+  let e = Date.UTC(q.y2 || y, q.m2-1, q.d2+1) - CM_KST; if(e<=s) e = Date.UTC(y+1, q.m2-1, q.d2+1) - CM_KST;
   const out = [];
   for(let a=s; a<Math.min(e, now) && out.length<26; a+=7*CM_DAY){ const k=cmKst(a), mo=k.getUTCMonth(), w=Math.ceil(k.getUTCDate()/7);
     out.push({id:'w'+out.length, a, b:Math.min(a+7*CM_DAY, e), ko:`${mo+1}월 ${w}주`, en:`${CM_MON[mo]} W${w}`}); }
