@@ -790,6 +790,45 @@ button.pcard{cursor:pointer}
   .cmap-btns{top:8px}
   .cmg-cols{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:28px}
 }
+/* ===== 중간 점검 · 팔레트 · 여러 건 검수 (관리 화면) ===== */
+.mnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.mnums .stat small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
+.mbars{display:flex;flex-direction:column;gap:5px}
+.mbar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.mbar .mk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.mbar .mt{display:flex;align-items:center;gap:8px;min-width:0}
+.mbar .mt i{display:block;height:16px;min-width:2px;background:#B9BDB8}
+.mbar .mt i.top{background:var(--berry,#7A1F33)}
+.mbar .mt b{font-size:13px;font-weight:700;color:var(--ink)}
+.mmap{height:340px;position:relative;z-index:0;isolation:isolate;background:#E9E9E7}
+.mlist{display:flex;flex-direction:column}
+.mrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2,var(--line))}
+.mrow .th,.mcard .th{width:48px;height:48px;background:#DCE2E5;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3)}
+.mrow .th img,.mcard .th img{width:100%;height:100%;object-fit:cover;display:block}
+#admbody .btn.sm,#admbody .chip.sm{min-height:34px;padding:2px 12px;font-size:14px}
+.adm[hidden]{display:none}
+.input.sm{min-height:40px;padding:4px 10px;font-size:15px;width:auto;max-width:220px}
+.mgal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mcard{position:relative;display:flex;flex-direction:column;border:2px solid var(--line);background:var(--card)}
+.mcard.on{border-color:var(--berry,#7A1F33)}
+.mcard .mck{position:absolute;left:0;top:0;z-index:1;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.9);cursor:pointer}
+.mcard .mck input{width:22px;height:22px}
+.mcard .mimg{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%}
+.mcard .th{width:100%;height:auto;aspect-ratio:1}
+.mcard .cband{gap:0}
+.mtx{display:flex;flex-direction:column;gap:2px;padding:8px 10px;min-width:0}
+.mtx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtx span{font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar-fix{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(640px,calc(100% - 28px));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border:2px solid var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.mgal{padding-bottom:84px}
+.pgrp{margin-bottom:12px}.pgrp p{margin:0 0 4px}
+.psw{display:flex;flex-wrap:wrap;gap:4px}
+.psw button{width:44px;height:44px;padding:0;border:1px solid rgba(0,0,0,.12);cursor:pointer;border-radius:0}
+.psw.band button{width:132px;display:flex;overflow:hidden}.psw.band i{display:block;height:100%}
+.pshot{aspect-ratio:4/3;background:#DCE2E5;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:14px;overflow:hidden}
+.pshot img{width:100%;height:100%;object-fit:contain;display:block}
+.gtxt .okmemo{display:block;font-size:13.5px;line-height:1.45;color:var(--ok-ink);background:var(--ok-bg);padding:5px 8px;margin-top:2px}
+@media(min-width:900px){.mnums{grid-template-columns:repeat(6,minmax(0,1fr))}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mgal{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .ensum{font-size:14px}.ensum summary{cursor:pointer;color:var(--ink3);font-weight:600}.ensum ol{margin:8px 0 0;padding-left:20px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
 </style>
 </head>
@@ -3117,6 +3156,8 @@ function counts(){
 function vHome(){
   const c=counts(); const q=S.queue.length;
   const held=S.records.filter(r=>r.status==='held');
+  /* 초대형 미션: 내 기록을 마지막으로 본 뒤 새로 인정된 기록 */
+  const seen=seenGet(CUR.slug), newOk=(CUR.mode==='invite' && !CUR.noReview) ? S.records.filter(r=>r.status==='approved' && r.reviewed_at && (!seen || r.reviewed_at>seen)).length : 0;
   return `
   <div class="stack" style="gap:4px"><p class="eyebrow">${h(S.edition?S.edition.name:CUR.name)}</p>
     <h1 class="h1">${bi(nt(h(myNick()))+h(CUR.homeTitle), h(CUR.homeTitleEn||''))}</h1></div>
@@ -3129,6 +3170,7 @@ function vHome(){
     <div class="stat"><b>${c.pending + (q)}</b><span>${bi('확인 중','In review')}</span></div>`}
   </div>
   ${q?`<div class="notice"><b>보내지 못한 기록 ${q}건</b>이 휴대폰에 남아 있어요. 인터넷이 잡히는 곳에서 아래 버튼을 눌러 주세요.${enLine(`${q} record${q>1?'s':''} not sent yet. Press the button when you’re online.`)}<div style="margin-top:10px"><button class="btn dark sm" id="retry">${btnL('지금 보내기','Send Now')}</button></div></div>`:''}
+  ${newOk?`<div class="ok small row between" style="gap:8px;align-items:center"><span><b>새로 인정된 기록 ${newOk}건</b></span><a href="${homeHref()}mine"><b>보기 →</b></a></div>`:''}
   ${held.length?`<div class="notice"><b>보완 요청 ${held.length}건</b> — 아래 노란 칸을 눌러 고쳐서 다시 내 주세요.${enLine('Fix requested: tap the yellow item below, fix it and resubmit.')}</div>`:''}
   ${(()=>{ const empty=S.records.filter(r=>!r.is_memory && (r.status==='pending'||r.status==='approved') && !(r.story||'').trim()); return (CUR.conditions && empty.length) ? `<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>이야기가 비어 있는 기록 ${empty.length}건</b><br><span class="muted">${CUR.mode==='public'?'이야기는 나중에 채워도 돼요.':'현장에서는 빨리 올리고, 이야기는 컴퓨터로 차분히 채워도 돼요.'}${enLine('Some records have no story yet. You can add it later.')}</span></span><button class="btn light sm" data-fill="${h(empty[0].id)}">${btnL('채우러 가기','Add Story')}</button></div>` : ''; })()}
   ${CUR.stamps?vStamps():''}
@@ -3209,16 +3251,21 @@ document.addEventListener('click', async e=>{
 /* 지우기는 확인 중인 기록만 (DB 규칙). 인정·보완 요청·반려 기록은 지울 수 없다 */
 const canDelete = r => r && r.status==='pending';
 const delWhy = r => r.status==='approved' ? '인정된 기록은 지울 수 없어요. 감추려면 열어서 공개를 꺼 주세요.' : r.status==='held' ? '보완 요청을 받은 기록은 고쳐서 다시 내 주세요.' : r.status==='rejected' ? '반려된 기록은 고치거나 지울 수 없어요.' : '';
+/* 내 기록을 마지막으로 연 때 (기기 안에만 둔다). 저장소를 못 쓰는 브라우저에서는 조용히 넘어간다 */
+const seenGet = ed => { try{ return localStorage.getItem('ch_seen_'+ed) || ''; }catch(e){ return ''; } };
+const seenSet = ed => { try{ localStorage.setItem('ch_seen_'+ed, new Date().toISOString()); }catch(e){} };
 function vMine(){
-  const list=S.records;
+  const list=S.records, inv=CUR.mode==='invite' && !CUR.noReview, n=s=>list.filter(r=>r.status===s).length;
+  if(inv) setTimeout(()=>seenSet(CUR.slug), 0);   /* 내 기록을 연 때를 적어 둔다 — 첫 화면의 «새로 인정된 기록»이 이때를 기준으로 센다 */
   return `<a class="link" href="#/about/${CUR.about}${BIL?'/records':''}">${btnL('← 모인 기록 둘러보기','← View Results')}</a>
   <div class="stack" style="gap:4px"><p class="eyebrow">${h(CUR.name)}</p><h1 class="h1">${bi('내 기록','My Records')}</h1>
-    <p class="small muted">내가 올린 기록 ${list.length}건이에요. 비공개로 둔 기록도 여기서는 보여요.${enLine(`${list.length} record${list.length===1?'':'s'}. Private ones are shown here too.`)}</p></div>
+    <p class="small muted">내가 올린 기록 ${list.length}건이에요. 비공개로 둔 기록도 여기서는 보여요.${enLine(`${list.length} record${list.length===1?'':'s'}. Private ones are shown here too.`)}</p>
+    ${inv && list.length ? `<p class="small" style="margin:0"><b>인정 ${n('approved')}</b> · 확인 중 ${n('pending')} · 보완 요청 ${n('held')}</p>` : ''}</div>
   ${list.length ? `<div class="gal">${list.map(r=>`
     <div class="gcard mine">
       <button class="gimg" data-open="${h(r.id)}" data-th="${h(r.id)}" style="border:0;padding:0;cursor:pointer;width:100%" aria-label="${h(r.local_name||r.color_name)} 열기">${S.thumbs[r.id]?`<img src="${h(S.thumbs[r.id])}" alt=""${focusStyle(r.photo2_crop?null:r.target_xy)}>`:`<span>${r.is_memory?'기억 카드':''}</span>`}</button>
       ${colorBand(r.colors, 10)}
-      <div class="gtxt"><b>${h(r.local_name||r.color_name)}</b><span>${h(r.category)}${(r.area||r.place_name)?' · '+h(r.area||r.place_name):''} · ${fmt(r.created_at)}</span><span>${tag(r.status)}${r.share?'':` <span class="tag">${biT('비공개','Private').replace(' / ',' · ')}</span>`}</span></div>
+      <div class="gtxt"><b>${h(r.local_name||r.color_name)}</b><span>${h(r.category)}${(r.area||r.place_name)?' · '+h(r.area||r.place_name):''} · ${fmt(r.created_at)}</span><span>${tag(r.status)}${r.share?'':` <span class="tag">${biT('비공개','Private').replace(' / ',' · ')}</span>`}</span>${inv && r.status==='approved' && (r.review_memo||'').trim() ? `<span class="okmemo">운영진 한마디: ${h(r.review_memo)}</span>` : ''}</div>
       <div class="gacts">${r.status==='rejected'?'':`<button class="btn light" data-medit="${h(r.id)}">${btnL('고치기','Edit')}</button>`}${canDelete(r)?`<button class="btn light" data-mdel="${h(r.id)}" style="color:var(--bad-ink)">${btnL('지우기','Delete')}</button>`:''}${delWhy(r)?`<span class="small muted">${delWhy(r)}</span>`:''}</div>
     </div>`).join('')}</div>` : `<div class="card muted">${biT('아직 올린 기록이 없어요.','No records yet.')}</div>`}
   <a class="btn main block" href="${homeHref()}new" id="mnew">${btnL('＋ 기록 남기기','＋ Record')}</a>`;
@@ -4048,12 +4095,14 @@ function vDone(){
 async function renderAdmin(){
   const A=S.adm; const v=$('#view');
   v.innerHTML=`<div class="row between"><div class="tabs">${Object.values(ED).map(e=>`<button class="chip" data-aed="${e.slug}" aria-pressed="${A.ed===e.slug}">${h(e.name)}</button>`).join('')}</div>
-    <div class="tabs">${[['review','검수'],['people',A.ed==='ulleung'?'참여자·링크':'참여자'],['export','내보내기']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${A.tab===k}">${t}</button>`).join('')}</div></div>
+    <div class="tabs">${[['review','검수'],['stats','중간 점검'],['palette','팔레트'],['people',A.ed==='ulleung'?'참여자·링크':'참여자'],['export','내보내기']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${A.tab===k}">${t}</button>`).join('')}</div></div>
     <h1 class="h2">${h(ED[A.ed].name)} 관리</h1>
     <div id="admbody"><div class="card muted">불러오는 중…</div></div>`;
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ A.tab=b.dataset.tab; renderAdmin(); });
-  document.querySelectorAll('[data-aed]').forEach(b=>b.onclick=()=>{ A.ed=b.dataset.aed; A.sel=null; A.filter='pending'; A.memo=''; A.reasons=[]; renderAdmin(); });
+  document.querySelectorAll('[data-aed]').forEach(b=>b.onclick=()=>{ A.ed=b.dataset.aed; A.sel=null; A.filter='pending'; A.memo=''; A.reasons=[]; A.ik=''; A.pal=null; if(A.picks) A.picks.clear(); renderAdmin(); });
   if(A.tab==='review') await admReview();
+  else if(A.tab==='stats') await admStats();
+  else if(A.tab==='palette') await admPalette();
   else if(A.tab==='people') await admPeople();
   else await admExport();
 }
@@ -4073,21 +4122,25 @@ async function admReview(){
   const c={pending:0,held:0,approved:0,rejected:0,edited:0,picked:0}; A.list.forEach(r=>{ c[r.status]++; if(editedAfterOk(r)) c.edited++; if(r.public_pick) c.picked++; });
   const list=A.list.filter(admMatch);
   if(!A.sel || !list.find(r=>r.id===A.sel)) A.sel=list[0]?list[0].id:null;
-  const cur=A.list.find(r=>r.id===A.sel);
-  $('#admbody').innerHTML=`<div class="tabs" style="margin-bottom:12px">${[['pending','확인 중'],['held','보완 요청'],['approved','인정'],['edited','인정 후 고침'],['picked','공개 선정'],['rejected','반려'],['all','전체']].filter(([k])=>(k!=='edited'||c.edited)&&(k!=='picked'||picksByHand())).map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${A.filter===k}">${t} ${k==='all'?A.list.length:c[k]}</button>`).join('')}</div>
+  const many=A.view==='many', cur=many?null:A.list.find(r=>r.id===A.sel);
+  $('#admbody').innerHTML=`<div class="row between" style="margin-bottom:12px;gap:10px;align-items:flex-start"><div class="tabs">${[['pending','확인 중'],['held','보완 요청'],['approved','인정'],['edited','인정 후 고침'],['picked','공개 선정'],['rejected','반려'],['all','전체']].filter(([k])=>(k!=='edited'||c.edited)&&(k!=='picked'||picksByHand())).map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${A.filter===k}">${t} ${k==='all'?A.list.length:c[k]}</button>`).join('')}</div>
+     <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-aview="one" aria-pressed="${!many}">한 건씩</button><button type="button" data-aview="many" aria-pressed="${many}">여러 건</button></div></div>
    ${ED[A.ed].tools && A.list.length ? (()=>{ const n=A.list.filter(noTool).length; return `<p class="small muted" style="margin:0 0 10px">사진만(색 잣대 없이) <b>${n}건</b> (전체 ${A.list.length}건의 ${Math.round(n/A.list.length*100)}%)${n/A.list.length>=0.3?' — 많아졌어요. 색 잣대를 함께 찍도록 다시 안내해 주세요.':''}</p>`; })() : ''}
    ${A.list.some(needsFill)?`<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span>미리보기나 색이 없는 기록이 <b>${A.list.filter(needsFill).length}건</b> 있어요. 예전 기록은 짚은 곳이 없어 사진 가운데에서 색을 뽑아요.</span><button class="btn light" id="fillall">미리보기·색 채우기</button></div>`:''}
-   <div class="adm"><div class="qlist">${list.length?list.map(r=>`<button class="qitem" data-sel="${h(r.id)}" aria-current="${r.id===A.sel}"><div class="th" data-qt="${h(r.id)}"></div><div style="min-width:0"><b>${h(r.local_name||r.color_name)}</b><br><span class="xs muted">${h(A.authors[r.author]||'?')} · ${h(r.category)} · ${h(r.area||'')}</span></div><div>${tag(r.status)}${r.public_pick&&picksByHand()?' <span class="tag ok">공개</span>':''}<br><span class="xs muted">${fmt(r.created_at)}</span></div></button>`).join(''):'<div class="card muted">해당하는 기록이 없어요.</div>'}</div>
+   ${many?admManyHtml(list):''}
+   <div class="adm"${many?' hidden':''}><div class="qlist">${list.length&&!many?list.map(r=>`<button class="qitem" data-sel="${h(r.id)}" aria-current="${r.id===A.sel}"><div class="th" data-qt="${h(r.id)}"></div><div style="min-width:0"><b>${h(r.local_name||r.color_name)}</b><br><span class="xs muted">${h(A.authors[r.author]||'?')} · ${h(r.category)} · ${h(r.area||'')}</span></div><div>${tag(r.status)}${r.public_pick&&picksByHand()?' <span class="tag ok">공개</span>':''}<br><span class="xs muted">${fmt(r.created_at)}</span></div></button>`).join(''):'<div class="card muted">해당하는 기록이 없어요.</div>'}</div>
    <div>${cur?admDetail(cur):''}</div></div>`;
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ A.filter=b.dataset.f; A.sel=null; admReview(); });
+  document.querySelectorAll('[data-aview]').forEach(b=>b.onclick=()=>{ A.view=b.dataset.aview; admReview(); });
+  if(many) admManyBind(list);
   const fa=$('#fillall'); if(fa) fa.onclick=async ()=>{
     const todo=A.list.filter(needsFill); if(!confirm(`기록 ${todo.length}건에 미리보기와 색을 채울까요?\n원래 사진과 글은 그대로 두고, 미리보기 파일과 색 값만 더해요.`)) return;
     fa.disabled=true; let ok=0, bad=0;
     for(const r of todo){ fa.textContent=`채우는 중… ${ok+bad+1} / ${todo.length}`; try{ await fillRecord(r); ok++; }catch(e){ bad++; } }
     toast(bad?`${ok}건 채웠고 ${bad}건은 못 했어요`:`${ok}건을 채웠어요`); admReview();
   };
-  document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{ A.sel=b.dataset.sel; A.memo=''; A.reasons=[]; admReview(); });
-  list.slice(0,80).forEach(async r=>{ const p=r.photo2_preview||r.photo2_path||r.photo1_preview||r.photo1_path; if(!p) return; const u=await admUrl(p); const el=document.querySelector(`[data-qt="${r.id}"]`); if(el&&u) el.innerHTML=`<img src="${h(u)}" alt="">`; });
+  document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{ A.sel=b.dataset.sel; A.view='one'; A.memo=''; A.reasons=[]; admReview(); });
+  admThumbs(list, many?240:80);
   if(cur) bindDetail(cur);
 }
 /* 초대형 미션(울릉)은 운영진이 바깥에 내보낼 기록을 손으로 고른다. 누구나 참여하는 미션은 인정 + 공개 동의면 자동 */
@@ -4305,6 +4358,7 @@ function admDetail(r){
     ${r.review_memo?`<div class="small muted">이전 검수 메모: ${h(r.review_memo)} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
     <div class="stack"><b>보완 사유</b><div class="row">${ED[A.ed].reasons.map(x=>`<button class="chip" data-rs="${h(x)}" aria-pressed="${A.reasons.includes(x)}">${h(x)}</button>`).join('')}</div>
       <textarea id="memo" class="input" style="min-height:70px" placeholder="참여자에게 보일 메모 (예: 키링이 그늘에 있어요. 둘 다 그늘에서 다시 찍어 주세요)">${h(A.memo)}</textarea></div>
+    <div class="field"><label for="okmemo">주민에게 한마디 <span class="small muted">— «인정»할 때만 남아요. 비워 둬도 돼요</span></label><input id="okmemo" class="input" maxlength="120" value="${h(r.status==='approved'?(r.review_memo||''):'')}" placeholder="예: 명이 이름 이야기 좋아요"></div>
     <div class="row"><button class="btn main" data-set="approved">인정</button><button class="btn" data-set="held" style="border-color:#C98A1B;color:#7A4A08">보완 요청</button><button class="btn light" data-set="rejected">반려</button><button class="btn light" data-set="pending">확인 중으로</button></div>
     ${picksByHand() ? `<div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:12px"><b>바깥 공개</b>
       ${r.status!=='approved' ? '<p class="small muted">바깥(누구나 보는 화면)에 내보내려면 먼저 «인정»해 주세요.</p>'
@@ -4351,7 +4405,7 @@ function bindDetail(r){
     if(st==='held' && !A.memo.trim() && !A.reasons.length){ toast('보완 요청은 사유나 메모를 남겨 주세요'); return; }
     b.disabled=true;
     /* reviewed_at을 함께 보내야, 인정 후 고친 기록을 다시 «인정»했을 때 «한 번 더 봐 주세요» 표시가 사라진다 */
-    const {error}=await sb.from('records').update({status:st, review_memo:st==='approved'?'':A.memo.trim(), review_reasons:st==='approved'?[]:A.reasons, reviewed_at:new Date().toISOString()}).eq('id', r.id);
+    const {error}=await sb.from('records').update({status:st, review_memo:st==='approved'?(($('#okmemo')||{}).value||'').trim().slice(0,120):A.memo.trim(), review_reasons:st==='approved'?[]:A.reasons, reviewed_at:new Date().toISOString()}).eq('id', r.id);
     if(error){ toast('저장 실패: '+error.message); b.disabled=false; return; }
     toast({approved:'인정했어요',held:'보완 요청을 보냈어요',rejected:'반려했어요',pending:'확인 중으로 돌렸어요'}[st]);
     A.memo=''; A.reasons=[];
@@ -4360,6 +4414,261 @@ function bindDetail(r){
     admReview();
   });
 }
+/* ===== 중간 점검 · 팔레트 · 단톡방 카드 (관리 화면, 모든 미션) =====
+   자료는 admLoad()가 채운 A.list(그 미션 기록 전부)와 A.authors(별칭), 동네 목록은 그 미션의 editions.places.
+   집계에서 빼는 기록: 이름이 zztest로 시작하거나 review_reasons에 «시험 기록»이 있는 것. 주(週)는 월요일 시작, 한국 시각(cmWeek0).
+   DB는 읽기만 한다 — 바꾸는 것은 «이름 고치기»(local_name·review_memo)와 «시험 기록으로 빼기»(status·review_reasons·review_memo) 두 단추뿐 */
+const TEST_REASON = '시험 기록';
+const admIsTest = r => /^zztest/i.test(r.color_name||'') || /^zztest/i.test(r.local_name||'') || (r.review_reasons||[]).includes(TEST_REASON);
+const admLive = () => S.adm.list.filter(r=>!admIsTest(r));
+const admName = r => r.local_name || r.color_name || '';
+/* 포인트색: colors.colors[0], 없으면 chip_hex */
+const admPoint = r => { const c = r.colors && Array.isArray(r.colors.colors) && r.colors.colors[0], x = (c && c.hex) || r.chip_hex || ''; return HEXOK.test(x) ? x.toUpperCase() : ''; };
+const hexLab = hex => { const n = parseInt(hex.slice(1),16); return rgb2lab(n>>16&255, n>>8&255, n&255); };
+const admPlaces = async () => { const eds = await loadAllEditions().catch(()=>({})); return (((eds[S.adm.ed]||{}).places)||[]).filter(p=>p && p.name); };
+const admT = iso => { const t = Date.parse(iso); return isNaN(t) ? 0 : t; };
+const admMD = ms => { const k = cmKst(ms); return `${k.getUTCMonth()+1}.${String(k.getUTCDate()).padStart(2,'0')}`; };
+/* 그 주 월요일 0시(한국 시각) */
+const admWeekOf = ms => { const k = cmKst(ms), dow = (k.getUTCDay()+6)%7; return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()-dow) - CM_KST; };
+const admCount = (list, key) => { const m = new Map(); list.forEach(r=>{ const k = key(r); if(k==null || k==='') return; m.set(k, (m.get(k)||0)+1); }); return [...m.entries()]; };
+/* 가로 막대: 무채색 한 가지, 가장 큰 값만 강조색. 값은 막대 끝에 */
+function admBars(title, rows, note){
+  const max = Math.max(1, ...rows.map(r=>r[1]));
+  return `<div class="card stack" style="gap:8px"><p class="h3" style="margin:0">${h(title)}</p>${note?`<p class="small muted" style="margin:0">${h(note)}</p>`:''}
+    ${rows.length ? `<div class="mbars">${rows.map(([k,n])=>`<div class="mbar"><span class="mk" title="${h(k)}">${h(k)}</span><span class="mt"><i class="${n===max?'top':''}" style="width:${(n/max*100).toFixed(1)}%"></i><b>${n}</b></span></div>`).join('')}</div>` : '<p class="small muted" style="margin:0">아직 없음</p>'}</div>`;
+}
+/* 손볼 목록의 검사 규칙 — 한 기록이 여러 줄로 나올 수 있다. 반려된 기록은 보지 않는다 */
+const ISSUE = {name:'이름이 문장', unknown:'이름 모름', extreme:'포인트색 극단', diff:'같은 대상 색 차이 큼', notime:'찍은 시각 없음', nowx:'날씨 없음', nocolors:'색 구성 없음', test:'시험 기록 의심', area:'동네가 목록 밖'};
+const admNorm = s => String(s||'').replace(/입니다/g,'').replace(/[\s()（）\[\].。]/g,'');
+function admIssues(list, places){
+  const cfg = ED[S.adm.ed], out = [], names = new Set(places.map(p=>p.name)), live = list.filter(r=>r.status!=='rejected');
+  const add = (r, kind, text) => out.push({r, kind, text});
+  live.forEach(r=>{
+    const nm = (r.local_name||'').trim(), px = admPoint(r);
+    if(nm && (nm.length>=16 || nm.includes('입니다') || nm.includes(' - ') || nm.endsWith('.'))) add(r, 'name', `이름이 문장처럼 적혔어요 (${nm.length}자)`);
+    if(/모르|모름/.test(nm)) add(r, 'unknown', '이름을 모른다고 적었어요');
+    if(px){ const L = hexLab(px)[0]; if(L>92 || L<8) add(r, 'extreme', `포인트색 ${px} (L* ${Math.round(L)}) — 하늘이나 그림자를 짚었을 수 있어요`); }
+    if(!r.is_memory && (!r.taken_at || r.taken_src==='unknown')) add(r, 'notime', '찍은 시각이 없어요');
+    if(!r.is_memory && cfg.conditions && !r.weather) add(r, 'nowx', '날씨가 없어요');
+    if(!r.is_memory && !(r.colors && r.colors.v)) add(r, 'nocolors', '색 구성이 없어요 — 검수 탭의 «미리보기·색 채우기»로 채울 수 있어요');
+    if(/시험|테스트/.test((r.story||'')+' '+(r.usage||''))) add(r, 'test', '이야기나 쓰임새에 «시험»·«테스트»가 있어요');
+    if(names.size && r.area && !names.has(r.area)) add(r, 'area', `동네 «${r.area}»가 목록에 없어요`);
+  });
+  /* 같은 이름끼리 묶어 포인트색 ΔE2000이 25를 넘는 짝 */
+  const by = {}; live.forEach(r=>{ const k = admNorm(r.local_name), px = admPoint(r); if(k && px) (by[k] = by[k] || []).push({r, lab:hexLab(px), px}); });
+  Object.values(by).forEach(g=>{ if(g.length<2) return; const hit = new Map();
+    for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++){ const d = deltaE00(g[i].lab, g[j].lab); if(d>25){ [[g[i],g[j]],[g[j],g[i]]].forEach(([a,b])=>{ const o = hit.get(a.r.id); if(!o || d>o.d) hit.set(a.r.id, {a, b, d}); }); } }
+    hit.forEach(({a,b,d})=>add(a.r, 'diff', `같은 이름의 다른 기록과 색 차이가 커요 (${a.px} ↔ ${b.px}, ΔE ${Math.round(d)})`)); });
+  return out;
+}
+const admOpenInReview = id => { const A = S.adm; A.tab = 'review'; A.view = 'one'; A.filter = 'all'; A.sel = id; A.memo = ''; A.reasons = []; renderAdmin(); };
+/* 작은 사진 채우기: [data-qt="<기록 id>"] 칸마다 미리보기를 받아 넣는다 */
+function admThumbs(list, max){
+  list.slice(0, max||80).forEach(async r=>{ const p = r.photo2_preview||r.photo2_path||r.photo1_preview||r.photo1_path; if(!p) return; const u = await admUrl(p);
+    document.querySelectorAll(`[data-qt="${r.id}"]`).forEach(el=>{ if(u) el.innerHTML = `<img src="${h(u)}" alt="">`; }); });
+}
+async function admStats(){
+  const A = S.adm; if(!(await admLoad())) return;
+  const places = await admPlaces(), cfg = ED[A.ed], L = admLive(), now = Date.now(), w0 = cmWeek0(), w1 = w0-7*CM_DAY;
+  const tc = r => admT(r.created_at), tr = r => admT(r.reviewed_at), nick = r => A.authors[r.author] || '?';
+  const before = L.filter(r=>tc(r)<w0), thisW = L.filter(r=>tc(r)>=w0), lastW = L.filter(r=>tc(r)>=w1 && tc(r)<w0);
+  const people = new Set(L.map(r=>r.author)), peopleB = new Set(before.map(r=>r.author));
+  const st = s => L.filter(r=>r.status===s), stW = s => L.filter(r=>r.status===s && tr(r)>=w0).length;
+  const sg = n => (n>0?'+':'')+n;
+  const nums = [['전체 기록', L.length, `지난주보다 ${sg(L.length-before.length)}`], ['참여자', people.size, `지난주보다 ${sg(people.size-peopleB.size)}`], ['이번 주', thisW.length, `지난주 ${lastW.length}건 (${sg(thisW.length-lastW.length)})`],
+    ['확인 기다림', st('pending').length, `이번 주에 올라온 것 ${thisW.filter(r=>r.status==='pending').length}`], ['인정', st('approved').length, `이번 주에 인정 ${sg(stW('approved'))}`], ['보완 요청', st('held').length, `이번 주에 요청 ${sg(stW('held'))}`]];
+  const desc = rows => rows.sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0]), 'ko'));
+  const weeks = admCount(L, r=>admWeekOf(tc(r))).sort((a,b)=>a[0]-b[0]).map(([w,n])=>[`${admMD(w)} 주${w===w0?' (이번 주)':''}`, n]);
+  const byPerson = desc(admCount(L, nick)), top2 = byPerson.slice(0,2).reduce((t,x)=>t+x[1], 0);
+  const months = admCount(L, r=>{ if(!r.taken_at || r.taken_src==='unknown') return '모름'; const k = cmKst(admT(r.taken_at)); return `${k.getUTCFullYear()}.${String(k.getUTCMonth()+1).padStart(2,'0')}`; }).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  const tools = desc(admCount(L, r=>r.is_memory ? '기억 카드' : (toolName(r.keyring, '', cfg) || NO_TOOL)));
+  /* 동네: 목록의 동네 전부(0건은 맨 위), 목록 밖 이름은 따로 */
+  const names = places.map(p=>p.name), areaN = {}; L.forEach(r=>{ const a = (r.area||'').trim(); if(a) areaN[a] = (areaN[a]||0)+1; });
+  const zero = names.filter(n=>!areaN[n]), has = desc(names.filter(n=>areaN[n]).map(n=>[n, areaN[n]])), out = desc(Object.keys(areaN).filter(n=>!names.includes(n)).map(n=>[n, areaN[n]]));
+  const noArea = L.filter(r=>!(r.area||'').trim()).length;
+  const issues = admIssues(L, places), kinds = Object.keys(ISSUE).map(k=>[k, issues.filter(x=>x.kind===k).length]).filter(x=>x[1]);
+  if(A.ik && !kinds.some(x=>x[0]===A.ik)) A.ik = '';
+  const shown = A.ik ? issues.filter(x=>x.kind===A.ik) : issues;
+  const pts = L.filter(r=>r.lat!=null && r.lng!=null && admPoint(r));
+  const excluded = A.list.length - L.length;
+  $('#admbody').innerHTML = `<p class="small muted" style="margin:0 0 10px">시험 기록${excluded?` ${excluded}건`:''}은 모든 숫자에서 뺐어요(이름이 zztest로 시작하거나 «${TEST_REASON}»으로 뺀 것). 주는 월요일부터 셉니다.</p>
+    <div class="mnums">${nums.map(([t,n,d])=>`<div class="stat"><b>${n}</b><span>${t}</span><small>${h(d)}</small></div>`).join('')}</div>
+    <div class="mgrid">
+      ${admBars('주별 올라온 수', weeks)}
+      ${admBars('사람별', byPerson, byPerson.length>2 && L.length ? `상위 2명이 ${Math.round(top2/L.length*100)}%` : '')}
+      ${admBars('분류별', desc(admCount(L, catOf)))}
+      ${admBars('세부 분류별', desc(admCount(L, subOf)))}
+      ${admBars(cfg.tools ? '색 잣대별' : '키링별', tools)}
+      ${admBars('찍은 달별', months)}
+    </div>
+    <div class="card stack" style="gap:10px"><p class="h3" style="margin:0">${h(cfg.placeLabel||'동네')}</p>
+      ${names.length ? `${zero.length?`<div><b class="small">아직 없음 ${zero.length}곳</b><div class="row" style="gap:6px;margin-top:6px">${zero.map(n=>`<span class="tag" style="background:#F1F1EE">${h(n)}</span>`).join('')}</div></div>`:'<p class="small muted" style="margin:0">목록의 모든 동네에 기록이 있어요.</p>'}
+        <div class="mbars">${(()=>{ const max=Math.max(1, ...has.map(x=>x[1])); return has.map(([k,n])=>`<div class="mbar"><span class="mk">${h(k)}</span><span class="mt"><i class="${n===max?'top':''}" style="width:${(n/max*100).toFixed(1)}%"></i><b>${n}</b></span></div>`).join(''); })()}</div>` : '<p class="small muted" style="margin:0">이 미션에는 동네 목록이 없어요.</p>'}
+      ${out.length?`<div><b class="small">목록 밖 이름 ${out.length}가지</b> <span class="xs muted">주민이 직접 적은 이름이에요. 고치지 않고 그대로 둡니다.</span><div class="row" style="gap:6px;margin-top:6px">${out.map(([n,c])=>`<span class="tag">${h(n)} ${c}</span>`).join('')}</div></div>`:''}
+      ${noArea?`<p class="xs muted" style="margin:0">동네가 비어 있는 기록 ${noArea}건</p>`:''}
+      ${pts.length && window.L ? `<div class="mmap" id="mmap"></div><p class="xs muted" style="margin:0">위치가 있는 기록 ${pts.length}건 · 점 색 = 포인트색 · 운영진에게만 보이는 정확한 자리예요</p>` : ''}</div>
+    <div class="card stack" style="gap:10px"><div class="row between"><p class="h3" style="margin:0">손볼 목록 <span class="small muted">${issues.length}줄</span></p></div>
+      ${kinds.length ? `<div class="tabs"><button class="chip sm" data-ik="" aria-pressed="${!A.ik}">전체 ${issues.length}</button>${kinds.map(([k,n])=>`<button class="chip sm" data-ik="${k}" aria-pressed="${A.ik===k}">${ISSUE[k]} ${n}</button>`).join('')}</div>
+        <div class="mlist">${shown.map(({r,kind,text})=>`<div class="mrow"><div class="th" data-qt="${h(r.id)}"></div>
+          <div style="min-width:0"><b>${h(admName(r))}</b> <span class="xs muted">${h(nick(r))} · ${h(r.area||'')} · ${tag(r.status)}</span><br><span class="small"><span class="tag warn">${ISSUE[kind]}</span> ${h(text)}</span></div>
+          <div class="row" style="gap:6px;justify-content:flex-end">${(kind==='name'||kind==='unknown')?`<button class="btn light sm" data-rename="${h(r.id)}">이름 고치기</button>`:''}${kind==='test'?`<button class="btn light sm" data-totest="${h(r.id)}">시험 기록으로 빼기</button>`:''}<button class="btn light sm" data-toreview="${h(r.id)}">검수에서 열기</button></div></div>`).join('')}</div>` : '<p class="small muted" style="margin:0">자동 검사에 걸린 기록이 없어요.</p>'}</div>`;
+  document.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ A.ik = b.dataset.ik; admStats(); });
+  document.querySelectorAll('[data-toreview]').forEach(b=>b.onclick=()=>admOpenInReview(b.dataset.toreview));
+  /* 이름 고치기: local_name만 바꾸고, 원래 이름은 검수 메모 앞에 남긴다. 이야기·쓰임새는 건드리지 않는다 */
+  document.querySelectorAll('[data-rename]').forEach(b=>b.onclick=async ()=>{ const r = A.list.find(x=>x.id===b.dataset.rename); if(!r) return;
+    const old = r.local_name||'', nw = (prompt(`고칠 이름을 적어 주세요.\n지금: ${old}`, old)||'').trim().slice(0,40); if(!nw || nw===old) return;
+    if(!confirm(`이름을 바꿀까요?\n\n«${old}»\n→ «${nw}»\n\n이야기와 쓰임새는 그대로 두고, 원래 이름은 검수 메모에 남겨요.`)) return;
+    b.disabled = true;
+    const memo = `운영진이 이름을 고침(원래: ${old})`+(r.review_memo ? ' · '+r.review_memo : '');
+    const {error} = await sb.from('records').update({local_name:nw, review_memo:memo}).eq('id', r.id);
+    if(error){ toast('고치지 못했어요: '+error.message); b.disabled = false; return; }
+    delete S.gallery[A.ed]; toast('이름을 고쳤어요'); admStats(); });
+  /* 시험 기록으로 빼기: 반려 + «시험 기록» 사유 → 이후 모든 집계에서 빠진다 */
+  document.querySelectorAll('[data-totest]').forEach(b=>b.onclick=async ()=>{ const r = A.list.find(x=>x.id===b.dataset.totest); if(!r) return;
+    if(!confirm(`«${admName(r)}»을(를) 시험 기록으로 뺄까요?\n\n반려로 바뀌고, 중간 점검·팔레트·단톡방 카드의 모든 숫자에서 빠져요.\n검수 탭에서 «확인 중으로» 돌리면 되살릴 수 있어요.`)) return;
+    b.disabled = true;
+    const {error} = await sb.from('records').update({status:'rejected', review_reasons:[TEST_REASON], review_memo:'시험 기록이라 집계에서 뺐어요', reviewed_at:new Date().toISOString()}).eq('id', r.id);
+    if(error){ toast('빼지 못했어요: '+error.message); b.disabled = false; return; }
+    delete S.gallery[A.ed]; toast('시험 기록으로 뺐어요'); admStats(); });
+  admThumbs([...new Map(shown.map(x=>[x.r.id, x.r])).values()], 120);
+  /* 지도: 소개 페이지 색 지도와 같은 바탕(회색 OSM)·같은 점 모양 */
+  const mel = $('#mmap');
+  if(mel && window.L){ const Lf = window.L, map = Lf.map(mel, {scrollWheelZoom:false, attributionControl:true}).setView(cfg.center, cfg.zoom);
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
+    mel.addEventListener('click', ()=>map.scrollWheelZoom.enable()); mel.addEventListener('mouseleave', ()=>map.scrollWheelZoom.disable());
+    pts.forEach(r=>{ const px = admPoint(r);
+      Lf.marker([r.lat, r.lng], {icon:Lf.divIcon({className:'cmk', iconSize:[14,14], iconAnchor:[7,7], html:`<span class="cm-pt" style="background:${px}"></span>`}), alt:admName(r)}).addTo(map)
+        .bindPopup(`<b>${h(admName(r))}</b><br><span class="xs">${h(r.area||'')} · ${px}</span>`); });
+    if(pts.length>1) map.fitBounds(pts.map(r=>[r.lat, r.lng]), {padding:[30,30], maxZoom:15}); }
+}
+
+/* ---------- 여러 건 검수: 지금 필터의 기록을 카드 격자로, 골라서 한꺼번에 «인정»만 ---------- */
+function admManyHtml(list){
+  const A = S.adm, picks = A.picks || (A.picks = new Set());
+  [...picks].forEach(id=>{ if(!list.find(r=>r.id===id)) picks.delete(id); });
+  return `<div class="row between" style="margin-bottom:10px"><button class="btn light sm" id="mpickall">${picks.size===list.length && list.length ? '고르기 모두 풀기' : '이 화면 전체 고르기'}</button><span class="small muted">${list.length}건 · 보완 요청·반려는 카드를 눌러 한 건씩 해 주세요</span></div>
+    <div class="mgal">${list.map(r=>`<div class="mcard${picks.has(r.id)?' on':''}"><label class="mck"><input type="checkbox" data-pick="${h(r.id)}" ${picks.has(r.id)?'checked':''} aria-label="${h(admName(r))} 고르기"></label>
+      <button class="mimg" data-sel="${h(r.id)}" aria-label="${h(admName(r))} 한 건 보기로 열기"><div class="th" data-qt="${h(r.id)}">${r.is_memory?'기억 카드':''}</div></button>${colorBand(r.colors, 10)}
+      <div class="mtx"><b>${h(admName(r))}</b><span>${h(r.area||'—')} · ${h(A.authors[r.author]||'?')}</span><span>${tag(r.status)}</span></div></div>`).join('') || '<div class="card muted">이 상태의 기록이 없어요.</div>'}</div>
+    <div class="mbar-fix"><b id="mpickn">${picks.size}건 고름</b><button class="btn main" id="mapprove" ${picks.size?'':'disabled'}>선택한 기록 인정</button></div>`;
+}
+function admManyBind(list){
+  const A = S.adm, picks = A.picks, sync = () => { $('#mpickn').textContent = `${picks.size}건 고름`; $('#mapprove').disabled = !picks.size; $('#mpickall').textContent = picks.size===list.length && list.length ? '고르기 모두 풀기' : '이 화면 전체 고르기'; };
+  document.querySelectorAll('[data-pick]').forEach(c=>c.onchange=()=>{ c.checked ? picks.add(c.dataset.pick) : picks.delete(c.dataset.pick); c.closest('.mcard').classList.toggle('on', c.checked); sync(); });
+  $('#mpickall').onclick = () => { const all = picks.size===list.length; picks.clear(); if(!all) list.forEach(r=>picks.add(r.id));
+    document.querySelectorAll('[data-pick]').forEach(c=>{ c.checked = picks.has(c.dataset.pick); c.closest('.mcard').classList.toggle('on', c.checked); }); sync(); };
+  /* 인정은 한 건씩 저장한다. 한마디는 남기지 않고(예전 보완 메모·사유는 비운다), 실패한 건은 고른 채로 남긴다 */
+  $('#mapprove').onclick = async () => { const ids = [...picks]; if(!ids.length || !confirm(`${ids.length}건을 인정할까요?`)) return;
+    const btn = $('#mapprove'); btn.disabled = true; document.querySelectorAll('[data-pick],#mpickall').forEach(x=>x.disabled = true);
+    let ok = 0; const bad = [];
+    for(const id of ids){ btn.textContent = `인정하는 중… ${ok+bad.length+1} / ${ids.length}`;
+      const {error} = await sb.from('records').update({status:'approved', review_memo:'', review_reasons:[], reviewed_at:new Date().toISOString()}).eq('id', id);
+      if(error) bad.push(id); else { ok++; picks.delete(id); } }
+    delete S.gallery[A.ed];
+    toast(bad.length ? `${ok}건 인정했고 ${bad.length}건은 못 했어요. 못 한 기록은 고른 채로 남겨 뒀어요` : `${ok}건을 인정했어요`, 4000); admReview(); };
+}
+
+/* ---------- 팔레트: 포인트색을 색상 묶음으로 ---------- */
+const PAL_G = ['무채','빨강','주황','노랑','연두','초록','청록','파랑','남색','보라','자주'];
+/* CIELAB 색상각(도)으로 묶음을 정한다. 채도(C*)가 8보다 낮으면 무채 */
+function palOf(hex){
+  const [L,a,b] = hexLab(hex), C = Math.hypot(a,b); let hd = Math.atan2(b,a)*180/Math.PI; if(hd<0) hd += 360;
+  const g = C<8 ? 0 : hd<10 ? 10 : hd<45 ? 1 : hd<75 ? 2 : hd<105 ? 3 : hd<135 ? 4 : hd<165 ? 5 : hd<225 ? 6 : hd<275 ? 7 : hd<300 ? 8 : hd<330 ? 9 : 10;
+  return {g, L, C, h:hd};
+}
+/* 팔레트·단톡방 카드에 쓰는 기록: 시험 기록과 반려를 빼고 포인트색이 있는 것. 묶음 → 밝은 순 */
+function palItems(list, per){
+  const w0 = cmWeek0(), a = per==='this' ? w0 : per==='last' ? w0-7*CM_DAY : -Infinity, b = per==='last' ? w0 : Infinity;
+  return list.filter(r=>r.status!=='rejected' && admPoint(r) && admT(r.created_at)>=a && admT(r.created_at)<b)
+    .map(r=>Object.assign({r, hex:admPoint(r)}, palOf(admPoint(r)))).sort((x,y)=>x.g-y.g || y.L-x.L);
+}
+async function admPalette(){
+  const A = S.adm; if(!(await admLoad())) return;
+  const P = A.pal || (A.pal = {cat:'', area:'', st:'all', per:'all', view:'point'}), cfg = ED[A.ed], L = admLive();
+  const cats = [...new Set(L.map(catOf).filter(Boolean))], areas = [...new Set(L.map(r=>(r.area||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  if(P.cat && !cats.includes(P.cat)) P.cat = ''; if(P.area && !areas.includes(P.area)) P.area = '';
+  const base = L.filter(r=>(!P.cat || catOf(r)===P.cat) && (!P.area || (r.area||'').trim()===P.area) && (P.st==='all' || r.status==='approved'));
+  const items = palItems(base, P.per), band = P.view==='comp';
+  const comp = r => ((r.colors && Array.isArray(r.colors.comp)) ? r.colors.comp : []).filter(x=>x && HEXOK.test(x.hex||''));
+  const show = band ? items.filter(x=>comp(x.r).length) : items;
+  const gs = PAL_G.map((name,g)=>({name, list:show.filter(x=>x.g===g)})).filter(x=>x.list.length);
+  const most = gs.slice().sort((a,b)=>b.list.length-a.list.length)[0];
+  const sel = (id, v, opts) => `<select class="input sm" id="${id}">${opts.map(([k,t])=>`<option value="${h(k)}" ${k===v?'selected':''}>${h(t)}</option>`).join('')}</select>`;
+  $('#admbody').innerHTML = `<div class="row between" style="margin-bottom:10px;gap:10px"><p style="margin:0"><b>모인 색 ${show.length}</b>${most?` · 가장 많은 묶음: ${most.name}${most.name==='무채'?'':' 계열'} ${most.list.length}`:''}</p><button class="btn main" id="mkcard">단톡방 카드 만들기</button></div>
+    <div class="row" style="gap:8px;margin-bottom:12px;align-items:center">
+      ${sel('pcat', P.cat, [['','분류 전체']].concat(cats.map(c=>[c,c])))}${sel('parea', P.area, [['', (cfg.placeLabel||'동네')+' 전체']].concat(areas.map(c=>[c,c])))}
+      ${sel('pst', P.st, [['all','상태 전체'],['ok','인정만']])}${sel('pper', P.per, [['all','기간 전체'],['this','이번 주'],['last','지난주']])}
+      <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-pview="point" aria-pressed="${!band}">포인트색만</button><button type="button" data-pview="comp" aria-pressed="${band}">색 구성 띠</button></div></div>
+    ${gs.length ? gs.map(g=>`<div class="pgrp"><p class="xs muted">${g.name} ${g.list.length}</p><div class="psw${band?' band':''}">${g.list.map(x=>band
+        ? `<button data-pal="${h(x.r.id)}" title="${h(admName(x.r))}" aria-label="${h(admName(x.r))} 색 구성">${comp(x.r).map(c=>`<i style="flex:${Math.max(.04, +c.share||.1)};background:${h(c.hex)}"></i>`).join('')}</button>`
+        : `<button data-pal="${h(x.r.id)}" style="background:${x.hex}" title="${h(admName(x.r))} ${x.hex}" aria-label="${h(admName(x.r))} ${x.hex}"></button>`).join('')}</div></div>`).join('')
+      : `<div class="card muted">${band ? '색 구성이 있는 기록이 없어요.' : '이 조건에 맞는 색이 없어요.'}</div>`}
+    <p class="xs muted" style="margin-top:12px">시험 기록과 반려한 기록은 뺐어요. 포인트색이 없는 기록 ${base.filter(r=>r.status!=='rejected' && !admPoint(r)).length}건은 나오지 않아요.</p>`;
+  [['pcat','cat'],['parea','area'],['pst','st'],['pper','per']].forEach(([id,k])=>{ $('#'+id).onchange = e => { P[k] = e.target.value; admPalette(); }; });
+  document.querySelectorAll('[data-pview]').forEach(b=>b.onclick=()=>{ P.view = b.dataset.pview; admPalette(); });
+  document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{ const x = items.find(i=>i.r.id===b.dataset.pal); if(x) palSheet(x); });
+  $('#mkcard').onclick = () => cardSheet();
+}
+function palSheet(x){
+  const r = x.r, d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="${h(admName(r))}"><div class="row between"><h2 class="h2">${h(admName(r))}</h2><button class="link" data-close>닫기 ✕</button></div>
+    <div class="pshot" data-qt="${h(r.id)}">${r.is_memory?'기억 카드 — 사진 없음':'사진을 받는 중…'}</div>
+    <div class="row" style="gap:10px;align-items:center"><i style="width:44px;height:44px;flex:none;background:${x.hex};border:1px solid var(--line)"></i><div><b style="font-family:ui-monospace,Menlo,monospace">${x.hex}</b><br><span class="small muted">${h(PAL_G[x.g])} · ${h(r.area||'동네 없음')} · ${h(fmtWhen(r.taken_at)||'찍은 때 모름')}</span></div></div>
+    <button class="btn main block" id="palopen">검수에서 열기</button></div>`;
+  d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
+  document.body.appendChild(d);
+  d.querySelector('#palopen').onclick = () => { d.remove(); admOpenInReview(r.id); };
+  admThumbs([r], 1);
+}
+/* 단톡방 카드: 1080×1350 PNG. 사람 이름(별칭)과 사진은 넣지 않는다 — 색과 숫자, 아직 없는 동네만 */
+async function cardDraw(cv, per){
+  const A = S.adm, cfg = ED[A.ed], L = admLive().filter(r=>r.status!=='rejected'), places = await admPlaces();
+  const w0 = cmWeek0(), a = per==='this' ? w0 : per==='last' ? w0-7*CM_DAY : -Infinity, b = per==='last' ? w0 : Infinity;
+  const inP = L.filter(r=>admT(r.created_at)>=a && admT(r.created_at)<b), items = palItems(L, per);
+  const from = per==='all' ? Math.min(Date.now(), ...L.map(r=>admT(r.created_at)).filter(Boolean)) : a, to = per==='last' ? b-CM_DAY : per==='this' ? a+6*CM_DAY : Date.now();
+  const areaN = {}; L.forEach(r=>{ const n=(r.area||'').trim(); if(n) areaN[n] = (areaN[n]||0)+1; });
+  const zero = places.map(p=>p.name).filter(n=>!areaN[n]).slice(0,5);
+  const pn = new Set(places.map(p=>p.name));   /* «동네 N곳»은 목록에 있는 동네만 센다(주민이 직접 적은 이름은 빼고) */
+  const fam = getComputedStyle(document.body).fontFamily;
+  try{ await Promise.all([document.fonts.load('800 80px '+fam, '색'), document.fonts.load('500 34px '+fam, '색'), document.fonts.ready]); }catch(e){}
+  const W = 1080, H = 1350, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const f = (w, s) => { x.font = `${w} ${s}px ${fam}`; };
+  x.fillStyle = '#FBFAF7'; x.fillRect(0,0,W,H); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.fillStyle = '#5E6250'; f(600, 34); x.fillText(cfg.name, 80, 120);
+  x.fillStyle = '#242A26'; f(800, 84); x.fillText(per==='all' ? '지금까지 모인 색' : per==='last' ? '지난주 모인 색' : '이번 주 모인 색', 80, 228);
+  x.fillStyle = '#5E6250'; f(500, 38); x.fillText(`${admMD(from)} – ${admMD(to)}`, 80, 290);
+  x.fillStyle = '#242A26'; f(700, 44);
+  x.fillText(`기록 ${inP.length}  ·  참여 ${new Set(inP.map(r=>r.author)).size}명  ·  ${cfg.placeLabel||'동네'} ${new Set(inP.map(r=>(r.area||'').trim()).filter(n=>n && (!pn.size || pn.has(n)))).size}곳`, 80, 372);
+  x.fillStyle = '#242A26'; x.fillRect(80, 410, W-160, 4);
+  /* 포인트색 격자: 팔레트와 같은 순서, 칸 수에 맞춰 크기를 정한다 */
+  const gx = 80, gy = 450, gw = W-160, gh = zero.length ? 640 : 700, n = items.length;
+  if(n){ const gap = n>60 ? 6 : 10; let cols = 1, rows = n, cell = 0;
+    /* 칸이 가장 커지는 열 수를 고른다 */
+    for(let c=1; c<=n; c++){ const rw = Math.ceil(n/c), s = Math.min((gw-gap*(c-1))/c, (gh-gap*(rw-1))/rw, 150); if(s>cell){ cell = s; cols = c; rows = rw; } }
+    const tw = cols*cell+(cols-1)*gap, th = rows*cell+(rows-1)*gap, ox = gx+(gw-tw)/2, oy = gy+(gh-th)/2;
+    items.forEach((it,i)=>{ const cx = ox+(i%cols)*(cell+gap), cy = oy+Math.floor(i/cols)*(cell+gap); x.fillStyle = it.hex; x.fillRect(cx, cy, cell, cell);
+      if(it.L>90){ x.strokeStyle = '#DDDAD0'; x.lineWidth = 2; x.strokeRect(cx+1, cy+1, cell-2, cell-2); } });
+  } else { x.fillStyle = '#5E6250'; f(500, 40); x.textAlign = 'center'; x.fillText('이 기간에는 아직 모인 색이 없어요', W/2, gy+gh/2); x.textAlign = 'left'; }
+  if(zero.length){ x.fillStyle = '#5E6250'; f(500, 32); x.fillText('아직 기록이 없는 곳', 80, 1158); x.fillStyle = '#242A26'; f(700, 38); x.fillText(zero.join(' · '), 80, 1210); }
+  x.fillStyle = '#242A26'; x.fillRect(80, 1252, W-160, 2);
+  x.fillStyle = '#5E6250'; f(500, 28); x.fillText(`colorhunters.app/#/about/${cfg.about||cfg.slug} · 컬러랩제주`, 80, 1300);
+}
+function cardSheet(){
+  const A = S.adm, d = document.createElement('div'); d.className = 'sheet'; let per = 'this';
+  d.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="단톡방 카드 만들기" style="max-width:520px"><div class="row between"><h2 class="h2">단톡방 카드</h2><button class="link" data-close>닫기 ✕</button></div>
+    <div class="seg" role="group" aria-label="기간">${[['this','이번 주'],['last','지난주'],['all','전체']].map(([k,t])=>`<button type="button" data-cper="${k}" aria-pressed="${k===per}">${t}</button>`).join('')}</div>
+    <canvas id="cardcv" style="width:100%;height:auto;border:1px solid var(--line);background:#fff" aria-label="단톡방 카드 미리보기"></canvas>
+    <p class="xs muted" style="margin:0">1080×1350 그림이에요. 사람 이름과 사진은 들어가지 않아요. 시험 기록과 반려한 기록은 뺐어요.</p>
+    <button class="btn main block" id="carddl">이미지 내려받기</button></div>`;
+  d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
+  document.body.appendChild(d);
+  const cv = d.querySelector('#cardcv'), draw = () => cardDraw(cv, per);
+  d.querySelectorAll('[data-cper]').forEach(b=>b.onclick=()=>{ per = b.dataset.cper; d.querySelectorAll('[data-cper]').forEach(o=>o.setAttribute('aria-pressed', String(o===b))); draw(); });
+  d.querySelector('#carddl').onclick = () => { const k = cmKst(Date.now()), day = `${k.getUTCFullYear()}${String(k.getUTCMonth()+1).padStart(2,'0')}${String(k.getUTCDate()).padStart(2,'0')}`;
+    cv.toBlob(bl=>{ if(!bl){ toast('그림을 만들지 못했어요'); return; } const u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = `${A.ed}-${per==='all'?'all':'week'}-${day}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 2000); }, 'image/png'); };
+  draw();
+}
+/* ===== 중간 점검 · 팔레트 끝 ===== */
 async function admMission(){
   const A=S.adm; const e=ED[A.ed];
   const [{data, error}, {data:edr}] = await Promise.all([sb.rpc('admin_mission_progress',{p_edition:A.ed}), sb.from('editions').select('mission_need,places').eq('slug',A.ed).single()]);
