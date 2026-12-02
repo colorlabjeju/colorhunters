@@ -995,7 +995,7 @@ const ED = {
     introKo:'카멜리아힐·뚜띠콜로리에서 동백 키링을 받아 제주 동백 여행지를 돌며, 그날 그 자리의 동백 색을 찾아 남깁니다.',
     /* 색 지도: true면 늘 그린다('test'면 주소에 ?maptest=1이 있을 때만). ?maptest=demo는 화면 안 예시 자료로 그린다.
        showPending: 지도와 «최근 기록»에는 확인 중인 기록도 보인다(서버 public-gallery의 SHOW_PENDING과 짝). colorPanel: 카드의 정보 칸을 대표색으로 채운다.
-       noReview: 누구나 참여하는 미션 — 지도·최근 기록에서 확인 중/인정을 나누어 보이지 않는다(점선·상태 글 없음).
+       noReview: 누구나 참여하는 미션 — 올리면 바로 공개하고, 문제 있는 기록만 운영진이 «반려»로 내린다. 확인 중/인정을 나누어 보이지 않고, 추첨도 올린 장소(반려 제외)로 센다.
        pickup: 키링을 받는 곳 — 참여 장소를 보여 줄 때 맨 앞에(저장 값은 그대로), 지도에서는 ★.
        spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
     colorMap:true, showPending:true, noReview:true, colorPanel:true, hunterRank:false,
@@ -1052,7 +1052,8 @@ const $ = s => document.querySelector(s);
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 const fmt = iso => { if(!iso) return '—'; const d=new Date(iso); return `${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const tag = st => { const [t,c]=STATUS[st]||STATUS.pending; return `<span class="tag ${c}">${BIL?`${t} · ${EN.status[STATUS[st]?st:'pending']}`:t}</span>`; };
+const tag = st => { if(BIL && CUR.noReview && (st==='pending' || st==='approved' || !STATUS[st])) return `<span class="tag ok">공개됨 · Posted</span>`;   /* 확인 없이 바로 공개하는 미션(관리 화면은 BIL이 꺼져 있어 원래 상태 그대로) */
+  const [t,c]=STATUS[st]||STATUS.pending; return `<span class="tag ${c}">${BIL?`${t} · ${EN.status[STATUS[st]?st:'pending']}`:t}</span>`; };
 function toast(msg, ms=2600, top=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('top', !!top); t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms); }
 function deviceId(){ let d=localStorage.getItem('ch_device'); if(!d){ d=crypto.randomUUID(); localStorage.setItem('ch_device', d);} return d; }
 const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
@@ -2468,7 +2469,7 @@ function aboutInner(key, eds){
         <li><b>참여 장소와 이름·이야기</b> — 위치는 휴대폰으로 자동 기록${enLine('Spot, color name and a short story')}</li></ol>
       <p class="small muted">키링의 색 조각은 실제로 색을 재어 둔 기준색입니다. 함께 찍으면 빛과 휴대폰이 바꾼 색을 되돌려 대상의 색을 숫자로 남길 수 있어요. 키링이 없어도 사진 한 장으로 참여할 수 있어요.${enLine('The keyring’s swatches are measured reference colors. No keyring? You can still join with one photo.')}</p></div>
     <div class="card stack" style="gap:6px"><p class="h3"${T('Partners')}>함께하는 곳</p><p class="small" translate="no">${h(e.partner||'나우다 × 카멜리아힐')} · 컬러랩제주</p>
-      <p class="small muted">올린 기록은 바로 지도에 나타나고, 컬러랩제주가 확인한 뒤 기록 목록에 공개합니다.${enLine('Records appear on the map right away and are listed here after review by ColorLab Jeju.')}</p></div>`;
+      <p class="small muted">올린 기록은 바로 이 페이지와 지도에 공개됩니다. 미션과 맞지 않는 기록은 컬러랩제주가 내릴 수 있어요.${enLine('Records are public on this page and the map right away. ColorLab Jeju may take down records that don’t fit the mission.')}</p></div>`;
   }
   if(key==='tradition') return `
     <div class="card stack" style="gap:10px"><p class="h3">무엇을 찾나요</p>
@@ -2694,7 +2695,7 @@ function cmapHtml(key, mode, period){
   const cfg = ED[key]||{}, lg = cfg.mapLegend||[], weeks = cmWeeks(period), st = CMAP[key]||{};
   const chip = (id, label) => `<button type="button" data-cmper="${id}" aria-pressed="${(st.period||'all')===id}">${label}</button>`;
   return `<section class="cml" id="cmlatest" hidden><div class="cml-h"><p>최근 기록${BIL?' <span>/ Latest</span>':''}</p><button type="button" data-cmall>${btnL('모두 보기','View All')}</button></div><div class="cml-grid" id="cmlgrid"></div></section>
-  ${cfg.showPending?`<p class="cml-note">${cfg.noReview?`올린 기록은 바로 지도에 나타나요.${enLine('Records appear on the map right away.')}`:`올린 기록은 바로 지도에 나타나요. 컬러랩제주가 확인하면 «인정» 표시가 붙어요.${enLine('Records appear on the map right away and get a Verified mark after review.')}`}</p>`:''}
+  ${cfg.showPending?`<p class="cml-note">${cfg.noReview?`올린 기록은 바로 이 페이지와 지도에 나타나요.${enLine('Records appear here and on the map right away.')}`:`올린 기록은 바로 지도에 나타나요. 컬러랩제주가 확인하면 «인정» 표시가 붙어요.${enLine('Records appear on the map right away and get a Verified mark after review.')}`}</p>`:''}
   <section class="cmap" data-cmap="${h(key)}" aria-label="${h(biT('색 지도','Color map'))}">
     <div class="cmap-box${mode==='demo'?' demo':''}">
       <div class="cmap-el" id="cmapel"></div>
@@ -2908,8 +2909,8 @@ const galCardB = (r,i) => galCard(r,i).replace('<div class="gimg">', `<div class
 /* B안: 숫자 줄(숫자 위, 한영 작은 글씨 아래)과 왼쪽 단의 분류·참여 장소 목록 */
 function drawAboutB(key, g){
   const st=g.stats||{}, n=v=>v!=null ? String(v) : '–', pub=g.scope!=='group';
-  const nums=[['기록','Records',g.total],['모인 색','Colors',st.colors],['참여자','Hunters',st.hunters],['장소','Places',st.places],['인정','Verified',st.verified!=null?st.verified:(pub?g.total:null)]];
-  const nb=$('#gnums'); if(nb) nb.innerHTML=nums.map(([ko,en,v])=>`<div><b>${h(n(v))}</b><span>${ko}${BIL?`<small>${en}</small>`:''}</span></div>`).join('');
+  const nums=[['기록','Records',g.total],['모인 색','Colors',st.colors],['참여자','Hunters',st.hunters],['장소','Places',st.places],['인정','Verified',st.verified!=null?st.verified:(pub?g.total:null)]].slice(0, (ED[key]||{}).noReview ? 4 : 5);
+  const nb=$('#gnums'); if(nb) nb.style.gridTemplateColumns=`repeat(${nums.length},minmax(0,1fr))`; if(nb) nb.innerHTML=nums.map(([ko,en,v])=>`<div><b>${h(n(v))}</b><span>${ko}${BIL?`<small>${en}</small>`:''}</span></div>`).join('');
   document.querySelectorAll('[data-ghunters]').forEach(el=>{ el.hidden = st.hunters==null; el.textContent = st.hunters==null ? '' : (BIL ? `참여자 ${st.hunters} / Hunters ${st.hunters}` : `참여자 ${st.hunters}`); });
   cmapBelow(key);
   const side=$('#gside'); if(!side) return;
@@ -2948,6 +2949,7 @@ function drawGallery(key){
   if(g.err){ box.innerHTML = `<div class="card muted small">기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`; if(more) more.innerHTML=''; return; }
   if(!g.total){ if(more) more.innerHTML='';
     box.innerHTML = grp ? `<div class="card stack" style="gap:6px"><p class="small">아직 올라온 기록이 없어요.</p><p class="small muted">수집단이 올린 기록은 올리자마자 이곳에서 함께 볼 수 있어요.</p></div>`
+      : (ED[key]||{}).noReview ? `<div class="card stack" style="gap:6px"><p class="small">아직 올라온 기록이 없어요.${enLine('No records yet.')}</p><p class="small muted">기록을 올리면 바로 이곳에 보여요.${enLine('Records show up here right away.')}</p></div>`
       : `<div class="card stack" style="gap:6px"><p class="small">아직 공개된 기록이 없어요.${enLine('No public records yet.')}</p><p class="small muted">참여자가 올린 기록은 컬러랩제주의 확인을 거쳐 이곳에 차례로 쌓입니다.${enLine('Records appear here after review.')}</p></div>`; return; }
   box.innerHTML = g.list.length ? `<div class="gal${g.view==='color'?' colors':''}">${g.list.map(g.view==='color' ? galTile : (B && (ED[key]||{}).colorPanel) ? (r,i)=>panelCard(galPanel(r), `data-g="${i}"`) : B ? galCardB : galCard).join('')}</div>` : `<div class="card muted small">${biT('이 분류에는 아직 기록이 없어요.','No records in this category yet.')}</div>`;
   if(more) more.innerHTML = g.list.length<shown ? `<button type="button" class="btn light block" id="gmorebtn" ${g.busy?'disabled':''}>${g.busy?biT('불러오는 중…','Loading…'):`${btnL('더 보기','Show More')} <span class="muted" style="font-weight:400">· ${g.list.length} / ${shown}${btnL('건','')}</span>`}</button>` : '';
@@ -3115,8 +3117,9 @@ function vHome(){
   ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}</div>`:''}
   <div class="stats">
     <div class="stat"><b>${c.total}</b><span>${bi('올린 기록','Records')}</span></div>
-    <div class="stat"><b>${c.approved}</b><span>${bi('인정','Verified')}</span></div>
-    <div class="stat"><b>${c.pending + (q)}</b><span>${bi('확인 중','In review')}</span></div>
+    ${CUR.noReview ? `<div class="stat"><b>${c.approved + c.pending}</b><span>${bi('공개됨','Posted')}</span></div>${q?`<div class="stat"><b>${q}</b><span>${bi('보내는 중','Sending')}</span></div>`:''}`
+      : `<div class="stat"><b>${c.approved}</b><span>${bi('인정','Verified')}</span></div>
+    <div class="stat"><b>${c.pending + (q)}</b><span>${bi('확인 중','In review')}</span></div>`}
   </div>
   ${q?`<div class="notice"><b>보내지 못한 기록 ${q}건</b>이 휴대폰에 남아 있어요. 인터넷이 잡히는 곳에서 아래 버튼을 눌러 주세요.${enLine(`${q} record${q>1?'s':''} not sent yet. Press the button when you’re online.`)}<div style="margin-top:10px"><button class="btn dark sm" id="retry">${btnL('지금 보내기','Send Now')}</button></div></div>`:''}
   ${held.length?`<div class="notice"><b>보완 요청 ${held.length}건</b> — 아래 노란 칸을 눌러 고쳐서 다시 내 주세요.${enLine('Fix requested: tap the yellow item below, fix it and resubmit.')}</div>`:''}
@@ -3167,7 +3170,7 @@ function vStamps(){
       <div class="field"><label for="ctname">${biIn('이름','Name')}</label><input id="ctname" class="input" maxlength="30" autocomplete="name"></div>
       <div class="field"><label for="ctphone">${biIn('휴대폰 번호','Mobile number (Korea)')}</label><input id="ctphone" class="input" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></div>
       <label class="check"><input type="checkbox" id="ctok"><span><b>${biIn('개인정보 수집·이용 동의','Consent to use personal data')}</b><br><span class="small muted">이름과 휴대폰 번호는 추첨과 경품 안내에만 쓰고, 미션이 끝나고 경품 발송을 마치면 지웁니다. 공개 기록에는 별칭만 나옵니다.${enLine('Used only for the draw and prize notice, then deleted. Public records show your nickname only.')}</span></span></label>
-      <p class="xs muted">기록이 확인 과정에서 반려되면 그 장소의 스탬프는 빠지고, 추첨은 인정된 기록 기준으로 합니다.</p>
+      <p class="xs muted">${CUR.noReview?`미션과 맞지 않아 내려진 기록이 있으면 그 장소의 스탬프는 빠져요.${enLine('If a record is taken down, that spot’s stamp is removed.')}`:'기록이 확인 과정에서 반려되면 그 장소의 스탬프는 빠지고, 추첨은 인정된 기록 기준으로 합니다.'}</p>
       <button class="btn main block" id="ctsend" disabled>${btnL('추첨 응모하기','Enter the Draw')}</button></div>`;
   else tail = `<p class="small muted">${left}곳 더 기록하면 ${h(reward)}에 응모할 수 있어요.${enLine(`Record at ${left} more spot${left>1?'s':''} to enter the draw. ${EN.reward}`)}</p>`;
   return `<div class="card stack" style="gap:12px">
@@ -4024,7 +4027,7 @@ function vDone(){
   return `<div class="card stack" style="gap:14px;text-align:center;padding:28px 18px">
     <p style="font-size:44px;line-height:1">${q?'📥':'✅'}</p>
     <h1 class="h2">${q?bi('휴대폰에 저장했어요','Saved on your phone'):bi('제출했어요','Submitted')}</h1>
-    <p>${q?'인터넷이 잡히면 첫 화면에서 «'+btnL('지금 보내기','Send Now')+'»를 눌러 주세요. 저절로 보내지기도 해요.'+enLine('When you’re back online, press “Send Now” on the home screen.'):'컬러랩제주가 확인한 뒤 인정하거나, 모자란 부분의 보완을 부탁드려요.'+enLine('We’ll review it, then verify it or ask you for a fix.')}</p>
+    <p>${q?'인터넷이 잡히면 첫 화면에서 «'+btnL('지금 보내기','Send Now')+'»를 눌러 주세요. 저절로 보내지기도 해요.'+enLine('When you’re back online, press “Send Now” on the home screen.'):(CUR.noReview?'올린 기록은 바로 소개 페이지와 지도에 보여요.'+enLine('Your record is now on the mission page and the map.'):'컬러랩제주가 확인한 뒤 인정하거나, 모자란 부분의 보완을 부탁드려요.'+enLine('We’ll review it, then verify it or ask you for a fix.'))}</p>
     ${stamp}
     <button class="btn main block" id="start">${btnL('＋ 하나 더 기록하기','＋ Record')}</button>
     <a class="btn light block" href="${homeHref()}">${btnL('내 기록 보기','My Records')}</a></div>
@@ -4355,10 +4358,10 @@ async function admMission(){
   const [{data, error}, {data:edr}] = await Promise.all([sb.rpc('admin_mission_progress',{p_edition:A.ed}), sb.from('editions').select('mission_need,places').eq('slug',A.ed).single()]);
   if(error){ $('#admbody').innerHTML=`<div class="err">${h(error.message)}</div>`; return; }
   const rows=data||[]; const need=(edr&&edr.mission_need)||5; const nPlaces=((edr&&edr.places)||[]).length;
-  const ok=rows.filter(x=>x.places_approved>=need && x.contact_at);
+  const byPosted=!!(e&&e.noReview), ok=rows.filter(x=>(byPosted?x.places_submitted:x.places_approved)>=need && x.contact_at);
   $('#admbody').innerHTML=`<div class="card stack" style="gap:6px"><p class="h3">누구나 참여 · ${rows.length}명</p>
     <p class="small muted">참여 주소: <b>${h(location.origin)}/#/${h(e.base.slice(0,-1))}</b> — 별칭과 동의만으로 참여합니다.</p>
-    <p class="small">스탬프 = 참여 장소 ${nPlaces}곳 중 기록한 곳(반려 제외). <b>추첨 대상</b> = 인정된 기록으로 ${need}곳 이상 + 연락처 응모 → 지금 <b>${ok.length}명</b></p>
+    <p class="small">스탬프 = 참여 장소 ${nPlaces}곳 중 기록한 곳(반려 제외). <b>추첨 대상</b> = ${byPosted?'올린 기록(반려 제외)으로':'인정된 기록으로'} ${need}곳 이상 + 연락처 응모 → 지금 <b>${ok.length}명</b></p>
     <div class="row"><button class="btn main" id="lotcsv">추첨 대상자 CSV</button><button class="btn light" id="allcsv">참여자 전체 CSV</button></div></div>
     <div class="card" style="overflow-x:auto"><table><tr><th>별칭</th><th>참여한 때</th><th>스탬프(제출)</th><th>스탬프(인정)</th><th>응모</th></tr>
     ${rows.map(x=>`<tr><td><b>${h(x.nickname)}</b></td><td class="small">${fmt(x.joined_at)}</td><td>${x.places_submitted}</td><td><b>${x.places_approved}</b></td><td class="small">${x.contact_at?`${h(x.real_name)} · ${h(x.phone)}<br>${fmt(x.contact_at)}`:'<span class="muted">—</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">아직 참여자가 없어요.</td></tr>'}

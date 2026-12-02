@@ -13,7 +13,8 @@ const cors = {
 };
 // 채취지가 드러나면 안 되는 분류: 동네 이름만 (수집단 안에서도 똑같이)
 const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 카드"]);
-// 색 지도·최근 기록에 «확인 중» 기록까지 보이는 미션 (화면의 ED.*.showPending과 짝). 기록 목록(갤러리) 규칙은 바뀌지 않는다
+// 올리면 바로 공개하는 미션(화면의 ED.*.noReview와 짝): 운영진 확인 없이, 공개 동의한 기록 중 반려를 뺀 모두를 누구에게나 내보낸다.
+// 기록 목록(갤러리)·색 지도·최근 기록이 모두 같은 범위. 문제 있는 기록은 운영진이 «반려»로 내린다. 다른 미션의 규칙은 바뀌지 않는다
 const SHOW_PENDING = new Set(["camellia"]);
 
 // 색·짚은 곳은 올린 사람이 보낸 값이라, 모양이 맞는 것만 골라 내보낸다
@@ -117,7 +118,7 @@ Deno.serve(async (req: Request) => {
   //  · 보이는 범위: 보통은 바깥(누구나)과 같다(인정 + 공개 동의 + 운영진 «공개 선정»).
   //    SHOW_PENDING에 든 미션만 «올린 기록 모두»: 공개 동의한 기록 중 반려를 뺀 것(인정 + 확인 중 + 보완 요청). 로그인 여부와 상관없이 같다.
   //    어느 미션이 여기에 드는지는 주소가 아니라 이 목록으로만 정한다(화면 ED.*.showPending과 짝).
-  //  · 상태는 approved / pending 두 가지로만 내보낸다(보완 요청도 바깥에는 pending). open = 기록 목록(갤러리)에서 열 수 있는 기록(인정 + 공개 선정).
+  //  · 상태는 approved / pending 두 가지로만 내보낸다(보완 요청도 바깥에는 pending). open = 기록 목록(갤러리)에서 열 수 있는 기록(SHOW_PENDING 미션은 모두, 그 밖에는 인정 + 공개 선정).
   //  · 2분 캐시.
   const mapMode = url.searchParams.get("map") === "1", recentN = url.searchParams.get("recent");
   if (mapMode || recentN != null) {
@@ -129,7 +130,7 @@ Deno.serve(async (req: Request) => {
     if (eErr) return json({ error: "load failed" }, 500);
     const edPlaces: any[] = (Array.isArray(ed?.places) ? ed!.places : []).filter((p: any) => p?.id && p?.name);
     const hexOf = (r: any) => { const a = r.colors?.colors?.[0]?.hex, b = r.chip_hex; return HEX.test(a ?? "") ? String(a).toUpperCase() : HEX.test(b ?? "") ? String(b).toUpperCase() : null; };
-    const stOf = (r: any) => ({ status: r.status === "approved" ? "approved" : "pending", open: r.status === "approved" && r.public_pick === true });
+    const stOf = (r: any) => ({ status: r.status === "approved" ? "approved" : "pending", open: all || (r.status === "approved" && r.public_pick === true) });
     const head = { "Cache-Control": "public, max-age=120" };
 
     // 최근 기록: 최신 N건(1~12) {id, photo(작은 미리보기 서명 주소), name, category, area, place_name, hex, comp, at(올린 때), status, open}
@@ -223,9 +224,11 @@ Deno.serve(async (req: Request) => {
   }
 
   // 보여 줄 수 있는 기록의 조건 (건수 세기와 목록에 똑같이 쓴다)
+  // 올리면 바로 공개하는 미션(SHOW_PENDING)은 바깥에도 반려를 뺀 모두
+  const open = SHOW_PENDING.has(edition);
   const scoped = (q: any) => {
     q = q.eq("edition", edition).eq("share", true);
-    return group ? q.in("status", ["pending", "held", "approved"]) : q.eq("status", "approved").eq("public_pick", true);
+    return (group || open) ? q.in("status", ["pending", "held", "approved"]) : q.eq("status", "approved").eq("public_pick", true);
   };
   // 전체 건수와 분류별 건수 — 분류 칩에 쓴다 (사진 서명 없이 분류 칸만 읽는다)
   const { data: cats, error: cErr } = await scoped(sb.from("records").select("category,author,place_id,status,cs:colors->colors")).limit(5000);
@@ -259,7 +262,7 @@ Deno.serve(async (req: Request) => {
   // 사진: 키링 없이 찍은 장면 사진을 우선, 없으면 키링 사진. 확인 전(인정 아님) 기록은 작은 미리보기를 쓴다.
   // 미리보기를 만들기 전에 올라온 예전 기록은 미리보기가 없으므로 원래 사진으로 대신한다.
   const pathOf = (r: Record<string, any>, n: 1 | 2) =>
-    (r.status === "approved" ? r[`photo${n}_path`] : r[`photo${n}_preview`] || r[`photo${n}_path`]) || null;
+    ((r.status === "approved" || open) ? r[`photo${n}_path`] : r[`photo${n}_preview`] || r[`photo${n}_path`]) || null;
   // 넘겨 볼 사진 두 장: ② 키링 없이(장면) 먼저, 그다음 ① 키링과 함께
   // ② 사진에 맞춘 틀이 있으면 함께 내보낸다. 미리보기 파일은 이미 맞춘 부분만 담겨 있으므로 cropped로 알린다
   const photosOf = (r: Record<string, any>) =>
