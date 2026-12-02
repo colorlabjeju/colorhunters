@@ -656,9 +656,10 @@ a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-o
 .bil .autodl dt .bi-en{display:block;margin-left:0}
 /* 소개 페이지 B안 (ED.*.aboutB) — 회색 띠(사진 + 미션 색 «소개» 칸) · 숫자 줄 · 둘러보기 + 기록 격자 */
 .ab.abB{display:block}
-.abB-top{background:#F7F7F7;margin:-18px calc(50% - 50vw) 0;padding:16px 16px 20px}
+/* B안 페이지: 머리글(로고·로그인) 아래 바탕은 흰색. 머리글 바탕은 그대로. 홈으로는 머리글의 로고로 간다 */
+body:has(.ab.abB){background:#fff}
+.abB-top{background:#fff;margin:-18px calc(50% - 50vw) 0;padding:16px 16px 20px}
 .abB-in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
-.abB-back{grid-column:1/-1;justify-self:start;margin-bottom:8px}
 .abB-ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:#DDD}
 .abB-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .abB-cap{position:absolute;left:0;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:92%}
@@ -2548,7 +2549,6 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   const l2ko = [period, ed.whereKo].filter(Boolean).join(' · '), l2en = [pen, ed.whereEn].filter(Boolean).join(' · ');
   return `<div class="ab abB" data-tab="records" data-key="${h(key)}">
   <section class="abB-top"><div class="abB-in">
-    <button class="link abB-back" id="aboutback">← ${nt('컬러헌터스')}</button>
     <div class="abB-ph">${LANDING_IMG[key]?`<img src="${LANDING_IMG[key]}" alt="${h(x.title)}">`:''}
       <div class="abB-cap"><p class="c1"><b translate="no">${h(x.title)}</b>${BIL&&ed.titleEn?`<span translate="no">${h(ed.titleEn)}</span>`:''}</p>
         ${l2ko?`<p class="c2">${h(l2ko)}${BIL&&l2en?`<span>${h(l2en)}</span>`:''}</p>`:''}</div></div>
