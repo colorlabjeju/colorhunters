@@ -790,6 +790,21 @@ button.pcard{cursor:pointer}
   .cmap-btns{top:8px}
   .cmg-cols{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:28px}
 }
+/* ===== 수집단 기록 (홈의 탭) ===== */
+.htabs{display:flex;border-bottom:2px solid var(--line)}
+.htabs button{flex:1;min-height:48px;border:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.htabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.mgband{display:flex;height:28px;margin:12px 0;overflow:hidden}.mgband i{flex:1;min-width:1px}
+.mgf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.mgsel{width:auto;min-height:44px;padding:6px 10px;font-size:15px;max-width:46%}
+.mgchk{display:inline-flex;align-items:center;gap:6px;font-size:15px;min-height:44px;cursor:pointer}.mgchk input{width:20px;height:20px}
+.gal.mgg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mgc .gimg{position:relative}.mgc .gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mgc .cband{gap:0}
+.mgmine{position:absolute;left:0;top:0;z-index:1;background:rgba(255,255,255,.92);color:var(--ink);font-size:12px;font-weight:700;padding:3px 8px}
+.mgmap{height:180px;position:relative;z-index:0;isolation:isolate;background:#E9E9E7}
+.chip.mgsame{min-height:36px;padding:0 10px;font-size:14px;gap:6px}.chip.mgsame i{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}
+@media(min-width:900px){.gal.mgg{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.mgsel{max-width:220px}}
 /* ===== 중간 점검 · 팔레트 · 여러 건 검수 (관리 화면) ===== */
 .mnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .mnums .stat small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
@@ -1016,6 +1031,7 @@ const ED = {
       '기타':['언제 이 색이 가장 잘 보이나요?','예: 비 온 뒤 지붕 색이 짙어질 때','이곳 이름의 유래나 얽힌 기억, 무엇이든 한두 문장이면 돼요','잘 보이는 때']
     },
     conditions:true,
+    memberGallery:true,   /* 홈에 «수집단 기록» 탭 — 수집단원끼리 서로의 기록 보기 (DB 함수 member_gallery) */
     taps:true,  /* 사진①에서 «고른 칸»과 «대상» 두 점 짚기, ② 사진에서는 색 구성을 저절로 (방법 v3 — 아래 TWO) */
     homeTitle:'님의 기록', homeNote:'같은 자원이라도 자리나 때(계절·날·말리기 전과 후)가 다르면 각각 한 건입니다. 다른 분이 이미 올린 대상이어도 괜찮아요. 보호종이나 남의 밭은 들어가지 말고 보이는 곳에서만 찍어 주세요.',
     foot:'문의: 색채수집단 단톡방 · 컬러랩제주', reasons:REASONS, about:'ulleung'},
@@ -3153,7 +3169,107 @@ function counts(){
   S.records.forEach(r=>{ c[r.status]=(c[r.status]||0)+1; });
   return c;
 }
+/* ===== 수집단 기록 (초대형 미션의 수집단원끼리 서로의 기록 보기) =====
+   ED.<미션>.memberGallery:true 이고 mode가 'invite'일 때만 홈에 «내 기록 / 수집단 기록» 탭이 생긴다(지금은 울릉만).
+   자료는 DB 함수 member_gallery(p_edition) — 공유에 동의한 기록만, 필요한 칸만 돌려준다(정확한 좌표·원본 사진·작성자 id 없음).
+   사진은 미리보기 경로로만 서명 주소를 만든다. 상태(확인 중·인정)는 보이지 않는다. 여기서는 아무것도 고치지 않는다 */
+const mgOn = () => !!(CUR.memberGallery && CUR.mode==='invite');
+const htabGet = () => { if(!mgOn()) return 'mine'; try{ return localStorage.getItem('ch_tab_'+CUR.slug)==='team' ? 'team' : 'mine'; }catch(e){ return S.htab==='team' ? 'team' : 'mine'; } };
+const htabSet = t => { S.htab = t; try{ localStorage.setItem('ch_tab_'+CUR.slug, t); }catch(e){} };
+const htabs = t => mgOn() ? `<div class="htabs" role="tablist" aria-label="기록 보기"><button type="button" role="tab" data-htab="mine" aria-selected="${t!=='team'}">내 기록</button><button type="button" role="tab" data-htab="team" aria-selected="${t==='team'}">수집단 기록</button></div>` : '';
+const MG_PAGE = 24;
+const mgNick = n => (!n || isNumberNick(n) || /^\d+$/.test(String(n).trim())) ? '수집단원' : String(n).trim();
+const mgName = r => r.local_name || r.color_name || '';
+const mgT = iso => { const t = Date.parse(iso); return isNaN(t) ? 0 : t; };
+const mgDay = iso => { const t = mgT(iso); if(!t) return ''; const k = cmKst(t); return `${k.getUTCMonth()+1}.${String(k.getUTCDate()).padStart(2,'0')}`; };
+/* 찍은 때는 시까지만 (서버가 이미 시 단위로 잘라 보낸다) */
+const mgHour = iso => { const t = mgT(iso); if(!t) return ''; const k = cmKst(t), hh = k.getUTCHours(); return `${k.getUTCMonth()+1}월 ${k.getUTCDate()}일 ${hh<12?'오전':'오후'} ${hh%12||12}시쯤`; };
+function vTeam(){
+  setTimeout(mgLoad, 0);
+  return `<div class="stack" style="gap:4px"><p class="eyebrow">${h(S.edition?S.edition.name:CUR.name)}</p><h1 class="h1">수집단 기록</h1></div>
+  ${htabs('team')}
+  <div id="mgbox"><div class="card muted">불러오는 중…</div></div>`;
+}
+async function mgLoad(){
+  const box = $('#mgbox'); if(!box) return; const ed = CUR.slug;
+  $('main').classList.add('wide');
+  let G = S.mg;
+  if(!G || G.ed!==ed || Date.now()-G.at > 120000){
+    const {data, error} = await sb.rpc('member_gallery', {p_edition:ed});
+    if(!$('#mgbox')) return;
+    if(error){ $('#mgbox').innerHTML = `<div class="card muted small">수집단 기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`; return; }
+    const keep = (G && G.ed===ed) ? G : null;
+    G = S.mg = {ed, at:Date.now(), list:data||[], f:keep ? keep.f : {cat:'', area:'', who:'', noMine:false, sort:'new'}, shown:MG_PAGE, urls:keep ? keep.urls : {}};
+  }
+  mgDraw();
+}
+const mgFiltered = G => { const f = G.f;
+  return G.list.filter(r=>(!f.cat || catOf(r)===f.cat) && (!f.area || (r.area||'')===f.area) && (!f.who || mgNick(r.nickname)===f.who) && !(f.noMine && r.is_mine))
+    .sort((a,b)=> f.sort==='taken' ? (mgT(b.taken_at)-mgT(a.taken_at) || mgT(b.created_at)-mgT(a.created_at)) : mgT(b.created_at)-mgT(a.created_at)); };
+const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${r.is_mine?'<span class="mgmine">내 기록</span>':''}</div>
+    ${colorBand(r.colors, 10)}<div class="gtxt"><b>${h(mgName(r))}</b><span>${h([r.area, mgNick(r.nickname), mgDay(r.created_at)].filter(Boolean).join(' · '))}</span></div></button>`;
+/* 미리보기 서명 주소: 지금 보이는 카드 것만 받는다 */
+async function mgSign(G, rows){
+  const need = [...new Set(rows.map(r=>r.photo_preview).filter(p=>p && !G.urls[p]))]; if(!need.length) return;
+  const {data} = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+  (data||[]).forEach(x=>{ if(x && x.path && x.signedUrl) G.urls[x.path] = x.signedUrl; });
+  if(S.mg!==G) return;
+  rows.forEach(r=>{ const u = G.urls[r.photo_preview]; if(!u) return; document.querySelectorAll(`[data-mgi="${r.id}"]`).forEach(el=>{ if(!el.querySelector('img')) el.insertAdjacentHTML('afterbegin', `<img src="${h(u)}" alt="${h(mgName(r))}" loading="lazy">`); }); });
+}
+function mgDraw(){
+  const box = $('#mgbox'), G = S.mg; if(!box || !G) return;
+  const f = G.f, all = G.list, list = mgFiltered(G), w0 = cmWeek0();
+  const cats = [...new Set(all.map(catOf).filter(Boolean))], areas = [...new Set(all.map(r=>r.area||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')), whos = [...new Set(all.map(r=>mgNick(r.nickname)))].sort((a,b)=>a.localeCompare(b,'ko'));
+  const people = new Set(all.map(r=>r.nickname||'')).size, week = all.filter(r=>mgT(r.created_at)>=w0).length;
+  const band = list.map(r=>admPoint(r)).filter(Boolean).map(x=>Object.assign({hex:x}, palOf(x))).sort((a,b)=>a.g-b.g || b.L-a.L);
+  const sel = (id, v, opts) => `<select class="input mgsel" id="${id}">${opts.map(([k,t])=>`<option value="${h(k)}" ${k===v?'selected':''}>${h(t)}</option>`).join('')}</select>`;
+  const show = list.slice(0, G.shown);
+  box.innerHTML = `<div class="stack" style="gap:4px"><p class="small" style="margin:0">수집단원끼리만 보는 기록이에요. 정확한 위치는 흐리게 보여요.</p>
+      <p class="small muted" style="margin:0">기록한 수집단원 ${people}명 · 기록 ${all.length}건 · 이번 주 ${week}건</p></div>
+    ${band.length?`<div class="mgband" role="img" aria-label="지금 보이는 기록의 포인트색 ${band.length}가지">${band.map(c=>`<i style="background:${c.hex}"></i>`).join('')}</div>`:''}
+    <div class="mgf">${sel('mgcat', f.cat, [['','분류 전체']].concat(cats.map(c=>[c,c])))}${sel('mgarea', f.area, [['', (CUR.placeLabel||'동네')+' 전체']].concat(areas.map(c=>[c,c])))}${sel('mgwho', f.who, [['','사람 전체']].concat(whos.map(c=>[c,c])))}
+      <label class="mgchk"><input type="checkbox" id="mgnomine" ${f.noMine?'checked':''}> 내 것 빼기</label>
+      <div class="seg" role="group" aria-label="정렬"><button type="button" data-mgsort="new" aria-pressed="${f.sort!=='taken'}">최신</button><button type="button" data-mgsort="taken" aria-pressed="${f.sort==='taken'}">찍은 때</button></div></div>
+    ${show.length ? `<div class="gal mgg">${show.map(r=>mgCard(r, G)).join('')}</div>${list.length>show.length?`<div id="mgmore" class="small muted" style="text-align:center;padding:14px">${show.length} / ${list.length}건 · 내려가면 더 보여요</div>`:''}`
+      : `<div class="card muted">${all.length ? '이 조건에 맞는 기록이 없어요.' : '아직 함께 볼 기록이 없어요.'}</div>`}`;
+  [['mgcat','cat'],['mgarea','area'],['mgwho','who']].forEach(([id,k])=>{ $('#'+id).onchange = e => { f[k] = e.target.value; G.shown = MG_PAGE; mgDraw(); }; });
+  $('#mgnomine').onchange = e => { f.noMine = e.target.checked; G.shown = MG_PAGE; mgDraw(); };
+  box.querySelectorAll('[data-mgsort]').forEach(b=>b.onclick=()=>{ f.sort = b.dataset.mgsort; G.shown = MG_PAGE; mgDraw(); });
+  box.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>mgOpen(b.dataset.mg));
+  mgSign(G, show);
+  /* 아래 끝이 보이면 24장 더 */
+  const more = $('#mgmore');
+  if(more && 'IntersectionObserver' in window){ const io = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); if(S.mg===G && $('#mgmore')===more){ const y = window.scrollY; G.shown += MG_PAGE; mgDraw(); window.scrollTo(0, y); } } }, {rootMargin:'200px'}); io.observe(more); }
+  else if(more){ more.innerHTML = `<button type="button" class="btn light block" id="mgmorebtn">더 보기 · ${show.length} / ${list.length}건</button>`; $('#mgmorebtn').onclick = () => { G.shown += MG_PAGE; mgDraw(); }; }
+}
+/* 읽기 전용 상세: 고치기·지우기 없음. 위치는 약 100m로 깎인 자리에 반경 100m 원 */
+function mgOpen(id){
+  const G = S.mg, r = G && G.list.find(x=>x.id===id); if(!r) return;
+  document.querySelectorAll('.sheet.mgs').forEach(x=>x.remove());
+  const px = admPoint(r), uq = usageQ(CUR, r.category, subOf(r)), same = G.list.filter(x=>x.id!==r.id && admNorm(mgName(x)) && admNorm(mgName(x))===admNorm(mgName(r)));
+  const hasMap = r.lat_r!=null && r.lng_r!=null && window.L, u = G.urls[r.photo_preview];
+  const d = document.createElement('div'); d.className = 'sheet mgs';
+  d.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="${h(mgName(r))}"><div class="row between"><span class="small muted">${h(catOf(r))}${subOf(r)?' · '+h(subOf(r)):''}</span><button class="link" data-close>닫기 ✕</button></div>
+    <div class="pshot" id="mgshot">${u?`<img src="${h(u)}" alt="${h(mgName(r))}">`:(r.photo_preview?'사진을 받는 중…':'사진 없음')}</div>
+    ${colorBand(r.colors, 18)}${px?`<p class="xs muted" style="margin:0;font-family:ui-monospace,Menlo,monospace">${px}</p>`:''}
+    <h2 class="h2" style="margin:0">${h(r.local_name||r.color_name||'')}</h2>
+    ${r.color_name && r.local_name && r.color_name!==r.local_name ? `<p class="small muted" style="margin:0">색 이름: ${h(r.color_name)}</p>` : ''}
+    <dl style="margin:0">${(r.usage||'').trim()?`<dt>${h(uq.label)}</dt><dd>${h(r.usage)}</dd>`:''}${(r.seen_note||'').trim()?`<dt>볼 수 있는 때</dt><dd>${h(r.seen_note)}</dd>`:''}${(r.story||'').trim()?`<dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story)}</dd>`:''}
+      <dt>${h(CUR.placeLabel||'동네')}</dt><dd>${h(r.area||'—')}</dd><dt>찍은 때</dt><dd>${h([mgHour(r.taken_at), r.weather].filter(Boolean).join(' · ')||'—')}</dd><dt>기록한 사람</dt><dd>${h(mgNick(r.nickname))}${r.is_mine?' (나)':''}</dd></dl>
+    ${hasMap?`<div class="mgmap" id="mgmap"></div><p class="xs muted" style="margin:0">정확한 자리가 아니라 약 100m 안쪽 어딘가예요.</p>`:''}
+    ${same.length?`<div><b class="small">같은 이름의 기록 ${same.length}건</b><div class="row" style="gap:6px;margin-top:6px">${same.slice(0,12).map(x=>`<button type="button" class="chip mgsame" data-mgto="${h(x.id)}"><i style="background:${admPoint(x)||'#DDD'}"></i>${h([x.area, mgNick(x.nickname)].filter(Boolean).join(' · '))}</button>`).join('')}</div></div>`:''}
+    ${r.is_mine?`<a class="small" href="${homeHref()}rec/${h(r.id)}" data-close>내 기록에서 고치기 →</a>`:''}</div>`;
+  d.addEventListener('click', e=>{ const to = e.target.closest('[data-mgto]'); if(to){ mgOpen(to.dataset.mgto); return; } if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
+  document.body.appendChild(d);
+  if(!u && r.photo_preview) mgSign(G, [r]).then(()=>{ const el = d.querySelector('#mgshot'), v = G.urls[r.photo_preview]; if(el && v) el.innerHTML = `<img src="${h(v)}" alt="${h(mgName(r))}">`; else if(el) el.textContent = '사진을 받지 못했어요'; });
+  if(hasMap){ const Lf = window.L, map = Lf.map(d.querySelector('#mgmap'), {scrollWheelZoom:false, dragging:false, zoomControl:false, attributionControl:true, doubleClickZoom:false, touchZoom:false, keyboard:false}).setView([+r.lat_r, +r.lng_r], 15);
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
+    Lf.circle([+r.lat_r, +r.lng_r], {radius:100, color:'#242A26', weight:2, fillColor:px||'#888', fillOpacity:.35}).addTo(map); }
+}
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-htab]'); if(!b || !mgOn()) return; htabSet(b.dataset.htab); render(); });
+/* ===== 수집단 기록 끝 ===== */
 function vHome(){
+  if(htabGet()==='team') return vTeam();
   const c=counts(); const q=S.queue.length;
   const held=S.records.filter(r=>r.status==='held');
   /* 초대형 미션: 내 기록을 마지막으로 본 뒤 새로 인정된 기록 */
@@ -3161,6 +3277,7 @@ function vHome(){
   return `
   <div class="stack" style="gap:4px"><p class="eyebrow">${h(S.edition?S.edition.name:CUR.name)}</p>
     <h1 class="h1">${bi(nt(h(myNick()))+h(CUR.homeTitle), h(CUR.homeTitleEn||''))}</h1></div>
+  ${htabs('mine')}
   ${accAsk() && S.records.length>0 && !accLater('home') ? `<div class="notice small row between" id="accbar" style="gap:8px;align-items:center"><span>${BIL?'기록을 내 컬러저널에 남기려면 / To keep your records: ':'기록을 내 컬러저널에 남기려면 '}<a href="${homeHref()}account"><b>${btnL('아이디 만들기','Create ID')}</b></a></span><button type="button" class="link" data-acclater="home" aria-label="닫기" style="flex:none;padding:4px 6px">✕</button></div>` : ''}
   ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}</div>`:''}
   <div class="stats">
@@ -3310,7 +3427,7 @@ function vRecord(id){
     ${colorBlock(r.colors, noTool(r))}
     <dl><dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:bi('키링','Keyring')}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
     ${editing?vTextForm(r):''}
-    <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}${enLine('Turn off to keep this record private.')}</span></span></label>
+    <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.memberGallery?'체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}${enLine('Turn off to keep this record private.')}</span></span></label>
     ${editing?'':`<button type="button" class="btn main block" data-rback>${btnL('← 내 기록으로','← My Records')}</button>
     ${canEditText(r)?`<button class="btn light block" id="tedit">${btnL('✎ 고치기','✎ Edit')}</button>`:''}
     ${canDelete(r)?`<button type="button" class="link xs muted" id="rdel" style="align-self:center;font-size:13px;color:var(--ink3)">${btnL('이 기록 지우기','Delete This Record')}</button>`:''}`}
@@ -3847,7 +3964,7 @@ function vDraft(){
       <div class="field"><label for="sto">${biIn('들려줄 이야기','Story')} ${isMemory(d)?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto" class="input" maxlength="1000" placeholder="${h(isMemory(d)?CUR.storyPh:uq.story)}">${h(d.story)}</textarea>
       <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.${enLine('Tap the mic on your keyboard to dictate. Any language is fine.')}</span></div>
       <div class="card"><p class="small" style="margin:0 0 6px"><b>${biIn('자동으로 채운 것','Auto-filled')}</b></p><dl class="autodl"><dt>${biIn('분류','Category')}</dt><dd><span>${catL(d.category)}${d.sub?' · '+h(d.sub):''}</span>${fix('what')}</dd>${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:biIn('키링','Keyring')}</dt><dd><span>${noRing(d)?(CUR.tools?h(NO_TOOL):biIn('없음 (사진 한 장)','None (photo only)')):h(toolName(d.keyring, d.toolNote))}</span>${fix(CUR.ringFixed?(noRing(d)?'p2':'p1'):'ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${biIn(h(CUR.placeLabel),'Spot')}</dt><dd><span><span translate="no">${h(d.area)}</span> · ${d.lat?'지도 위치 있음':'지도 위치 없음'}</span>${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>${biIn('찍은 때','Time')}</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
-      <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}${enLine('The location is blurred to about 100 m on public maps.')}</span></span></label>
+      <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}${CUR.memberGallery?' 체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':''}${enLine('The location is blurred to about 100 m on public maps.')}</span></span></label>
       ${d.error?`<div class="err">${h(d.error)}</div>`:''}`;
     foot=`<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> ${btnL('올리는 중…','Uploading…')}${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?btnL('고쳐서 다시 내기','Resubmit'):btnL('제출하기','Submit'))}</button>`;
   }
