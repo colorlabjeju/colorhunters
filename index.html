@@ -340,6 +340,34 @@ body.recp #view{display:none}
 .cchips button[aria-pressed="true"]{color:#A6503F;font-weight:700}
 .cchips button[aria-pressed="true"] i{outline:3px solid #A6503F;outline-offset:2px}
 .cchips i.dash{display:flex;align-items:center;justify-content:center;border:1px dashed var(--ink3);background:transparent;font-style:normal;font-size:18px;color:var(--ink3)}
+/* 관리: 색 고치기(adminRecolor) */
+.btn.arb{min-height:34px;padding:2px 10px;font-size:13px}
+.ar-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media (max-width:860px){ .ar-grid{grid-template-columns:1fr} }
+.arph{position:relative;max-height:66vh;max-width:100%;margin:0 auto;cursor:crosshair;border-radius:10px;overflow:hidden;background:#eee}
+.arph img{display:block;width:100%;height:100%;object-fit:fill;user-select:none}
+.ar-lens::after{left:0;right:0;top:50%;width:auto;height:1px;margin:0;border:0;border-radius:0;background:rgba(255,255,255,.6);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.ar-lens i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.7)}
+.ar-lens::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.6);box-shadow:1px 0 0 rgba(0,0,0,.35)}
+.armk{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.75);pointer-events:none}
+.armkl{position:absolute;transform:translate(-50%,16px);background:#fff;color:#1b1f1d;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
+.arrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arrow2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.arsw{display:inline-flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.3}
+.arsw i{display:block;width:84px;height:40px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+.arcard{display:flex;align-items:flex-end;gap:10px}
+.arcard>:first-child{width:120px;flex:none}
+.arcrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px;border-radius:8px}
+.arcrow.on{background:#EEF3F4;outline:2px solid #23434F}
+.arcrow i{width:30px;height:30px;border-radius:6px;border:1px solid rgba(0,0,0,.12);flex:none}
+.arcrow .input{width:104px;font-family:ui-monospace,Menlo,monospace}
+.arstrip{display:flex;flex-wrap:wrap;gap:3px}
+.arstrip button{width:26px;height:38px;border:1px solid rgba(0,0,0,.12);border-radius:4px;padding:0;cursor:pointer}
+.arstrip button.off{outline:2px dashed var(--warn-ink,#9A5B00);outline-offset:1px}
+.adjn{font-size:12.5px;color:var(--ink3)}
+.adjn summary{cursor:pointer;display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:999px;list-style:none}
+.adjn summary::-webkit-details-marker{display:none}
+.adjo{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-width:260px}
 /* 관리: 색 다시 짚기 */
 .sheet-in.rp{max-width:1040px;width:100%}
 .rp-grid{display:flex;flex-direction:column;gap:16px}
@@ -1287,6 +1315,7 @@ const ED = {
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'꽃잎, 꽃술, 떨어진 꽃처럼 찍은 부분이나 그날의 느낌을 적어 주세요 / e.g. petals, stamens, a fallen flower, or how it felt',
+    adminRecolor:true,   /* 검수 상세에서 관리자가 대표색·구성 색을 고치고 빛을 맞춘다(openRecolor). 다른 미션의 검수 화면은 그대로 */
     tapMode:'swatch-lock',   /* ① 화면: 칸(스와치)은 한 번 고르면 고정, 그 뒤 탭은 대상만 옮긴다(vP1Lock). 다른 미션은 이 값이 없으면 예전 그대로 */
     askCategory:false, defaultCat:'꽃',   /* 기록하기에서 «무엇을 기록하나요?»를 묻지 않고 분류를 '꽃'으로 저장한다. 분류 칩·목록·카드의 분류 글도 숨긴다(예전 기록의 다른 분류는 상세에서만) */
     homeTitle:'님의 동백 기록', homeNote:'참여 장소마다 한 건 이상 남기면 스탬프가 찍혀요. 같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
@@ -2033,12 +2062,16 @@ function savedBand(out, ht){
 }
 const PICKED = '✓ 골랐어요', FROM_PREV = '이전 기록과 가까움';
 const calTag = (c, plain) => `<span class="tag" style="border:1px solid var(--line);background:transparent;border-radius:999px">${plain?'보정 없음 — 사진 그대로의 색':c&&c.calibrated?'보정됨':'보정 전'}</span>`;
+/* 운영진이 색을 고친 기록(colors.adj): 상세에만 작은 표시. 누르면 원래 색(colors.orig)도 보인다 */
+function adjNote(c){ if(!c || c.adj!==true) return ''; const o=c.orig||{}, pt=o.point && HEXOK.test(o.point.hex||'') ? o.point.hex.toUpperCase() : '', comp=(Array.isArray(o.comp)?o.comp:[]).filter(x=>x && HEXOK.test(x.hex||'')).slice(0,5);
+  return `<details class="adjn"><summary>${BIL?'색 보정됨 / Color adjusted':'색 보정됨'}</summary>${pt?`<div class="adjo"><span class="xs muted">${BIL?'원래 색 / Original':'원래 색'}</span><div class="cband" style="height:18px"><i style="flex:2;background:${h(pt)}"></i>${comp.map(x=>`<i style="flex:1;background:${h(x.hex)}"></i>`).join('')}</div><span class="xs muted">${h(pt)}</span></div>`:''}</details>`; }
 /* plain: 색 잣대 없이 찍은 기록(사진만) — 보정하지 않는다 */
 function colorBlock(c, plain){
   c=okColors(c); const cs=(c&&c.colors)||[]; if(!cs.length) return '';
   const pct=x=>x.share!=null?` · ${Math.round(x.share*100)}%`:'';
   return `<div class="cblock"><div class="row between"><b>${biIn('이 기록의 색','Colors of this record')}</b>${calTag(c, plain)}</div>
     ${colorBand(c, 44)}
+    ${adjNote(c)}
     <div class="clabs">${(()=>{ const accN=cs.filter((x,i)=>roleOf(x,i)==='accent').length; let a=0;   /* 포인트 색이 둘이면 «포인트 색 1 · 포인트 색 2» */
       return cs.map((x,i)=>{ const role=roleOf(x,i), nm=roleName(c, role)+(role==='accent'&&accN>1?' '+(++a):''); return `<span style="flex:${i?1:2}"><b>${nm}</b><br><span class="xs muted">${h(x.hex)}${role==='accent'?'':pct(x)}</span></span>`; }).join(''); })()}</div>
     <p class="xs muted">${plain?'색 잣대 없이 찍은 기록이라 보정하지 않아요. 사진 그대로의 색이에요.':c.calibrated?'키링에 견주어 보정한 색이에요.':'사진 그대로의 색이에요. 색 잣대 보정이 끝나면 «보정됨»으로 바뀌고 숫자가 조금 달라질 수 있어요.'}</p></div>`;
@@ -5053,16 +5086,16 @@ async function admLoad(){
 const editedAfterOk = r => r.status==='approved' && [r.text_edited_at, r.fields_edited_at].some(t=>t && (!r.reviewed_at || t > r.reviewed_at));
 async function admReview(){
   const A=S.adm; if(!(await admLoad())) return;
-  const c={pending:0,held:0,approved:0,rejected:0,edited:0,picked:0,flag:0}; A.list.forEach(r=>{ c[r.status]++; if(flagsOf(r).length) c.flag++; if(editedAfterOk(r)) c.edited++; if(r.public_pick) c.picked++; });
+  const c={pending:0,held:0,approved:0,rejected:0,edited:0,picked:0,flag:0,coloroff:0}; A.list.forEach(r=>{ c[r.status]++; if(arOff(r)) c.coloroff++; if(flagsOf(r).length) c.flag++; if(editedAfterOk(r)) c.edited++; if(r.public_pick) c.picked++; });
   const list=A.list.filter(admMatch);
   if(!A.sel || !list.find(r=>r.id===A.sel)) A.sel=list[0]?list[0].id:null;
   const many=A.view==='many', cur=many?null:A.list.find(r=>r.id===A.sel);
-  $('#admbody').innerHTML=`<div class="row between" style="margin-bottom:12px;gap:10px;align-items:flex-start"><div class="tabs">${[['flag','확인 필요'],['pending','확인 중'],['held','보완 요청'],['approved','인정'],['edited','인정 후 고침'],['picked','공개 선정'],['rejected','반려'],['all','전체']].filter(([k])=>(k!=='flag'||c.flag||A.filter==='flag')&&(k!=='edited'||c.edited)&&(k!=='picked'||picksByHand())).map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${A.filter===k}">${t} ${k==='all'?A.list.length:c[k]}</button>`).join('')}</div>
+  $('#admbody').innerHTML=`<div class="row between" style="margin-bottom:12px;gap:10px;align-items:flex-start"><div class="tabs">${[['flag','확인 필요'],['pending','확인 중'],['held','보완 요청'],['approved','인정'],['edited','인정 후 고침'],['picked','공개 선정'],['coloroff','색 확인'],['rejected','반려'],['all','전체']].filter(([k])=>(k!=='coloroff'||arOn(A.ed))&&(k!=='flag'||c.flag||A.filter==='flag')&&(k!=='edited'||c.edited)&&(k!=='picked'||picksByHand())).map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${A.filter===k}">${t} ${k==='all'?A.list.length:c[k]}</button>`).join('')}</div>
      <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-aview="one" aria-pressed="${!many}">한 건씩</button><button type="button" data-aview="many" aria-pressed="${many}">여러 건</button></div></div>
    ${ED[A.ed].tools && A.list.length ? (()=>{ const n=A.list.filter(noTool).length; return `<p class="small muted" style="margin:0 0 10px">사진만(색 잣대 없이) <b>${n}건</b> (전체 ${A.list.length}건의 ${Math.round(n/A.list.length*100)}%)${n/A.list.length>=0.3?' — 많아졌어요. 색 잣대를 함께 찍도록 다시 안내해 주세요.':''}</p>`; })() : ''}
    ${A.list.some(needsFill)?`<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span>미리보기나 색이 없는 기록이 <b>${A.list.filter(needsFill).length}건</b> 있어요. 예전 기록은 짚은 곳이 없어 사진 가운데에서 색을 뽑아요.</span><button class="btn light" id="fillall">미리보기·색 채우기</button></div>`:''}
    ${many?admManyHtml(list):''}
-   <div class="adm"${many?' hidden':''}><div class="qlist">${list.length&&!many?list.map(r=>`<button class="qitem" data-sel="${h(r.id)}" aria-current="${r.id===A.sel}"><div class="th" data-qt="${h(r.id)}"></div><div style="min-width:0"><b>${h(r.local_name||r.color_name)}</b><br><span class="xs muted">${h(A.authors[r.author]||'?')} · ${h(r.category)} · ${h(r.area||'')}</span></div><div>${tag(r.status)}${r.public_pick&&picksByHand()?' <span class="tag ok">공개</span>':''}<br><span class="xs muted">${fmt(r.created_at)}</span></div></button>`).join(''):'<div class="card muted">해당하는 기록이 없어요.</div>'}</div>
+   <div class="adm"${many?' hidden':''}><div class="qlist">${list.length&&!many?list.map(r=>`<button class="qitem" data-sel="${h(r.id)}" aria-current="${r.id===A.sel}"><div class="th" data-qt="${h(r.id)}"></div><div style="min-width:0"><b>${h(r.local_name||r.color_name)}</b><br><span class="xs muted">${h(A.authors[r.author]||'?')} · ${h(r.category)} · ${h(r.area||'')}</span></div><div>${tag(r.status)}${r.public_pick&&picksByHand()?' <span class="tag ok">공개</span>':''}${arOff(r)?' <span class="tag warn">색 확인</span>':''}<br><span class="xs muted">${fmt(r.created_at)}</span></div></button>`).join(''):'<div class="card muted">해당하는 기록이 없어요.</div>'}</div>
    <div>${cur?admDetail(cur):''}</div></div>`;
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ A.filter=b.dataset.f; A.sel=null; admReview(); });
   document.querySelectorAll('[data-aview]').forEach(b=>b.onclick=()=>{ A.view=b.dataset.aview; admReview(); });
@@ -5080,7 +5113,7 @@ async function admReview(){
 }
 /* 초대형 미션(울릉)은 운영진이 바깥에 내보낼 기록을 손으로 고른다. 누구나 참여하는 미션은 인정 + 공개 동의면 자동 */
 const picksByHand = () => ED[S.adm.ed].mode==='invite';
-const admMatch = r => { const f=S.adm.filter; return f==='all' || (f==='flag' ? flagsOf(r).length>0 : (f==='edited' ? editedAfterOk(r) : f==='picked' ? !!r.public_pick : r.status===f)); };
+const admMatch = r => { const f=S.adm.filter; return f==='all' || (f==='flag' ? flagsOf(r).length>0 : f==='coloroff' ? arOff(r) : (f==='edited' ? editedAfterOk(r) : f==='picked' ? !!r.public_pick : r.status===f)); };
 /* 미리보기·색 채우기 — 미리보기와 색이 생기기 전에 올라온 기록을 운영진이 채운다.
    짚은 곳이 있으면 ① 사진의 그 자리, 없으면(예전 기록) 키링이 없는 ② 사진의 가운데에서 색을 뽑는다.
    미리보기 파일은 운영진 자기 폴더에 올린다(다른 사람 폴더에는 올릴 수 없음). 원래 사진·글은 건드리지 않는다. */
@@ -5278,6 +5311,195 @@ function admCatField(r){
   return `<select id="acat" class="input" style="min-height:36px;padding:4px 8px;width:auto" aria-label="분류 바꾸기">${list.map(v=>`<option value="${h(v)}" ${v===r.category?'selected':''}>${h(v)}</option>`).join('')}</select>`
     + (sd ? ` <label class="small" style="white-space:nowrap"><input type="checkbox" id="asub" ${subOf(r)?'checked':''}> ${h(sd.v)}</label>` : '');
 }
+/* ================= 관리자 색 고치기 (ED.*.adminRecolor인 미션만) =================
+   검수 상세의 «색» 줄에서 대표색·구성 색을 고치고, 키링 흰 칸으로 빛을 맞춘다. 검수 상태(인정·보완·반려)는 건드리지 않는다.
+   쓰기는 서버 함수 admin_recolor(관리자 여부를 함수 안에서 다시 확인)로만 — 원래 값(colors.orig)과 고친 내역(colors.edits)은 서버가 남긴다 */
+const arOn = ed => !!(ED[ed] && ED[ed].adminRecolor);
+const AR = {shade:[1.10, 1.00, 0.86], brightD:15, brightH:20, yellowH:[60,105], yellowC:25, hue:[330,30], white:85};
+const arLin = v => { v/=255; return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+const arEnc = v => { v=Math.max(0, Math.min(1, v)); return Math.round(255*(v<=0.0031308 ? v*12.92 : 1.055*Math.pow(v, 1/2.4)-0.055)); };
+const arHex = rgb => '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+const arHexLin = hex => { const n=parseInt(hex.slice(1),16); return [n>>16&255, n>>8&255, n&255].map(arLin); };
+const arLch = lab => { let hh=Math.atan2(lab[2], lab[1])*180/Math.PI; if(hh<0) hh+=360; return [lab[0], Math.hypot(lab[1], lab[2]), hh]; };
+const arHueGap = (a, b) => { const d=Math.abs(a-b)%360; return d>180 ? 360-d : d; };
+/* 선형 RGB → 보정 → {hex, lab}. gain: 사진 맞추기 배율(있으면 그늘 보정은 쓰지 않는다) · shade: 그늘→햇빛 · ev: 노출 단. 넘치면 색상을 지키며 줄인다 */
+function arOut(lin, o){ o=o||{}; let c=lin.slice();
+  if(o.gain) c=c.map((v,i)=>v*o.gain[i]); else if(o.shade) c=c.map((v,i)=>v*AR.shade[i]);
+  if(o.ev) c=c.map(v=>v*Math.pow(2, o.ev));
+  const m=Math.max(...c); if(m>1) c=c.map(v=>v/m);
+  const rgb=c.map(arEnc); return {hex:arHex(rgb), lab:rgb2lab(...rgb).map(r1)}; }
+/* 짚은 점 둘레 n×n(3 또는 7) 픽셀의 평균(선형 RGB) */
+function arBox(img, pt, n){ const {data, width:W, height:H}=img, cx=Math.round(pt.x*(W-1)), cy=Math.round(pt.y*(H-1)), k=(n-1)/2, s=[0,0,0]; let c=0;
+  for(let y=cy-k; y<=cy+k; y++) for(let x=cx-k; x<=cx+k; x++){ if(x<0||y<0||x>=W||y>=H) continue; const i=(y*W+x)*4; s[0]+=arLin(data[i]); s[1]+=arLin(data[i+1]); s[2]+=arLin(data[i+2]); c++; }
+  return s.map(v=>v/Math.max(1,c)); }
+/* 밝은 쪽 고르기: 지름 15px 안에서 짚은 색과 색상 차이 20° 안인 점만, 밝기 위쪽 20%에서 가장 밝은 2%(반사)를 뺀 평균 */
+function arBright(img, pt, base){ const {data, width:W, height:H}=img, cx=Math.round(pt.x*(W-1)), cy=Math.round(pt.y*(H-1)), R=AR.brightD/2, h0=arLch(rgb2lab(...base.map(arEnc)))[2], list=[];
+  for(let y=Math.floor(cy-R); y<=Math.ceil(cy+R); y++) for(let x=Math.floor(cx-R); x<=Math.ceil(cx+R); x++){ if(x<0||y<0||x>=W||y>=H || (x-cx)*(x-cx)+(y-cy)*(y-cy)>R*R) continue;
+    const i=(y*W+x)*4, lab=rgb2lab(data[i], data[i+1], data[i+2]); if(arHueGap(arLch(lab)[2], h0)<=AR.brightH) list.push([lab[0], arLin(data[i]), arLin(data[i+1]), arLin(data[i+2])]); }
+  if(list.length<5) return null; list.sort((a,b)=>a[0]-b[0]);
+  const lo=Math.floor(list.length*0.80), hi=Math.max(lo+1, Math.floor(list.length*0.98)), part=list.slice(lo, hi);
+  return [1,2,3].map(k=>part.reduce((t,p)=>t+p[k], 0)/part.length); }
+/* 사진 맞추기: 흰 칸(또는 흰색·회색이어야 할 곳)이 무채색이 되는 채널별 배율. 밝기는 그대로 둔다 */
+function arGain(lin){ const Y=0.2126*lin[0]+0.7152*lin[1]+0.0722*lin[2]; return lin.map(v=>Math.round(Math.max(0.2, Math.min(5, Y/Math.max(v, 1e-4)))*10000)/10000); }
+function arGainImg(img, gain){ const out=new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), d=out.data, lut=gain.map(g=>{ const t=new Uint8Array(256); for(let v=0; v<256; v++) t[v]=arEnc(arLin(v)*g); return t; });
+  for(let i=0; i<d.length; i+=4){ d[i]=lut[0][d[i]]; d[i+1]=lut[1][d[i+1]]; d[i+2]=lut[2][d[i+2]]; } return out; }
+/* 동백색 범위(빨강~분홍: h 330°~30°, 또는 L*>85인 흰 동백) 밖인가 */
+const arOff = r => { if(!arOn(r.edition) || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
+const arYellow = lab => { const [,C,hh]=arLch(lab); return C>=AR.yellowC && hh>=AR.yellowH[0] && hh<=AR.yellowH[1]; };
+const arComp = c => ((c && Array.isArray(c.comp)) ? c.comp : []).filter(x=>x && HEXOK.test(x.hex||''));
+const arBtns = r => { const c=r.colors||{}, b=(id, t, on)=>on ? ` <button class="btn light arb" id="${id}">${t}</button>` : '';
+  return b('arpoint','대표색 고치기', !!(r.photo1_path||r.photo2_path)) + b('arcal','사진 맞추기', !!(r.photo1_path||r.photo2_path)) + b('arcomp','구성 색 편집', true) + b('arrevert','원래 색으로', !!c.orig)
+    + (c.adj ? ` <span class="xs muted">· 색 보정됨${Array.isArray(c.edits)&&c.edits.length?` (${c.edits.length}번, ${fmt(c.edits[c.edits.length-1].at)})`:''}</span>` : ''); };
+/* 저장: 서버 함수만 부른다. 돌려받은 colors로 화면의 기록을 바꾸고, 공개 화면이 다시 받도록 화면 쪽 캐시를 비운다 */
+async function arSave(r, body){
+  const {data, error}=await sb.rpc('admin_recolor', Object.assign({p_record:r.id, p_point:null, p_comp:null, p_cal:null, p_method:null}, body));
+  if(error) throw error; if(!data || !Array.isArray(data.colors)) throw new Error('bad response');
+  r.colors=data; S.gallery={}; S.uw=null; if(S.adm) S.adm.pal=null; return data; }
+const arErr = e => /not allowed/.test((e&&e.message)||'') ? '관리자만 색을 고칠 수 있어요.' : '저장하지 못했어요. 잠시 뒤 다시 해 주세요.';
+async function arRevert(r){
+  if(!confirm('이 기록의 색을 처음 올라온 값으로 되돌릴까요?\n대표색·구성 색·사진 맞추기 보정이 모두 원래대로 돌아가요. (고친 내역은 남아요)')) return;
+  try{ await arSave(r, {p_kind:'revert'}); toast('원래 색으로 되돌렸어요'); admReview(); }catch(e){ toast(arErr(e)); } }
+/* 저장 후 다음: 지금 목록에서 이 기록 다음의 «확인 중», 없으면 전체에서 첫 «확인 중» */
+function arNext(r){ const A=S.adm, cur=A.list.filter(admMatch), i=cur.findIndex(x=>x.id===r.id);
+  let n=cur.slice(i+1).find(x=>x.status==='pending'); if(!n){ n=A.list.find(x=>x.status==='pending' && x.id!==r.id); if(n) A.filter='pending'; }
+  if(!n){ toast('«확인 중» 기록이 더 없어요'); admReview(); return; }
+  A.sel=n.id; A.memo=''; A.reasons=[]; admReview().then(()=>openRecolor(n, 'point')); }
+async function openRecolor(r, tab){
+  const cfg=ED[r.edition]||CUR, old=r.colors||{}, m0=(Array.isArray(old.colors) && old.colors[0])||{}, has={1:!!r.photo1_path, 2:!!r.photo2_path};
+  if(!HEXOK.test(m0.hex||'')){ toast('이 기록에는 고칠 색이 아직 없어요'); return; }
+  const cal0=(old.cal && Array.isArray(old.cal.gain) && old.cal.gain.length===3) ? old.cal.gain : null, comp0=arComp(old).map(x=>({hex:x.hex.toUpperCase(), lab:x.lab, share:x.share}));
+  const q={tab:tab||'point', n: tab==='cal' ? (has[1]?1:2) : (has[2]?2:1), ph:{}, busy:false,
+    size:7, bright:false, ev:0, shade:false, tap:null, via:'tap', hexIn:'',
+    gain:null, calPt:null, calOut:null,
+    comp:comp0.map(x=>Object.assign({}, x)), compMax:comp0.length+2, compPick:-1, compDirty:false};
+  const d=document.createElement('div'); d.className='sheet'; d.dataset.ar='1';
+  d.innerHTML=`<div class="sheet-in rp ar" role="dialog" aria-modal="true" aria-label="색 고치기"><p class="small muted"><span class="spinner"></span> 원래 사진을 받는 중…</p></div>`;
+  document.body.appendChild(d);
+  const box=d.querySelector('.sheet-in');
+  const close=()=>{ d.remove(); Object.values(q.ph).forEach(p=>{ if(p.url) URL.revokeObjectURL(p.url); }); document.removeEventListener('keydown', onKey); };
+  const load=async n=>{ if(q.ph[n]) return q.ph[n]; const u=await admUrl(r[`photo${n}_path`]); const blob=await (await fetch(u)).blob();
+    return (q.ph[n]={blob, url:URL.createObjectURL(blob), px:await previewPixels(blob, ZOOM.hi)}); };
+  const sw=(hex, t)=>`<span class="arsw"><i style="background:${h(hex||'transparent')}"></i><b>${t}</b><span class="xs muted">${h(hex||'—')}</span></span>`;
+  /* 대표색 후보: 짚은 그대로(raw)와 보정 뒤(out) */
+  const cand=()=>{ if(q.via==='hex'){ const o={hex:q.hexIn.toUpperCase(), lab:hexLab(q.hexIn).map(r1)}; return {raw:o, out:o}; }
+    if(!q.tap) return null; const p=q.ph[q.tap.n]; if(!p) return null;
+    const base=arBox(p.px, q.tap, q.size), lin=(q.bright && arBright(p.px, q.tap, base)) || base;
+    return {raw:arOut(base), out:arOut(lin, {gain:cal0, shade:q.shade, ev:q.ev})}; };
+  const newColors=(pt, comp, calib)=>{ const c=JSON.parse(JSON.stringify(old)); if(pt) c.colors[0]=Object.assign({}, c.colors[0], {role:'main'}, pt); if(comp) c.comp=comp; if(calib) c.calibrated=true; return c; };
+  const prevPoint=()=>{ const c=cand(); if(!c) return `<p class="small muted" style="margin:0">사진을 눌러 새 대표색을 짚어 주세요. (① 사진을 누르면 키링 칸 색에서 골라요)</p>`;
+    const de=deltaE00(c.raw.lab, c.out.lab), nc=newColors({hex:c.out.hex, lab:c.out.lab});
+    return `<div class="arrow2">${sw(m0.hex, '지금')}<span aria-hidden="true">→</span>${sw(c.out.hex, '새 색')}</div>
+      <div class="arrow2">${sw(c.raw.hex, '짚은 그대로')}<span aria-hidden="true">→</span>${sw(c.out.hex, '보정 후')}<span class="xs muted">ΔE00 ${de.toFixed(1)}</span></div>
+      <div class="arcard">${compTile(nc, '')}<span class="xs muted">대표색 판 카드 미리보기</span></div>`; };
+  const draw=async ()=>{
+    let p; try{ p=await load(q.n); }catch(e){ toast('사진을 받지 못했어요. 다시 눌러 주세요.'); close(); return; }
+    if(!document.body.contains(d)) return;
+    const tabs=[['point','대표색 고치기'],['cal','사진 맞추기'],['comp','구성 색 편집']];
+    const mark=(v, t)=>v ? `<span class="armk" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%"></span><span class="armkl" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%">${t}</span>` : '';
+    const marks = q.tab==='point' ? (q.tap && q.tap.n===q.n ? mark(q.tap, '대표색') : '') : q.tab==='cal' ? (q.calPt && q.calPt.n===q.n ? mark(q.calPt, '흰 칸') : '') : '';
+    let side='';
+    if(q.tab==='point'){
+      side=`<div class="arrow"><span class="small"><b>짚는 크기</b></span><div class="seg" role="group" aria-label="짚는 크기">${[[3,'작게 3×3'],[7,'보통 7×7']].map(([v,t])=>`<button type="button" data-arsize="${v}" aria-pressed="${q.size===v}">${t}</button>`).join('')}</div></div>
+        <div class="arrow"><button type="button" class="chip" data-arbright aria-pressed="${q.bright}">밝은 쪽 고르기</button><button type="button" class="chip" data-arshade aria-pressed="${q.shade && !cal0}" ${cal0?'disabled':''}>그늘 → 햇빛</button>${cal0?'<span class="xs muted">사진 맞추기 보정을 쓰는 중</span>':''}</div>
+        <label class="arrow small"><b>노출</b><input type="range" id="arev" min="-1" max="2" step="0.25" value="${q.ev}" style="flex:1"><span id="arevv" class="xs muted" style="min-width:44px;text-align:right">${q.ev>0?'+':''}${q.ev}단</span></label>
+        <div class="arrow"><label class="small" for="arhex"><b>HEX로 넣기</b></label><input id="arhex" class="input sm" maxlength="7" placeholder="#D6336C" value="${h(q.hexIn)}" style="width:110px;font-family:ui-monospace,Menlo,monospace">${old.ref && HEXOK.test(old.ref.hex||'')?`<button type="button" class="chip" data-arref="${h(old.ref.hex)}"><i style="display:inline-block;width:14px;height:14px;vertical-align:-2px;border-radius:3px;background:${h(old.ref.hex)}"></i> 참여자가 고른 칸</button>`:''}</div>
+        <div id="arprev" class="stack" style="gap:10px">${prevPoint()}</div>`;
+    } else if(q.tab==='cal'){
+      const o=q.calOut;
+      side=`<p class="small" style="margin:0">${has[1] ? (q.n===1 ? '① 사진에서 <b>키링의 흰 칸</b>을 눌러 주세요.' : '키링이 있는 ① 사진으로 바꿔 흰 칸을 눌러 주세요.') : '키링 없이 찍은 기록이에요. ② 사진에서 <b>흰색·회색이어야 할 곳</b>을 눌러 주세요.'} 그 자리가 무채색이 되도록 빛을 맞추고, 대표색과 구성 색을 다시 계산해요.</p>
+        ${cal0?`<p class="xs muted" style="margin:0">지금 보정 값: ${cal0.map(v=>v.toFixed(3)).join(' · ')}</p>`:''}
+        ${q.gain?`<p class="xs muted" style="margin:0">새 보정 값(R·G·B 배율): ${q.gain.map(v=>v.toFixed(3)).join(' · ')}</p>`:''}
+        ${o?`<div class="stack" style="gap:6px"><span class="xs muted">보정 전</span>${compBand(old, 22)}<span class="xs muted">보정 후 — «보정됨»</span>${compBand(newColors(o.point, o.comp, true), 22)}
+          <div class="arrow2">${sw(m0.hex, '지금')}<span aria-hidden="true">→</span>${sw(o.point.hex, '보정 후')}<span class="xs muted">ΔE00 ${deltaE00(hexLab(m0.hex), o.point.lab).toFixed(1)}</span></div></div>`:(q.gain?'<p class="small muted"><span class="spinner"></span> 색을 다시 계산하는 중…</p>':'')}`;
+    } else {
+      side=`<p class="small muted" style="margin:0">칸을 고친 뒤 저장해요. «짚기»를 누르고 사진을 누르면 그 칸이 그 자리 색으로 바뀌어요. 최대 ${q.compMax}칸.</p>
+        <div class="stack" style="gap:6px">${q.comp.map((c,i)=>`<div class="arcrow${q.compPick===i?' on':''}"><i style="background:${h(c.hex)}"></i><input class="input sm" data-archex="${i}" maxlength="7" value="${h(c.hex)}">
+          <button type="button" class="chip" data-arcpick="${i}" aria-pressed="${q.compPick===i}">짚기</button><button type="button" class="chip" data-arcmv="${i}:-1" ${i?'':'disabled'} aria-label="위로">↑</button><button type="button" class="chip" data-arcmv="${i}:1" ${i<q.comp.length-1?'':'disabled'} aria-label="아래로">↓</button><button type="button" class="chip" data-arcdel="${i}">지우기</button></div>`).join('')||'<span class="small muted">구성 색이 없어요.</span>'}</div>
+        <button type="button" class="btn light arb" data-arcadd ${q.comp.length<q.compMax?'':'disabled'} style="align-self:flex-start">＋ 칸 추가</button>
+        ${q.comp.length?`<div class="cband" style="height:22px">${q.comp.map(c=>`<i style="flex:${Math.max(.04, +c.share||.1)};background:${h(c.hex)}"></i>`).join('')}</div>`:''}`;
+    }
+    const can = q.tab==='point' ? !!cand() : q.tab==='cal' ? !!q.calOut : q.compDirty;
+    box.innerHTML=`<div class="row between"><h2 class="h2">색 고치기 <span class="small muted" style="font-weight:400">«${h(r.local_name||r.color_name)}»</span></h2><button class="link" data-close>닫기 ✕</button></div>
+      <div class="tabs">${tabs.map(([k,t])=>`<button type="button" class="chip" data-artab="${k}" aria-pressed="${q.tab===k}">${t}</button>`).join('')}</div>
+      <div class="ar-grid">
+        <div class="stack" style="gap:8px;min-width:0">
+          ${has[1]&&has[2]?`<div class="seg" role="group" aria-label="사진 고르기">${[1,2].map(n=>`<button type="button" data-arn="${n}" aria-pressed="${q.n===n}">${h(n===1?badge1(r, cfg):badge2(r, cfg))}</button>`).join('')}</div>`:''}
+          <div class="arph" id="arph" style="aspect-ratio:${p.px.width}/${p.px.height}"><img src="${h(p.url)}" alt="" draggable="false">${marks}<span class="rp-lens ar-lens" id="arlens" hidden><i></i></span></div>
+        </div>
+        <div class="stack" style="gap:12px;min-width:0">${side}
+          <div class="row" style="gap:8px;margin-top:auto"><button class="btn main" id="arsave" ${can&&!q.busy?'':'disabled'}>저장</button>${q.tab==='point'?`<button class="btn light" id="arsavenext" ${can&&!q.busy?'':'disabled'}>저장 후 다음 기록 →</button>`:''}<button class="btn light" data-close>취소</button></div>
+          ${q.tab==='point'?'<p class="xs muted" style="margin:0">Enter 저장 · → 저장 후 다음 · Esc 취소</p>':''}
+        </div>
+      </div>`;
+    const ph=$('#arph'), lens=$('#arlens'), cross=lens.querySelector('i'), Z=4;
+    ph.onmousemove=e=>{ const rc=ph.getBoundingClientRect(), x=e.clientX-rc.left, y=e.clientY-rc.top, L=132; lens.hidden=false;
+      lens.style.left=x+'px'; lens.style.top=(y<L+20 ? y+L/2+24 : y-L/2-24)+'px'; lens.style.backgroundImage=`url("${p.url}")`;
+      lens.style.backgroundSize=`${rc.width*Z}px ${rc.height*Z}px`; lens.style.backgroundPosition=`${-(x*Z-L/2)}px ${-(y*Z-L/2)}px`;
+      const n=q.tab==='point' ? q.size : 7, s=Math.max(4, n*Z*rc.width/p.px.width); cross.style.width=cross.style.height=s+'px'; };
+    ph.onmouseleave=()=>{ lens.hidden=true; };
+    ph.onclick=async e=>{ const rc=ph.getBoundingClientRect(), pt={x:(e.clientX-rc.left)/rc.width, y:(e.clientY-rc.top)/rc.height, n:q.n}; if(!inPt(pt)) return;
+      if(q.tab==='point'){ q.tap=pt; q.via = q.n===1 && has[2] ? 'swatch' : 'tap'; q.hexIn=''; draw(); }
+      else if(q.tab==='cal'){ q.calPt=pt; q.gain=arGain(arBox(p.px, pt, 7)); q.calOut=null; draw(); q.calOut=await calc(q.gain).catch(()=>null); if(!q.calOut) toast('색을 다시 계산하지 못했어요'); draw(); }
+      else if(q.compPick>=0 && q.comp[q.compPick]){ const o=arOut(arBox(p.px, pt, 7), {gain:cal0}); Object.assign(q.comp[q.compPick], {hex:o.hex, lab:o.lab}); q.compDirty=true; q.compPick=-1; draw(); } };
+  };
+  /* 보정 값으로 대표색(짚은 자리가 있으면 그 자리에서)과 구성 색(② 사진의 틀 안)을 다시 계산한다 */
+  const calc=async gain=>{ const src=m0, rel=gain.map((g,i)=>g/(cal0?cal0[i]:1)); let point;   /* rel: 사진 없이 지금 값에서 바꿀 때 — 이미 보정된 값이면 예전 보정을 되돌린 뒤 새 보정 */
+    const pn = src.photo===2 ? 2 : 1;
+    if(okXY(src) && has[pn]){ const p=await load(pn); point=arOut(arBox(p.px, src, 7), {gain}); } else point=arOut(arHexLin(src.hex), {gain:rel});
+    let comp; if(has[2]){ const p2=await load(2); comp=compColors(cropPixels(arGainImg(await previewPixels(p2.blob), gain), okCrop(r.photo2_crop))); }
+    else comp=comp0.map(x=>Object.assign({share:x.share}, arOut(arHexLin(x.hex), {gain:rel})));
+    return {point, comp}; };
+  const save=async next=>{ if(q.busy) return; let body;
+    if(q.tab==='point'){ const c=cand(); if(!c) return; const meth=Object.assign({via:q.via}, q.via==='hex' ? {} : {size:String(q.size), bright:!!q.bright, ev:q.ev, shade:!!(q.shade && !cal0)});
+      const pt=Object.assign({hex:c.out.hex, lab:c.out.lab}, q.via==='hex' ? {} : {x:+q.tap.x.toFixed(4), y:+q.tap.y.toFixed(4), photo:q.tap.n});
+      if(arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
+        if(ans==='comp'){ const comp=comp0.concat([{hex:c.out.hex, lab:c.out.lab, share:0.05}]); body={p_kind:'comp', p_comp:arNorm(comp), p_method:meth}; } }
+      if(!body) body={p_kind:'point', p_point:pt, p_method:meth};
+    } else if(q.tab==='cal'){ if(!q.calOut) return; body={p_kind:'cal', p_cal:{gain:q.gain}, p_point:{hex:q.calOut.point.hex, lab:q.calOut.point.lab}, p_comp:q.calOut.comp, p_method:{via:'tap', photo:q.calPt.n}}; }
+    else { if(!q.compDirty) return; body={p_kind:'comp', p_comp:arNorm(q.comp), p_method:{via:'edit'}}; }
+    q.busy=true; const b=$('#arsave'); if(b){ b.disabled=true; b.textContent='저장 중…'; }
+    try{ await arSave(r, body); close(); toast('색을 고쳤어요'); if(next) arNext(r); else admReview(); }
+    catch(e){ q.busy=false; toast(arErr(e)); draw(); } };
+  const onKey=e=>{ if(!document.body.contains(d)){ document.removeEventListener('keydown', onKey); return; } if(document.querySelector('.sheet[data-arask]')) return;
+    if(e.key==='Escape'){ e.preventDefault(); close(); return; }
+    if(q.tab!=='point' || e.target.closest('input,textarea,select')) return;
+    if(e.key==='Enter'){ e.preventDefault(); save(false); } else if(e.key==='ArrowRight'){ e.preventDefault(); save(true); } };
+  document.addEventListener('keydown', onKey);
+  d.addEventListener('click', e=>{ const t=e.target;
+    if(t===d || t.closest('[data-close]')){ close(); return; }
+    let b;
+    if((b=t.closest('[data-artab]'))){ q.tab=b.dataset.artab; q.compPick=-1; if(q.tab==='cal') q.n=has[1]?1:2; else if(q.tab==='point' && has[2]) q.n=2; draw(); }
+    else if((b=t.closest('[data-arn]'))){ q.n=+b.dataset.arn; draw(); }
+    else if((b=t.closest('[data-arsize]'))){ q.size=+b.dataset.arsize; draw(); }
+    else if(t.closest('[data-arbright]')){ q.bright=!q.bright; draw(); }
+    else if(t.closest('[data-arshade]')){ if(!cal0){ q.shade=!q.shade; draw(); } }
+    else if((b=t.closest('[data-arref]'))){ q.via='hex'; q.hexIn=b.dataset.arref; q.tap=null; draw(); }
+    else if((b=t.closest('[data-arcpick]'))){ const i=+b.dataset.arcpick; q.compPick = q.compPick===i ? -1 : i; draw(); }
+    else if((b=t.closest('[data-arcmv]'))){ const [i,k]=b.dataset.arcmv.split(':').map(Number), j=i+k; if(q.comp[j]){ [q.comp[i], q.comp[j]]=[q.comp[j], q.comp[i]]; q.compDirty=true; q.compPick=-1; draw(); } }
+    else if((b=t.closest('[data-arcdel]'))){ q.comp.splice(+b.dataset.arcdel, 1); q.compDirty=true; q.compPick=-1; draw(); }
+    else if(t.closest('[data-arcadd]')){ if(q.comp.length<q.compMax){ q.comp.push({hex:m0.hex.toUpperCase(), lab:hexLab(m0.hex).map(r1), share:0.05}); q.compPick=q.comp.length-1; q.compDirty=true; draw(); } }
+    else if(t.id==='arsave') save(false);
+    else if(t.id==='arsavenext') save(true); });
+  d.addEventListener('input', e=>{ const t=e.target;
+    if(t.id==='arev'){ q.ev=+t.value; $('#arevv').textContent=`${q.ev>0?'+':''}${q.ev}단`; const pv=$('#arprev'); if(pv) pv.innerHTML=prevPoint(); }
+    else if(t.id==='arhex'){ let v=t.value.trim(); if(v && v[0]!=='#') v='#'+v; if(HEXOK.test(v)){ q.via='hex'; q.hexIn=v; q.tap=null; const pv=$('#arprev'); if(pv) pv.innerHTML=prevPoint(); ['#arsave','#arsavenext'].forEach(s=>{ const x=$(s); if(x) x.disabled=false; }); } }
+    else if(t.dataset.archex!=null){ let v=t.value.trim(); if(v && v[0]!=='#') v='#'+v; const c=q.comp[+t.dataset.archex]; if(c && HEXOK.test(v)){ c.hex=v.toUpperCase(); c.lab=hexLab(v).map(r1); q.compDirty=true; const sw0=t.previousElementSibling; if(sw0) sw0.style.background=c.hex; const sv=$('#arsave'); if(sv) sv.disabled=false; } } });
+  draw();
+}
+/* 구성 색의 넓이를 합 1로 맞춘다 */
+const arNorm = list => { const t=list.reduce((s,c)=>s+Math.max(0.01, +c.share||0.05), 0)||1; return list.map(c=>({hex:c.hex.toUpperCase(), lab:c.lab||hexLab(c.hex).map(r1), share:Math.round(Math.max(0.01, +c.share||0.05)/t*1000)/1000})); };
+/* 노랑(꽃술) 계열을 대표색으로 저장하려 할 때 */
+function arAskYellow(){ return new Promise(res=>{ const d=document.createElement('div'); d.className='sheet'; d.dataset.arask='1';
+  d.innerHTML=`<div class="sheet-in" role="alertdialog" aria-modal="true" style="max-width:420px"><p style="margin:0"><b>대표색은 꽃잎 색을 권해요. 구성 색으로 넣을까요?</b></p><p class="small muted" style="margin:0">지금 고른 색은 노랑(꽃술) 계열이에요.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn main" data-a="comp">구성 색에 넣기</button><button class="btn light" data-a="point">그래도 대표색으로</button><button class="btn light" data-a="">취소</button></div></div>`;
+  d.addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if(e.target===d){ d.remove(); res(''); } else if(b){ d.remove(); res(b.dataset.a); } });
+  document.body.appendChild(d); }); }
+/* 팔레트 탭 맨 위: 대표색을 색상순 한 줄로. 누르면 그 기록의 대표색 고치기로 */
+function arStrip(list){ const it=list.map(r=>({r, hex:admPoint(r)})).filter(x=>x.hex).map(x=>Object.assign(x, {lch:arLch(hexLab(x.hex))})).sort((a,b)=>((a.lch[2]+30)%360)-((b.lch[2]+30)%360) || a.lch[0]-b.lch[0]);
+  if(!it.length) return ''; const off=it.filter(x=>arOff(x.r)).length;
+  return `<div class="card stack" style="gap:8px;margin-bottom:12px"><p class="small" style="margin:0"><b>대표색 색상순 ${it.length}</b>${off?` · <span style="color:var(--warn-ink)">색 확인 ${off}</span> (점선 테두리)`:''} <span class="muted">— 튀는 색을 누르면 바로 고치기로 가요</span></p>
+    <div class="arstrip">${it.map(x=>`<button type="button" data-arpal="${h(x.r.id)}" class="${arOff(x.r)?'off':''}" style="background:${x.hex}" title="${h(admName(x.r))} ${x.hex}" aria-label="${h(admName(x.r))} ${x.hex}"></button>`).join('')}</div></div>`; }
+function arStripBind(){ document.querySelectorAll('[data-arpal]').forEach(b=>b.onclick=()=>{ const r=S.adm.list.find(x=>x.id===b.dataset.arpal); if(!r) return; admOpenInReview(r.id); openRecolor(r, 'point'); }); }
 const A_ED = () => S.adm.ed;
 function admDetail(r){
   const A=S.adm;
@@ -5294,7 +5516,7 @@ function admDetail(r){
     ${cmtOn(ED[A.ed])?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
       <dt>찍은 때</dt><dd>${admWhen(r)}</dd><dt>${h(usageQ(ED[A.ed], r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd><dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story||'—')}</dd>
-      <dt>색</dt><dd>${okColors(r.colors)?`${colorBand(r.colors, 18)}<span class="xs muted">${okColors(r.colors).colors.map(x=>h(x.hex)).join(' · ')} · ${noTool(r)?'보정 없음(사진만)':r.colors.calibrated?'보정됨':'보정 전'}${r.colors.at==='center'?' · 사진 가운데 기준':''}</span>`:'없음'}${needsFill(r)?` <button class="btn light" id="fillone" style="min-height:34px;padding:2px 10px;font-size:13px">미리보기·색 채우기</button>`:''}${r.photo2_path?` <button class="btn light" id="admcrop" style="min-height:34px;padding:2px 10px;font-size:13px">사진 맞추기</button>`:''}${(r.photo1_path||r.photo2_path)?` <button class="btn light" id="repick" style="min-height:34px;padding:2px 10px;font-size:13px">색 다시 짚기</button>`:''}${r.colors&&r.colors.prev?` <span class="xs muted">· 운영진이 다시 짚음 ${fmt(r.colors.prev.at)}</span>`:''}</dd>
+      <dt>색</dt><dd>${okColors(r.colors)?`${colorBand(r.colors, 18)}<span class="xs muted">${okColors(r.colors).colors.map(x=>h(x.hex)).join(' · ')} · ${noTool(r)?'보정 없음(사진만)':r.colors.calibrated?'보정됨':'보정 전'}${r.colors.at==='center'?' · 사진 가운데 기준':''}</span>`:'없음'}${needsFill(r)?` <button class="btn light" id="fillone" style="min-height:34px;padding:2px 10px;font-size:13px">미리보기·색 채우기</button>`:''}${r.photo2_path?` <button class="btn light" id="admcrop" style="min-height:34px;padding:2px 10px;font-size:13px">${arOn(A.ed)?'틀 다시 잡기(②)':'사진 맞추기'}</button>`:''}${arOn(A.ed)&&okColors(r.colors)?arBtns(r):''}${(r.photo1_path||r.photo2_path)&&!(arOn(A.ed)&&okColors(r.colors))?` <button class="btn light" id="repick" style="min-height:34px;padding:2px 10px;font-size:13px">색 다시 짚기</button>`:''}${r.colors&&r.colors.prev?` <span class="xs muted">· 운영진이 다시 짚음 ${fmt(r.colors.prev.at)}</span>`:''}</dd>
       ${(()=>{ const c=r.colors||{}, m=Array.isArray(c.colors) ? c.colors.find(x=>x && x.role==='main') : null, de=(c.ref && c.ref.kind==='match') ? simDE(c.ref, m) : null; return de==null ? '' : `<dt>칸·대상 차이</dt><dd class="small">ΔE00 ${de.toFixed(1)} · ${simWord(de)[1]}</dd>`; })()}<dt>기기</dt><dd class="small">${h([ex.Make,ex.Model].filter(Boolean).join(' ')||'—')}</dd><dt>공개</dt><dd>${r.share?'동의':'비공개'}</dd></dl>
     ${r.review_memo?`<div class="small muted">이전 검수 메모: ${h(r.review_memo)} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
     <div class="stack"><b>보완 사유</b><div class="row">${ED[A.ed].reasons.map(x=>`<button class="chip" data-rs="${h(x)}" aria-pressed="${A.reasons.includes(x)}">${h(x)}</button>`).join('')}</div>
@@ -5338,6 +5560,8 @@ function bindDetail(r){
     toast(v?'«'+sd.v+'»로 표시했어요':'«'+sd.v+'» 표시를 뺐어요'); render();
   };
   const rp=$('#repick'); if(rp) rp.onclick=()=>openRepick(r);
+  [['arpoint','point'],['arcal','cal'],['arcomp','comp']].forEach(([id,t])=>{ const b=$('#'+id); if(b) b.onclick=()=>openRecolor(r, t); });
+  const arv=$('#arrevert'); if(arv) arv.onclick=()=>arRevert(r);
   const acp=$('#admcrop'); if(acp) acp.onclick=async ()=>{ acp.disabled=true; const ok=await refitRecord(r); if(ok){ delete S.adm.urls[r.photo2_preview]; admReview(); } else acp.disabled=false; };
   const fo=$('#fillone'); if(fo) fo.onclick=async ()=>{ fo.disabled=true; fo.textContent='채우는 중…';
     try{ await fillRecord(r); toast('미리보기와 색을 채웠어요'); }catch(e){ toast('채우지 못했어요: '+(e.message||'')); }
@@ -5615,6 +5839,7 @@ async function admPalette(){
       ${sel('pcat', P.cat, [['','분류 전체']].concat(cats.map(c=>[c,c])))}${sel('parea', P.area, [['', (cfg.placeLabel||'동네')+' 전체']].concat(areas.map(c=>[c,c])))}
       ${sel('pst', P.st, [['all','상태 전체'],['ok','인정만']])}${sel('pper', P.per, [['all','기간 전체'],['this','이번 주'],['last','지난주']])}
       <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-pview="point" aria-pressed="${!band}">포인트색만</button><button type="button" data-pview="comp" aria-pressed="${band}">색 구성 띠</button></div></div>
+    ${arOn(A.ed) ? arStrip(base.filter(r=>r.status!=='rejected')) : ''}
     ${gs.length ? gs.map(g=>`<div class="pgrp"><p class="xs muted">${g.name} ${g.list.length}</p><div class="psw${band?' band':''}">${g.list.map(x=>band
         ? `<button data-pal="${h(x.r.id)}" title="${h(admName(x.r))}" aria-label="${h(admName(x.r))} 색 구성">${comp(x.r).map(c=>`<i style="flex:${Math.max(.04, +c.share||.1)};background:${h(c.hex)}"></i>`).join('')}</button>`
         : `<button data-pal="${h(x.r.id)}" style="background:${x.hex}" title="${h(admName(x.r))} ${x.hex}" aria-label="${h(admName(x.r))} ${x.hex}"></button>`).join('')}</div></div>`).join('')
@@ -5622,6 +5847,7 @@ async function admPalette(){
     <p class="xs muted" style="margin-top:12px">시험 기록과 반려한 기록은 뺐어요. 포인트색이 없는 기록 ${base.filter(r=>r.status!=='rejected' && !admPoint(r)).length}건은 나오지 않아요.</p>`;
   [['pcat','cat'],['parea','area'],['pst','st'],['pper','per']].forEach(([id,k])=>{ $('#'+id).onchange = e => { P[k] = e.target.value; admPalette(); }; });
   document.querySelectorAll('[data-pview]').forEach(b=>b.onclick=()=>{ P.view = b.dataset.pview; admPalette(); });
+  arStripBind();
   document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{ const x = items.find(i=>i.r.id===b.dataset.pal); if(x) palSheet(x); });
   $('#mkcard').onclick = () => cardSheet();
 }
@@ -5780,9 +6006,10 @@ async function admExport(){
     <div class="row"><button class="btn main" id="csvall">전체 CSV</button><button class="btn" id="csvok">인정 기록만 CSV</button>${cmtOn(ED[A.ed])?'<button class="btn" id="csvtalk">주민 이야기 CSV</button>':''}</div>
     ${cmtOn(ED[A.ed])?'<p class="small muted" style="margin:0">«주민 이야기 CSV»에는 숨긴 글과 시험 기록의 글은 들어가지 않아요.</p>':''}</div>`;
   const dl=(rows, name)=>{
-    const cols=['id','status','nickname','category','local_name','usage','story','keyring','tool','chip_code','chip_hex','no_match','area','place_id','lat','lng','loc_method','taken_at','taken_src','sun_elev','light','time_note','weather','photo1_taken_at','photo2_taken_at','created_at','share','review_memo','photo1_path','photo2_path'];
+    const cols=['id','status','nickname','category','local_name','usage','story','keyring','tool','chip_code','chip_hex','no_match','area','place_id','lat','lng','loc_method','taken_at','taken_src','sun_elev','light','time_note','weather','photo1_taken_at','photo2_taken_at','created_at','share','review_memo','photo1_path','photo2_path','point','orig_point','adj','cal'];
+    const cv=(r,c)=>{ const k=r.colors||{}; return c==='nickname' ? A.authors[r.author] : c==='point' ? admPoint(r) : c==='orig_point' ? ((k.orig && k.orig.point && k.orig.point.hex)||'') : c==='adj' ? (k.adj===true?'true':'') : c==='cal' ? ((k.cal && Array.isArray(k.cal.gain)) ? k.cal.gain.join(' ') : '') : r[c]; };
     const esc=v=>{ const s=v==null?'':String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-    const csv='﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>esc(c==='nickname'?A.authors[r.author]:r[c])).join(',')).join('\n');
+    const csv='﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>esc(cv(r,c))).join(',')).join('\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=name; a.click();
   };
   $('#csvall').onclick=()=>dl(A.list, `${A.ed}-records-${new Date().toISOString().slice(0,10)}.csv`);

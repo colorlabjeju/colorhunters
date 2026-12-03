@@ -46,6 +46,9 @@ function colorsOf(c: any) {
     colors: list.map((x: any, i: number) => ({ hex: x.hex.toUpperCase(), share: unit(x.share), role: ROLES.has(x.role) ? x.role : (i ? "sub" : "main"), ...(v3 ? { lab: labOf(x.lab) } : {}) })),
     roi: at ? { ...at, photo: c.roi.photo === 2 ? 2 : 1, r: unit(c.roi.r) ?? 0.24 } : null,
     ...(v3 ? { v: 3, comp: (Array.isArray(c.comp) ? c.comp : []).filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 5).map((x: any) => ({ hex: x.hex.toUpperCase(), lab: labOf(x.lab), share: unit(x.share) })) } : {}),
+    // 운영진이 색을 고친 기록: 상세의 «색 보정됨» 표시와 원래 색(hex만). 고친 내역(edits)·보정 값(cal)은 내보내지 않는다
+    ...(c.adj === true ? { adj: true, orig: { point: HEX.test(c.orig?.point?.hex ?? "") ? { hex: String(c.orig.point.hex).toUpperCase() } : null,
+      comp: (Array.isArray(c.orig?.comp) ? c.orig.comp : []).filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 5).map((x: any) => ({ hex: x.hex.toUpperCase() })) } } : {}),
   };
 }
 
