@@ -1936,28 +1936,30 @@ function shown3(c){
 const hasComp = c => !!c && Array.isArray(c.comp) && c.comp.some(x=>x && HEXOK.test(x.hex||''));
 /* 보여 줄 색: 사진 속 색(comp)이 있으면 방법 v와 상관없이 [내가 본 색 + 사진 속 색]으로(나중에 채운 예전 기록도). raw: 저장된 색 그대로(다시 짚기 화면) */
 const okColors = (c, raw) => (c && Array.isArray(c.colors)) ? Object.assign({}, c, {colors: (!raw && (isV3(c) || hasComp(c))) ? shown3(c) : c.colors.filter(x=>x && HEXOK.test(x.hex||'')).slice(0,3)}) : null;
-/* 색 구성: 내가 본 색(main) + 사진 속 색(comp)을 넓이 비율로, 최대 5색. 내가 본 색과 ΔE00이 TWO.merge보다 작은 색은 내가 본 색에 합친다(따로 그리지 않는다).
+/* 색 구성: 내가 본 색(main) + 사진 속 색(comp)을 넓이 비율(share) 그대로, 최대 5색. 내가 본 색과 ΔE00이 TWO.merge보다 작은 색은 내가 본 색에 합친다
+   — 따로 그리지 않고 그 넓이(mw)만큼 띠에서 내가 본 색으로 그린다(나머지 색의 비율이 부풀지 않게).
    comp가 없으면 더 남긴 색(colors의 나머지)을 같은 폭으로, 그것도 없으면 내가 본 색 한 가지. acc: 강조색(comp가 있는 기록에서만 작은 칸으로) */
 function compParts(c){
   const cs=(c && Array.isArray(c.colors) ? c.colors : []).filter(x=>x && HEXOK.test(x.hex||'')), main=cs[0]; if(!main) return null;
   if(hasComp(c)){
-    const rest=c.comp.filter(x=>x && HEXOK.test(x.hex||'') && !(okLab(x.lab) && okLab(main.lab) && deltaE00(x.lab, main.lab)<TWO.merge)).slice(0,5), t=rest.reduce((a,x)=>a+(+x.share>0?+x.share:0), 0);
-    return {main, acc:cs.find((x,i)=>i && x.role==='accent')||null, src:'comp', parts:rest.map(x=>({hex:x.hex, w:t>0 ? (+x.share>0?+x.share:0)/t : 1/rest.length}))}; }
+    const all=c.comp.filter(x=>x && HEXOK.test(x.hex||'')).slice(0,5), sh=x=>+x.share>0 ? +x.share : 0, near=x=>okLab(x.lab) && okLab(main.lab) && deltaE00(x.lab, main.lab)<TWO.merge;
+    const rest=all.filter(x=>!near(x)), t=all.reduce((a,x)=>a+sh(x), 0), eq=!(t>0);   /* eq: 넓이가 없는 예전 값이면 같은 폭 */
+    return {main, acc:cs.find((x,i)=>i && x.role==='accent')||null, src:'comp', mw:eq ? 0 : all.filter(near).reduce((a,x)=>a+sh(x), 0)/t, parts:rest.map(x=>({hex:x.hex, w:eq ? 1/rest.length : sh(x)/t}))}; }
   const rest=cs.slice(1,3);
-  return {main, acc:null, src:rest.length?'rest':'one', parts:rest.map(x=>({hex:x.hex, w:1/rest.length}))};
+  return {main, acc:null, src:rest.length?'rest':'one', mw:0, parts:rest.map(x=>({hex:x.hex, w:1/rest.length}))};
 }
 const compHexes = p => p ? [p.main.hex, ...p.parts.map(x=>x.hex), ...(p.acc?[p.acc.hex]:[])] : [];
-const compStrip = p => p.parts.map(x=>`<i style="flex:${(x.w*100).toFixed(1)} 1 0;background:${h(x.hex)}"></i>`).join('');
+const compStrip = (p, mainMin) => (p.parts.length && (p.mw>0 || mainMin) ? `<i style="flex:${(Math.max(p.mw, mainMin||0)*100).toFixed(1)} 1 0;background:${h(p.main.hex)}"></i>` : '') + p.parts.map(x=>`<i style="flex:${(x.w*100).toFixed(1)} 1 0;background:${h(x.hex)}"></i>`).join('');
 /* «색만» 타일(정사각): 위 60% 내가 본 색, 아래 40% 사진 속 색 띠. 강조색은 내가 본 색 칸 오른쪽 아래 작은 정사각(폭의 18%) */
 function compTile(c, cls){
   const p=compParts(c); if(!p) return `<span class="cq2 none${cls?' '+cls:''}">색 없음</span>`;
   return `<span class="cq2${cls?' '+cls:''}" role="img" aria-label="이 기록의 색 ${compHexes(p).join(', ')}"><i class="m" style="background:${h(p.main.hex)}">${p.acc?`<em style="background:${h(p.acc.hex)}"></em>`:''}</i>${p.parts.length?`<span class="st">${compStrip(p)}</span>`:''}</span>`;
 }
-/* 상세의 색 띠: 내가 본 색(폭의 36%) + 사진 속 색 비율 + (있으면) 강조색 작은 칸, 아래 작은 글 */
+/* 상세의 색 띠: 내가 본 색(합친 넓이만큼, 적어도 0.2) + 사진 속 색 비율 + (있으면) 강조색 작은 칸, 아래 작은 글 */
 function compBand(c, ht){
   const p=compParts(c); if(!p) return '';
   const cap=['내가 본 색', p.src==='comp'?'사진 속 색':p.src==='rest'?'더 남긴 색':'', p.acc?'강조색':''].filter(Boolean).join(' · ');
-  return `<div class="cband cb2" style="height:${ht||22}px" role="img" aria-label="이 기록의 색 ${compHexes(p).join(', ')}"><i style="flex:${p.parts.length?'0 0 36%':'1 1 0'};background:${h(p.main.hex)}"></i>${compStrip(p)}${p.acc?`<i style="flex:0 0 7%;background:${h(p.acc.hex)}"></i>`:''}</div><p class="xs muted" style="margin:0">${cap}</p>`;
+  return `<div class="cband cb2" style="height:${ht||22}px" role="img" aria-label="이 기록의 색 ${compHexes(p).join(', ')}">${p.parts.length ? compStrip(p, 0.2) : `<i style="flex:1 1 0;background:${h(p.main.hex)}"></i>`}${p.acc?`<i style="flex:0 0 7%;background:${h(p.acc.hex)}"></i>`:''}</div><p class="xs muted" style="margin:0">${cap}</p>`;
 }
 /* 사진이 두 장인 카드의 표시: 겹친 사각 + «2» */
 const ICON_2PH = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.75" y="4.75" width="9.5" height="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.75 4.5V1.75h9.5v9.5H11.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
