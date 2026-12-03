@@ -400,18 +400,26 @@ body.recp #view{display:none}
 /* 사진 높이: 화면의 55%까지, 그리고 머리글·미리보기·Next 몫(362px)을 남긴다(작은 인앱 브라우저에서도 한 화면에) */
 .zbox.lk{--lkh:max(200px, min(55vh, calc(100vh - 362px)))}
 @supports (height:1dvh){ .zbox.lk{--lkh:max(200px, min(55dvh, calc(100dvh - 362px)))} }
-.lkband .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px;line-height:1.3}
-.lkband .t span{font-size:11.5px;opacity:.88}
+.lkband .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12.5px;line-height:1.28}
+.lkband .t span{font-size:11px;opacity:.88}
 .actionbar.fix{position:fixed;left:0;right:0;bottom:0;margin:0;padding-left:max(16px, calc(50% - 264px));padding-right:max(16px, calc(50% - 264px))}
 .actionbar-sp{height:calc(env(safe-area-inset-bottom,0px) + 84px);flex:none}
-.lkband button{flex:none;pointer-events:auto;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.lkband button{flex:none;pointer-events:auto;min-height:32px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .lkm{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
 .lkm.ksw{border:3px solid #1B2A6B;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.25)}
 .lkm.ktg{border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.75),inset 0 0 0 1px rgba(0,0,0,.45)}
 .lkl{position:absolute;transform:translateX(-50%);border-radius:6px;padding:0 6px;font-size:12px;line-height:1.5;font-weight:700;white-space:nowrap;pointer-events:none}
 .lkl.ksw{background:#1B2A6B;color:#fff}
 .lkl.ktg{background:#fff;color:#1b1f1d;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
-.pairbox.lk{padding:8px 10px;gap:8px}
+.pairbox.lk{padding:8px 10px;gap:8px;grid-template-columns:1fr auto 1fr;align-items:center}
+.pairbox.lk:not(:has(.sim)){grid-template-columns:1fr 1fr}
+.pairbox.lk .sim{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:3px 8px;border-radius:999px;font-size:12.5px;line-height:1.25;text-align:center;border:1px solid var(--line);background:#fff;color:var(--ink3)}
+.pairbox.lk .sim b{font-size:13px;color:inherit}
+.pairbox.lk .sim span{font-size:11px}
+.pairbox.lk .sim.v{background:#E4F1E6;border-color:#9CC7A4;color:#1F5A2E}
+.pairbox.lk .sim.c{background:#F3EFD9;border-color:#D3C788;color:#5E5210}
+.pairbox.lk .sim.d{background:#F1F1F1;border-color:#CFCFCF;color:#555}
+.pairbox.lk b{font-size:13px}
 .pairbox.lk div{flex-direction:row;align-items:center;gap:8px}
 .pairbox.lk i{flex:1;height:36px;min-width:0}
 .pairbox.lk b{flex:none}
@@ -4495,6 +4503,10 @@ const bubble = (n, html, ok) => `<div class="bub${ok?' ok':''}" id="tapmsg"><spa
 /* ① 칸 고정 방식(ED.*.tapMode:'swatch-lock'): 첫 탭이 칸, 그 뒤로는 탭할 때마다 대상만 옮긴다.
    안내와 «Reset Swatch»는 사진 위 띠에, 사진은 화면 높이의 55%까지, 바로 아래에 고른 칸/대상 미리보기 */
 const tapLock = () => CUR.tapMode==='swatch-lock';
+/* 고른 칸과 대상이 얼마나 비슷한가(ΔE2000): 참여자에게는 말로만, 숫자는 검수 화면에서만 */
+const SIM = {veryClose:5, close:10};
+const simDE = (a, b) => (a && b && Array.isArray(a.lab) && Array.isArray(b.lab) && a.lab.length===3 && b.lab.length===3) ? deltaE00(a.lab, b.lab) : null;
+const simWord = de => de==null ? null : de<=SIM.veryClose ? ['v','아주 비슷','Very close'] : de<=SIM.close ? ['c','비슷','Close'] : ['d','차이 있음','Different'];
 const lkMark = (v, kind) => { if(!(v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1)) return ''; const sw=kind==='ksw', sz=sw?24:26, x=(v.x*100).toFixed(2), y=(v.y*100).toFixed(2);
   return `<span aria-hidden="true" class="zmt lkm ${kind}" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px"></span><span aria-hidden="true" class="lkl ${kind}" style="left:${x}%;top:calc(${y}% + ${sz/2+6}px)">${sw?btnL('고른 칸 ✓','Swatch ✓'):btnL('대상','Target')}</span>`; };
 /* 대상을 옮길 때: 예전 자리에서 새 자리로 0.15초 */
@@ -4504,11 +4516,13 @@ function lkMove(from, to){ const els=[...document.querySelectorAll('#tapwrap .lk
 function vP1Lock(d, why, tips){
   const p=d.p1, tl=toolShort(d), st=p1Stage(d), cells=!!toolMatch(d), ref=p.ref, match=ref && ref.kind==='match';
   const n2 = cells && !p.nomatch ? '② ' : '';
-  const step = st==='ref' ? `<b>① 칸 고르기${BIL?' / Pick swatch':''}</b>` : `<b>${n2}대상 짚기${BIL?' / Tap target':''}</b><span>여러 번 눌러 바꿀 수 있어요</span>${BIL?'<span>Tap again to change</span>':''}`;
+  const step = st==='ref' ? `<b>① 칸 고르기${BIL?' / Pick swatch':''}</b>` : (match ? `<b>${n2}고른 칸과 비슷한 곳을 찾아 여러 번 눌러 보세요</b>${BIL?'<span>Tap around to find the spot closest to your swatch</span>':''}`
+      : `<b>대상 짚기${BIL?' / Tap target':''}</b><span>여러 번 눌러 바꿀 수 있어요</span>${BIL?'<span>Tap again to change</span>':''}`);
+  const sim = match && p.pt ? simWord(simDE(ref, p.pt)) : null;
   const sw = match ? `<i style="background:${h(ref.hex)}"></i>` : `<i class="wait">${cells && !p.nomatch ? btnL('아직','—') : btnL('자동','Auto')}</i>`;
   return `<h1 class="h2">${bi(`① ${h(jo(tl,'을','를'))} 대고 한 장`,'① With the keyring')}</h1>
       <div id="tapwrap" class="zbox lk" data-hint="lkhint" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};width:min(100%, calc(var(--lkh) * ${p.w} / ${p.h}));align-self:center;touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(p.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${match?lkMark(ref,'ksw'):''}${p.pt?lkMark(p.pt,'ktg'):''}</div><div class="lkband"><span class="t" id="tapmsg">${step}</span>${match?`<button type="button" id="retapref">${btnL('칸 다시 고르기','Reset Swatch')}</button>`:''}</div>${zbarHtml(p)}</div>
-      <div class="pairbox lk"><div>${sw}<b>${biIn('고른 칸','Swatch')}</b></div><div>${p.pt?`<i style="background:${h(p.pt.hex)}"></i>`:`<i class="wait">${btnL('아직','—')}</i>`}<b>${biIn('대상','Target')}</b></div></div>
+      <div class="pairbox lk"><div>${sw}<b>${biIn('고른 칸','Swatch')}</b></div>${match?`<span class="sim ${sim?sim[0]:'n'}" id="lksim" aria-live="polite">${sim?`<b>${sim[1]}</b>${BIL?`<span>${sim[2]}</span>`:''}`:'<b>·</b>'}</span>`:''}<div>${p.pt?`<i style="background:${h(p.pt.hex)}"></i>`:`<i class="wait">${btnL('아직','—')}</i>`}<b>${biIn('대상','Target')}</b></div></div>
       <p class="xs muted zhint" id="lkhint" style="margin:0">${zhintText(p)}</p>
       ${cells?`<label class="nmcheck"><input type="checkbox" id="nm1" ${p.nomatch?'checked':''}><span><b style="color:var(--ink)">${biIn('딱 맞는 칸이 없어요','No matching swatch')}</b><br><span class="small muted">${h(tl)}의 흰색과 다른 색 칸으로 자동으로 맞출게요.${enLine('We’ll calibrate with the keyring’s white and other swatches.')}</span></span></label>`:''}
       ${swapRow(1, '')}
@@ -5281,7 +5295,7 @@ function admDetail(r){
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
       <dt>찍은 때</dt><dd>${admWhen(r)}</dd><dt>${h(usageQ(ED[A.ed], r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd><dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story||'—')}</dd>
       <dt>색</dt><dd>${okColors(r.colors)?`${colorBand(r.colors, 18)}<span class="xs muted">${okColors(r.colors).colors.map(x=>h(x.hex)).join(' · ')} · ${noTool(r)?'보정 없음(사진만)':r.colors.calibrated?'보정됨':'보정 전'}${r.colors.at==='center'?' · 사진 가운데 기준':''}</span>`:'없음'}${needsFill(r)?` <button class="btn light" id="fillone" style="min-height:34px;padding:2px 10px;font-size:13px">미리보기·색 채우기</button>`:''}${r.photo2_path?` <button class="btn light" id="admcrop" style="min-height:34px;padding:2px 10px;font-size:13px">사진 맞추기</button>`:''}${(r.photo1_path||r.photo2_path)?` <button class="btn light" id="repick" style="min-height:34px;padding:2px 10px;font-size:13px">색 다시 짚기</button>`:''}${r.colors&&r.colors.prev?` <span class="xs muted">· 운영진이 다시 짚음 ${fmt(r.colors.prev.at)}</span>`:''}</dd>
-      <dt>기기</dt><dd class="small">${h([ex.Make,ex.Model].filter(Boolean).join(' ')||'—')}</dd><dt>공개</dt><dd>${r.share?'동의':'비공개'}</dd></dl>
+      ${(()=>{ const c=r.colors||{}, m=Array.isArray(c.colors) ? c.colors.find(x=>x && x.role==='main') : null, de=(c.ref && c.ref.kind==='match') ? simDE(c.ref, m) : null; return de==null ? '' : `<dt>칸·대상 차이</dt><dd class="small">ΔE00 ${de.toFixed(1)} · ${simWord(de)[1]}</dd>`; })()}<dt>기기</dt><dd class="small">${h([ex.Make,ex.Model].filter(Boolean).join(' ')||'—')}</dd><dt>공개</dt><dd>${r.share?'동의':'비공개'}</dd></dl>
     ${r.review_memo?`<div class="small muted">이전 검수 메모: ${h(r.review_memo)} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
     <div class="stack"><b>보완 사유</b><div class="row">${ED[A.ed].reasons.map(x=>`<button class="chip" data-rs="${h(x)}" aria-pressed="${A.reasons.includes(x)}">${h(x)}</button>`).join('')}</div>
       <textarea id="memo" class="input" style="min-height:70px" placeholder="참여자에게 보일 메모 (예: 키링이 그늘에 있어요. 둘 다 그늘에서 다시 찍어 주세요)">${h(A.memo)}</textarea></div>
