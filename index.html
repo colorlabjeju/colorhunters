@@ -395,6 +395,26 @@ body.recp #view{display:none}
 .pairbox i{display:block;height:54px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
 .pairbox i.wait{background:repeating-linear-gradient(45deg,#ECECEC 0 6px,#fff 6px 12px);display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--ink3);font-size:13px}
 .pairbox b{color:var(--ink);font-size:14px}
+/* ① 칸 고정 방식: 사진 위 띠 · 마커 · 낮은 미리보기 */
+.lkband{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 8px 5px 12px;background:rgba(20,28,34,.62);color:#fff;pointer-events:none;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* 사진 높이: 화면의 55%까지, 그리고 머리글·미리보기·Next 몫(362px)을 남긴다(작은 인앱 브라우저에서도 한 화면에) */
+.zbox.lk{--lkh:max(200px, min(55vh, calc(100vh - 362px)))}
+@supports (height:1dvh){ .zbox.lk{--lkh:max(200px, min(55dvh, calc(100dvh - 362px)))} }
+.lkband .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px;line-height:1.3}
+.lkband .t span{font-size:11.5px;opacity:.88}
+.actionbar.fix{position:fixed;left:0;right:0;bottom:0;margin:0;padding-left:max(16px, calc(50% - 264px));padding-right:max(16px, calc(50% - 264px))}
+.actionbar-sp{height:calc(env(safe-area-inset-bottom,0px) + 84px);flex:none}
+.lkband button{flex:none;pointer-events:auto;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.lkm{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.lkm.ksw{border:3px solid #1B2A6B;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.25)}
+.lkm.ktg{border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.75),inset 0 0 0 1px rgba(0,0,0,.45)}
+.lkl{position:absolute;transform:translateX(-50%);border-radius:6px;padding:0 6px;font-size:12px;line-height:1.5;font-weight:700;white-space:nowrap;pointer-events:none}
+.lkl.ksw{background:#1B2A6B;color:#fff}
+.lkl.ktg{background:#fff;color:#1b1f1d;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.pairbox.lk{padding:8px 10px;gap:8px}
+.pairbox.lk div{flex-direction:row;align-items:center;gap:8px}
+.pairbox.lk i{flex:1;height:36px;min-width:0}
+.pairbox.lk b{flex:none}
 .cchips.ro>span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--ink3)}
 @media(min-width:700px){
   .sheet-in.rv{max-width:940px}
@@ -1259,6 +1279,7 @@ const ED = {
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'꽃잎, 꽃술, 떨어진 꽃처럼 찍은 부분이나 그날의 느낌을 적어 주세요 / e.g. petals, stamens, a fallen flower, or how it felt',
+    tapMode:'swatch-lock',   /* ① 화면: 칸(스와치)은 한 번 고르면 고정, 그 뒤 탭은 대상만 옮긴다(vP1Lock). 다른 미션은 이 값이 없으면 예전 그대로 */
     askCategory:false, defaultCat:'꽃',   /* 기록하기에서 «무엇을 기록하나요?»를 묻지 않고 분류를 '꽃'으로 저장한다. 분류 칩·목록·카드의 분류 글도 숨긴다(예전 기록의 다른 분류는 상세에서만) */
     homeTitle:'님의 동백 기록', homeNote:'참여 장소마다 한 건 이상 남기면 스탬프가 찍혀요. 같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
     foot:'문의: 컬러랩제주 · colorhunting.org', reasons:CAM_REASONS, about:'camellia',
@@ -1866,7 +1887,7 @@ function zoomable(wrap, q, opt={}){
   const zi=wrap.querySelector('.zin'); if(!zi) return;
   const apply=()=>{ const z=zvOf(q); zi.style.left=(-z.ox*100)+'%'; zi.style.top=(-z.oy*100)+'%'; zi.style.width=zi.style.height=(z.s*100)+'%';
     wrap.style.touchAction=zTouch(q, opt.at1); wrap.classList.toggle('zoomed', z.s>1); };
-  const sync=()=>{ const b=wrap.querySelector('.zbar'); if(b) b.outerHTML=zbarHtml(q); const hn=wrap.nextElementSibling; if(hn && hn.classList.contains('zhint')) hn.textContent=zhintText(q); };
+  const sync=()=>{ const b=wrap.querySelector('.zbar'); if(b) b.outerHTML=zbarHtml(q); let hn=wrap.nextElementSibling; if(!(hn && hn.classList.contains('zhint'))) hn = wrap.dataset.hint ? document.getElementById(wrap.dataset.hint) : null; if(hn) hn.textContent=zhintText(q); };
   const put=(s, ox, oy)=>{ s=Math.min(ZOOM.max, Math.max(1, s)); const was=zvOf(q).s;
     q.zv = s<1.03 ? null : {s, ox:Math.min(s-1, Math.max(0, ox)), oy:Math.min(s-1, Math.max(0, oy))}; if(was<=1 && q.zv && opt.onZoom) opt.onZoom(); apply(); };
   const zoomAt=(s, fx, fy)=>{ const z=zvOf(q), ux=(z.ox+fx)/z.s, uy=(z.oy+fy)/z.s; s=Math.min(ZOOM.max, Math.max(1, s)); put(s, ux*s-fx, uy*s-fy); };
@@ -1880,7 +1901,7 @@ function zoomable(wrap, q, opt={}){
   const hideLens=()=>{ if(lens) lens.hidden=true; };
   const pts=new Map(); let g=null;   /* g.mode: press(누름) · drag(배율 1에서 누른 채 움직임) · pan(크게 본 채 밀기) · pinch(두 손가락) */
   wrap.addEventListener('pointerdown', e=>{
-    if(e.target.closest('.zbar') || (e.pointerType==='mouse' && e.button!==0)) return;
+    if(e.target.closest('.zbar, .lkband button') || (e.pointerType==='mouse' && e.button!==0)) return;
     pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
     if(pts.size===1){ g={mode:'press', x0:e.clientX, y0:e.clientY, lx:e.clientX, ly:e.clientY}; showLens(e); if(opt.move) opt.move(e); }
     else if(pts.size===2){ hideLens(); if(opt.cancel && g && g.mode!=='pan') opt.cancel(); const [a,b]=[...pts.values()], r=rel((a.x+b.x)/2, (a.y+b.y)/2), z=zvOf(q);
@@ -4471,7 +4492,31 @@ const p2Ready = d => d.p2 ? (CUR.taps ? ((!!d.p2.comp || !!d.p2.cerr) && (!noRin
 const draftCols = d => CUR.taps ? draftColors3(d) : (d.p1 ? draftColors(d.p1, 1) : (d.p2 ? draftColors(d.p2, 2) : null));
 const tapMark = (v, sz, col, label, fill) => (v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1) ? `<span aria-hidden="true" class="zmt" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:${sz}px;height:${sz}px;border-radius:50%;border:3px solid ${col};box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.25);${fill?`background:${h(fill)};`:''}pointer-events:none"></span><span aria-hidden="true" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:calc(${(v.y*100).toFixed(2)}% + ${sz/2+6}px);transform:translateX(-50%);background:${col};color:#fff;border-radius:6px;padding:0 6px;font-size:12px;line-height:1.5;font-weight:700;white-space:nowrap;pointer-events:none">${label}</span>` : '';
 const bubble = (n, html, ok) => `<div class="bub${ok?' ok':''}" id="tapmsg"><span class="bn" aria-hidden="true">${n}</span><span>${html}</span></div>`;
+/* ① 칸 고정 방식(ED.*.tapMode:'swatch-lock'): 첫 탭이 칸, 그 뒤로는 탭할 때마다 대상만 옮긴다.
+   안내와 «Reset Swatch»는 사진 위 띠에, 사진은 화면 높이의 55%까지, 바로 아래에 고른 칸/대상 미리보기 */
+const tapLock = () => CUR.tapMode==='swatch-lock';
+const lkMark = (v, kind) => { if(!(v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1)) return ''; const sw=kind==='ksw', sz=sw?24:26, x=(v.x*100).toFixed(2), y=(v.y*100).toFixed(2);
+  return `<span aria-hidden="true" class="zmt lkm ${kind}" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px"></span><span aria-hidden="true" class="lkl ${kind}" style="left:${x}%;top:calc(${y}% + ${sz/2+6}px)">${sw?btnL('고른 칸 ✓','Swatch ✓'):btnL('대상','Target')}</span>`; };
+/* 대상을 옮길 때: 예전 자리에서 새 자리로 0.15초 */
+function lkMove(from, to){ const els=[...document.querySelectorAll('#tapwrap .lkm.ktg, #tapwrap .lkl.ktg')]; if(!els.length || !from) return;
+  const dx=(from.x-to.x), dy=(from.y-to.y), zi=document.querySelector('#tapwrap .zin'); if(!zi) return; const w=zi.offsetWidth, hh=zi.offsetHeight;
+  els.forEach(el=>{ const base=el.classList.contains('lkl') ? 'translateX(-50%)' : 'translate(-50%,-50%)'; el.style.transition='none'; el.style.transform=`translate(${dx*w}px,${dy*hh}px) ${base}`; void el.offsetWidth; el.style.transition='transform .15s ease-out'; el.style.transform=base; }); }
+function vP1Lock(d, why, tips){
+  const p=d.p1, tl=toolShort(d), st=p1Stage(d), cells=!!toolMatch(d), ref=p.ref, match=ref && ref.kind==='match';
+  const n2 = cells && !p.nomatch ? '② ' : '';
+  const step = st==='ref' ? `<b>① 칸 고르기${BIL?' / Pick swatch':''}</b>` : `<b>${n2}대상 짚기${BIL?' / Tap target':''}</b><span>여러 번 눌러 바꿀 수 있어요</span>${BIL?'<span>Tap again to change</span>':''}`;
+  const sw = match ? `<i style="background:${h(ref.hex)}"></i>` : `<i class="wait">${cells && !p.nomatch ? btnL('아직','—') : btnL('자동','Auto')}</i>`;
+  return `<h1 class="h2">${bi(`① ${h(jo(tl,'을','를'))} 대고 한 장`,'① With the keyring')}</h1>
+      <div id="tapwrap" class="zbox lk" data-hint="lkhint" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};width:min(100%, calc(var(--lkh) * ${p.w} / ${p.h}));align-self:center;touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(p.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${match?lkMark(ref,'ksw'):''}${p.pt?lkMark(p.pt,'ktg'):''}</div><div class="lkband"><span class="t" id="tapmsg">${step}</span>${match?`<button type="button" id="retapref">${btnL('칸 다시 고르기','Reset Swatch')}</button>`:''}</div>${zbarHtml(p)}</div>
+      <div class="pairbox lk"><div>${sw}<b>${biIn('고른 칸','Swatch')}</b></div><div>${p.pt?`<i style="background:${h(p.pt.hex)}"></i>`:`<i class="wait">${btnL('아직','—')}</i>`}<b>${biIn('대상','Target')}</b></div></div>
+      <p class="xs muted zhint" id="lkhint" style="margin:0">${zhintText(p)}</p>
+      ${cells?`<label class="nmcheck"><input type="checkbox" id="nm1" ${p.nomatch?'checked':''}><span><b style="color:var(--ink)">${biIn('딱 맞는 칸이 없어요','No matching swatch')}</b><br><span class="small muted">${h(tl)}의 흰색과 다른 색 칸으로 자동으로 맞출게요.${enLine('We’ll calibrate with the keyring’s white and other swatches.')}</span></span></label>`:''}
+      ${swapRow(1, '')}
+      ${why}
+      ${tips}`;
+}
 function vP1Two(d, why, tips){
+  if(tapLock()) return vP1Lock(d, why, tips);
   const p=d.p1, tl=toolShort(d), mt=toolMatch(d), st=p1Stage(d), cells=!!mt, ref=p.ref, josa=(w,a,b)=>jo(w,a,b).slice(w.length);
   const lead = (tl==='톤파인더' || !CUR.tools) ? `사진 속 ${h(tl)}에서` : mt===tl ? `${h(tl)} 중에서` : `${h(tl)}에서`, cellW = mt===tl ? mt : '칸';
   const pl = (ko, en) => BIL ? `${ko} · ${en}` : ko;
@@ -4708,7 +4753,8 @@ function vDraft(){
       ${d.error?`<div class="err">${h(d.error)}</div>`:''}`;
     foot=`${CUR.faceNote?`<p class="small muted" style="margin:0 0 8px;text-align:center">사람 얼굴이 크게 나오지 않게 찍어 주세요${BIL?' / Please avoid clear faces of people':''}</p>`:''}<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> ${btnL('올리는 중…','Uploading…')}${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0)+(d.extra||[]).reduce((a,e)=>a+(e.sent||0),0))+')':''}`:(d.mode==='edit'?btnL('고쳐서 다시 내기','Resubmit'):btnL('제출하기','Submit'))}</button>`;
   }
-  return `${head}<div class="stack" style="gap:14px">${body}</div><div class="actionbar">${foot}</div>
+  const fixBar = k==='p1' && tapLock() && !!d.p1;   /* ① 칸 고정 방식: Next를 화면 아래에 붙여 둔다 */
+  return `${head}<div class="stack" style="gap:14px">${body}</div>${fixBar?'<div class="actionbar-sp"></div>':''}<div class="actionbar${fixBar?' fix':''}">${foot}</div>
     <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" hidden><input type="file" id="fext" accept="image/*" multiple hidden>`;
 }
 function wordsOk(d){ return d.local_name.trim().length>0 && (!isMemory(d) || d.story.trim().length>0); }
@@ -4768,11 +4814,11 @@ function bindDraft(){
   const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:d.p1.url}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
     const p=d.p1, pt=zinPt(tw, e); if(!inPt(pt)) return;
     if(CUR.taps){   /* 방법 v3: 첫 번째는 «고른 칸», 두 번째는 «대상» */
-      const st=p1Stage(d); if(st==='done'){ toast(BIL?'다시 짚으려면 «Tap Again» / Press “Tap Again” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }
+      const st=p1Stage(d), lock=tapLock(); if(st==='done' && !lock){ toast(BIL?'다시 짚으려면 «Tap Again» / Press “Tap Again” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }   /* 칸 고정 방식(lock)은 다 짚은 뒤에도 탭마다 대상을 옮긴다 */
       const c=await readTap(p, pt); if(d.p1!==p || p1Stage(d)!==st) return;
       if(st==='ref'){ p.ref=Object.assign({kind:'match'}, c); p.kxy={x:pt.x, y:pt.y}; p.kblob=null; p.kbox=null; render();
         const kc=await cropKeyring(p.file, pt.x, pt.y, KCROP.matchFrac); if(kc && d.p1===p && p.ref && p.ref.kind==='match' && p.ref.x===pt.x && p.ref.y===pt.y){ p.kblob=kc.blob; p.kbox=kc.box; saveDraftSoon(); } }
-      else { p.pt=c; render(); }
+      else { const from=p.pt; p.pt=c; render(); if(lock && from) lkMove(from, c); }
       return; }
     if(p.txy && p.px && accentTapping(p)){ if(zvOf(p).s>1) await hiPixels(p); if(d.p1!==p) return; tapAccent(p, pt); render(); return; }   /* 포인트 색 직접 짚기(고른 동안 계속) */
     if(!p.kxy){ p.kxy=pt; p.kblob=null; p.kbox=null; render(); const c=await cropKeyring(p.file, pt.x, pt.y, toolMatch(d)?KCROP.matchFrac:0); if(c && d.p1===p && p.kxy===pt){ p.kblob=c.blob; p.kbox=c.box; if(p.cx){ refreshAccents(p); if(steps(d)[d.step-1]==='p1') render(); } } }
