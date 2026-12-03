@@ -790,6 +790,25 @@ button.pcard{cursor:pointer}
   .cmap-btns{top:8px}
   .cmg-cols{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:28px}
 }
+/* ===== 주민 이야기 ===== */
+.cmt{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.card.cmt{border-top:1px solid var(--line);margin-top:0}
+.cmt-ask{border:2px solid var(--ink);padding:10px 12px;font-size:15.5px;line-height:1.5;white-space:pre-wrap}
+.cmt-ask[hidden]{display:none}
+.cmt-list{display:flex;flex-direction:column}
+.cmt-row{padding:10px 0;border-bottom:1px solid var(--line2,var(--line))}
+.cmt-row.hid{opacity:.55}
+.cmt-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px;color:var(--ink3)}
+.cmt-kind{font-weight:700;color:var(--ink2)}.cmt-nick{font-weight:600;color:var(--ink)}
+.cmt-tag{border:1px solid var(--line);padding:0 6px;font-size:12px;color:var(--ink2)}.cmt-tag.warn{background:var(--warn-bg,#FFF3D6);color:var(--warn-ink,#7A4B00);border-color:transparent}
+.cmt-body{margin:4px 0 0;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.cmt-acts{margin-top:4px;font-size:13.5px;color:var(--ink3)}.cmt-acts .link{font-size:13.5px;padding:2px 0}
+.cmt-form{display:flex;flex-direction:column;gap:8px}.cmt-form[hidden]{display:none}
+.cmt-kinds{display:flex;flex-wrap:wrap;gap:6px}.cmt-kinds .chip{min-height:40px;padding:0 12px;font-size:15px}
+.askbox{border-top:1px solid var(--line);padding-top:12px}
+.newsrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.mgask{position:absolute;left:0;right:0;bottom:0;z-index:1;background:rgba(36,42,38,.86);color:#fff;font-size:12.5px;font-weight:700;padding:4px 8px;text-align:center}
+.gtxt .mgtalk{color:var(--ink);font-weight:700;font-size:13px}
 /* ===== 수집단 기록 (홈의 탭) ===== */
 .htabs{display:flex;border-bottom:2px solid var(--line)}
 .htabs button{flex:1;min-height:48px;border:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
@@ -3171,6 +3190,111 @@ function counts(){
   S.records.forEach(r=>{ c[r.status]=(c[r.status]||0)+1; });
   return c;
 }
+/* ===== 주민 이야기 (수집단 기록을 켠 초대형 미션에서, 수집단원끼리 기록에 이야기 보태기) =====
+   DB 함수로만 읽고 쓴다: comments_list · comment_add · comment_edit · comment_delete · comment_hide · record_ask_set · comment_news.
+   글은 언제나 textContent로 넣는다(HTML로 풀지 않는다). 줄바꿈은 그대로 보인다(white-space:pre-wrap).
+   cmtMount(el, {id, askOpen, askNote, askBy, staff})를 부르면 그 자리에 «주민 이야기» 칸이 생긴다 — 수집단 기록 상세, 내 기록 상세, 검수 상세가 함께 쓴다 */
+const CMT_KIND = {story:['이야기 보태기','이야기','어디서 따고, 어떻게 먹거나 썼는지, 얽힌 기억'], name:['다른 이름','다른 이름','우리 동네에서는 ○○라고 불러요'], question:['물어보기','물어봄','이건 언제 볼 수 있어요?'], cheer:['한마디','한마디','좋은 기록 고마워요']};
+const CMT_ERR = {'too many':'잠깐만요. 조금 있다가 다시 남겨 주세요(1분에 5개까지).', 'not allowed':'이 기록에는 이야기를 남길 수 없어요.', 'bad body':'이야기는 1~1000자로 적어 주세요.'};
+const cmtErr = e => { const m = (e && e.message) || ''; const k = Object.keys(CMT_ERR).find(x=>m.includes(x)); return k ? CMT_ERR[k] : '저장하지 못했어요. 잠시 뒤 다시 해 주세요.'; };
+const cmtOn = cfg => !!((cfg||CUR).memberGallery && (cfg||CUR).mode==='invite');
+const cseenGet = ed => { try{ return localStorage.getItem('ch_cseen_'+ed) || ''; }catch(e){ return ''; } };
+const cseenSet = ed => { try{ localStorage.setItem('ch_cseen_'+ed, new Date().toISOString()); }catch(e){} };
+function cmtMount(el, o){
+  if(!el) return;
+  el.className = 'cmt'; el._o = o; el._kind = el._kind || 'story';
+  el.innerHTML = `<p class="h3" style="margin:0">주민 이야기</p><div class="cmt-ask" hidden></div><div class="cmt-list"><p class="small muted" style="margin:0">불러오는 중…</p></div>
+    <div class="cmt-form"><div class="cmt-kinds" role="group" aria-label="이야기 종류">${Object.keys(CMT_KIND).map(k=>`<button type="button" class="chip" data-ck="${k}" aria-pressed="${k===el._kind}">${CMT_KIND[k][0]}</button>`).join('')}</div>
+      <textarea class="input" rows="3" maxlength="1000" aria-label="이야기 적기"></textarea>
+      <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span>
+      <button type="button" class="btn main block" data-csend>남기기</button>
+      <p class="xs muted" style="margin:0">남긴 이야기는 수집단원이 함께 보고, 도감에 별칭과 함께 실릴 수 있어요.</p></div>`;
+  const ta = el.querySelector('textarea'), setKind = k => { el._kind = k; ta.placeholder = '예: '+CMT_KIND[k][2]; el.querySelectorAll('[data-ck]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.ck===k))); };
+  setKind(el._kind);
+  /* «○○님이 이야기를 기다려요: …» — 글자 그대로 넣는다 */
+  const ask = el.querySelector('.cmt-ask');
+  if(o.askOpen){ ask.hidden = false; const b = document.createElement('b'); b.textContent = `${o.askBy||'올린 분'}님이 이야기를 기다려요`; ask.appendChild(b); if((o.askNote||'').trim()){ const s = document.createElement('span'); s.textContent = ': '+o.askNote.trim(); ask.appendChild(s); } }
+  el.onclick = async e => {
+    const k = e.target.closest('[data-ck]'); if(k){ setKind(k.dataset.ck); return; }
+    if(e.target.closest('[data-csend]')){ const b = e.target.closest('[data-csend]'), v = ta.value.trim(); if(!v){ toast('이야기를 적어 주세요'); ta.focus(); return; }
+      b.disabled = true; const {error} = await sb.rpc('comment_add', {p_record:o.id, p_kind:el._kind, p_body:v}); b.disabled = false;
+      if(error){ toast(cmtErr(error), 3500); return; }
+      ta.value = ''; toast('이야기를 남겼어요'); if(o.onChange) o.onChange(1); cmtLoad(el); return; }
+    const ed = e.target.closest('[data-cedit]');
+    if(ed){ const c = (el._list||[]).find(x=>x.id===ed.dataset.cedit); if(!c) return; const v = (prompt('이야기를 고쳐 주세요.', c.body)||'').trim(); if(!v || v===c.body) return;
+      const {error} = await sb.rpc('comment_edit', {p_id:c.id, p_body:v}); if(error){ toast(cmtErr(error), 3500); return; } toast('고쳤어요'); cmtLoad(el); return; }
+    const del = e.target.closest('[data-cdel]');
+    if(del){ if(!confirm('이 이야기를 지울까요? 되돌릴 수 없어요.')) return; const {error} = await sb.rpc('comment_delete', {p_id:del.dataset.cdel}); if(error){ toast(cmtErr(error), 3500); return; } toast('지웠어요'); if(o.onChange) o.onChange(-1); cmtLoad(el); return; }
+    const hd = e.target.closest('[data-chide]');
+    if(hd){ const hide = hd.dataset.chide==='1'; const {error} = await sb.rpc('comment_hide', {p_id:hd.dataset.cid, p_hidden:hide}); if(error){ toast(cmtErr(error), 3500); return; } toast(hide?'숨겼어요. 수집단원에게 보이지 않아요':'다시 보이게 했어요'); cmtLoad(el); }
+  };
+  cmtLoad(el);
+}
+async function cmtLoad(el){
+  const o = el._o, box = el.querySelector('.cmt-list'); if(!box) return;
+  const {data, error} = await sb.rpc('comments_list', {p_record:o.id});
+  if(!document.body.contains(el)) return;
+  if(error){ box.innerHTML = '<p class="small muted" style="margin:0">이야기를 불러오지 못했어요.</p>'; el.querySelector('.cmt-form').hidden = true; return; }
+  const list = el._list = data || []; box.innerHTML = '';
+  if(!list.length){ box.innerHTML = '<p class="small muted" style="margin:0">아직 이야기가 없어요. 첫 이야기를 보태 주세요.</p>'; return; }
+  list.forEach(c=>{
+    const row = document.createElement('div'); row.className = 'cmt-row'+(c.hidden?' hid':'');
+    const head = document.createElement('div'); head.className = 'cmt-head';
+    const add = (cls, text) => { const s = document.createElement('span'); if(cls) s.className = cls; s.textContent = text; head.appendChild(s); return s; };
+    add('cmt-kind', (CMT_KIND[c.kind]||CMT_KIND.story)[1]); add('cmt-nick', c.nickname||'수집단원');
+    if(c.is_record_author) add('cmt-tag', '올린 분');
+    add('cmt-date', mgDay(c.created_at)+(c.edited_at?' · 고침':'')); if(c.hidden) add('cmt-tag warn', '숨김');
+    const body = document.createElement('p'); body.className = 'cmt-body'; body.textContent = c.body;
+    row.appendChild(head); row.appendChild(body);
+    const acts = [];
+    if(c.is_mine) acts.push(`<button type="button" class="link" data-cedit="${h(c.id)}">고치기</button>`, `<button type="button" class="link" data-cdel="${h(c.id)}">지우기</button>`);
+    if(o.staff){ acts.push(`<button type="button" class="link" data-cid="${h(c.id)}" data-chide="${c.hidden?0:1}">${c.hidden?'보이기':'숨기기'}</button>`); if(!c.is_mine) acts.push(`<button type="button" class="link" data-cdel="${h(c.id)}">지우기</button>`); }
+    if(acts.length){ const a = document.createElement('div'); a.className = 'cmt-acts'; a.innerHTML = acts.join(' · '); row.appendChild(a); }
+    box.appendChild(row);
+  });
+}
+/* 내 기록 상세: «주민 이야기를 기다려요» 켜기 + 무엇이 궁금한지 한 줄 */
+const askForm = r => cmtOn() ? `<div class="askbox"><label class="check"><input type="checkbox" id="askopen" ${r.ask_open?'checked':''}><span><b>주민 이야기를 기다려요</b><br><span class="small muted">켜면 수집단 기록에 «이야기를 기다려요» 띠가 붙어요. 끄면 띠만 사라지고 이야기는 그대로 남아요.</span></span></label>
+    <div class="field" id="asknotef" ${r.ask_open?'':'hidden'} style="margin:8px 0 0"><label for="asknote">무엇이 궁금한가요?</label><input id="asknote" class="input" maxlength="200" value="${h(r.ask_note||'')}" placeholder="예: 이걸 뭐라고 부르는지, 언제 따는지 궁금해요"><button type="button" class="btn light" id="asksave" style="margin-top:8px">질문 저장</button></div></div>` : '';
+async function askSave(id, open, note){
+  const {error} = await sb.rpc('record_ask_set', {p_record:id, p_open:open, p_note:note});
+  if(error){ toast('바꾸지 못했어요. 잠시 뒤 다시 해 주세요.'); return false; }
+  const r = S.records.find(x=>x.id===id); if(r){ r.ask_open = open; r.ask_note = (note||'').trim().slice(0,200) || null; }
+  S.mg = null; return true;
+}
+document.addEventListener('change', async e=>{
+  if(e.target.id!=='askopen' || !sub().startsWith('rec/')) return;
+  const id = sub().slice(4), on = e.target.checked, f = $('#asknotef');
+  if(!(await askSave(id, on, ($('#asknote')||{}).value||''))){ e.target.checked = !on; return; }
+  if(f) f.hidden = !on; toast(on?'이야기를 기다린다고 알렸어요':'질문 띠를 내렸어요');
+  const box = $('#cmtbox'), r = S.records.find(x=>x.id===id); if(box && r) cmtMount(box, {id, askOpen:r.ask_open, askNote:r.ask_note, askBy:myNick()});
+});
+document.addEventListener('click', async e=>{
+  if(e.target.id!=='asksave' || !sub().startsWith('rec/')) return;
+  const id = sub().slice(4); if(await askSave(id, true, $('#asknote').value)){ toast('질문을 저장했어요'); const box = $('#cmtbox'), r = S.records.find(x=>x.id===id); if(box && r) cmtMount(box, {id, askOpen:r.ask_open, askNote:r.ask_note, askBy:myNick()}); }
+});
+/* 홈의 알림 줄: 이야기를 기다리는 기록 · 내 기록에 새 이야기 · 내가 이야기한 기록에 새 글 (앱 안에서만) */
+async function cmtNews(){
+  const box = $('#cmtnews'); if(!box || !cmtOn()) return; const ed = CUR.slug;
+  const [g, n] = await Promise.all([sb.rpc('member_gallery', {p_edition:ed}), sb.rpc('comment_news', {p_edition:ed, p_since:cseenGet(ed) || null})]);
+  if($('#cmtnews')!==box || CUR.slug!==ed) return;
+  const asks = (g.data||[]).filter(r=>r.ask_open && !r.is_mine).length, nw = (n.data && n.data[0]) || {};
+  const line = (text, go) => `<button type="button" class="newsrow" data-news="${go}"><span>${text}</span><b>보기 →</b></button>`;
+  box.innerHTML = [nw.on_mine ? line(`내 기록에 새 이야기 <b>${nw.on_mine}</b>`, 'talk') : '', nw.on_joined ? line(`내가 이야기한 기록에 새 글 <b>${nw.on_joined}</b>`, 'talk') : '', asks ? line(`이야기를 기다리는 기록 <b>${asks}건</b>`, 'ask') : ''].join('');
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-news]'); if(!b || !mgOn()) return;
+  const keep = S.mg && S.mg.ed===CUR.slug ? S.mg.f : null, f = Object.assign({cat:'', area:'', who:'', noMine:false, sort:'new', ask:false, talk:false}, keep||{}, {ask:b.dataset.news==='ask', talk:b.dataset.news==='talk', sort:b.dataset.news==='talk'?'talk':'new'});
+  S.mgf = f; if(b.dataset.news==='talk') cseenSet(CUR.slug);
+  htabSet('team'); render();
+});
+/* 관리 화면: 그 미션의 이야기 전부(운영진은 표를 바로 읽을 수 있다) */
+async function admComments(){
+  const A = S.adm, ids = new Set(A.list.map(r=>r.id));
+  const {data} = await sb.from('record_comments').select('id,record_id,author,kind,body,created_at,edited_at,hidden').order('created_at', {ascending:true}).limit(5000);
+  return (data||[]).filter(c=>ids.has(c.record_id));
+}
+/* ===== 주민 이야기 끝 ===== */
 /* ===== 수집단 기록 (초대형 미션의 수집단원끼리 서로의 기록 보기) =====
    ED.<미션>.memberGallery:true 이고 mode가 'invite'일 때만 홈에 «내 기록 / 수집단 기록» 탭이 생긴다(지금은 울릉만).
    자료는 DB 함수 member_gallery(p_edition) — 공유에 동의한 기록만, 필요한 칸만 돌려준다(정확한 좌표·원본 사진·작성자 id 없음).
@@ -3201,15 +3325,16 @@ async function mgLoad(){
     if(!$('#mgbox')) return;
     if(error){ $('#mgbox').innerHTML = `<div class="card muted small">수집단 기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`; return; }
     const keep = (G && G.ed===ed) ? G : null;
-    G = S.mg = {ed, at:Date.now(), list:data||[], f:keep ? keep.f : {cat:'', area:'', who:'', noMine:false, sort:'new'}, shown:MG_PAGE, urls:keep ? keep.urls : {}};
+    G = S.mg = {ed, at:Date.now(), list:data||[], f:keep ? keep.f : {cat:'', area:'', who:'', noMine:false, sort:'new', ask:false, talk:false}, shown:MG_PAGE, urls:keep ? keep.urls : {}};
   }
+  if(S.mgf){ G.f = S.mgf; S.mgf = null; G.shown = MG_PAGE; }   /* 홈의 알림 줄에서 넘어온 거르기 */
   mgDraw();
 }
 const mgFiltered = G => { const f = G.f;
-  return G.list.filter(r=>(!f.cat || catOf(r)===f.cat) && (!f.area || (r.area||'')===f.area) && (!f.who || mgNick(r.nickname)===f.who) && !(f.noMine && r.is_mine))
-    .sort((a,b)=> f.sort==='taken' ? (mgT(b.taken_at)-mgT(a.taken_at) || mgT(b.created_at)-mgT(a.created_at)) : mgT(b.created_at)-mgT(a.created_at)); };
-const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${r.is_mine?'<span class="mgmine">내 기록</span>':''}</div>
-    ${colorBand(r.colors, 10)}<div class="gtxt"><b>${h(mgName(r))}</b><span>${h([r.area, mgNick(r.nickname), mgDay(r.created_at)].filter(Boolean).join(' · '))}</span></div></button>`;
+  return G.list.filter(r=>(!f.cat || catOf(r)===f.cat) && (!f.area || (r.area||'')===f.area) && (!f.who || mgNick(r.nickname)===f.who) && !(f.noMine && r.is_mine) && (!f.ask || r.ask_open) && (!f.talk || r.comment_count>0))
+    .sort((a,b)=> f.sort==='talk' ? (mgT(b.last_comment_at)-mgT(a.last_comment_at) || mgT(b.created_at)-mgT(a.created_at)) : f.sort==='taken' ? (mgT(b.taken_at)-mgT(a.taken_at) || mgT(b.created_at)-mgT(a.created_at)) : mgT(b.created_at)-mgT(a.created_at)); };
+const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${r.is_mine?'<span class="mgmine">내 기록</span>':''}${r.ask_open?'<span class="mgask">이야기를 기다려요</span>':''}</div>
+    ${colorBand(r.colors, 10)}<div class="gtxt"><b>${h(mgName(r))}</b><span>${h([r.area, mgNick(r.nickname), mgDay(r.created_at)].filter(Boolean).join(' · '))}</span>${r.comment_count>0?`<span class="mgtalk">이야기 ${r.comment_count}</span>`:''}</div></button>`;
 /* 미리보기 서명 주소: 지금 보이는 카드 것만 받는다 */
 async function mgSign(G, rows){
   const need = [...new Set(rows.map(r=>r.photo_preview).filter(p=>p && !G.urls[p]))]; if(!need.length) return;
@@ -3231,11 +3356,13 @@ function mgDraw(){
     ${band.length?`<div class="mgband" role="img" aria-label="지금 보이는 기록의 포인트색 ${band.length}가지">${band.map(c=>`<i style="background:${c.hex}"></i>`).join('')}</div>`:''}
     <div class="mgf">${sel('mgcat', f.cat, [['','분류 전체']].concat(cats.map(c=>[c,c])))}${sel('mgarea', f.area, [['', (CUR.placeLabel||'동네')+' 전체']].concat(areas.map(c=>[c,c])))}${sel('mgwho', f.who, [['','사람 전체']].concat(whos.map(c=>[c,c])))}
       <label class="mgchk"><input type="checkbox" id="mgnomine" ${f.noMine?'checked':''}> 내 것 빼기</label>
-      <div class="seg" role="group" aria-label="정렬"><button type="button" data-mgsort="new" aria-pressed="${f.sort!=='taken'}">최신</button><button type="button" data-mgsort="taken" aria-pressed="${f.sort==='taken'}">찍은 때</button></div></div>
+      <label class="mgchk"><input type="checkbox" id="mgask" ${f.ask?'checked':''}> 이야기를 기다리는 기록</label>
+      <div class="seg" role="group" aria-label="정렬"><button type="button" data-mgsort="new" aria-pressed="${f.sort!=='taken' && f.sort!=='talk'}">최신</button><button type="button" data-mgsort="taken" aria-pressed="${f.sort==='taken'}">찍은 때</button><button type="button" data-mgsort="talk" aria-pressed="${f.sort==='talk'}">새 이야기</button></div></div>
     ${show.length ? `<div class="gal mgg">${show.map(r=>mgCard(r, G)).join('')}</div>${list.length>show.length?`<div id="mgmore" class="small muted" style="text-align:center;padding:14px">${show.length} / ${list.length}건 · 내려가면 더 보여요</div>`:''}`
       : `<div class="card muted">${all.length ? '이 조건에 맞는 기록이 없어요.' : '아직 함께 볼 기록이 없어요.'}</div>`}`;
   [['mgcat','cat'],['mgarea','area'],['mgwho','who']].forEach(([id,k])=>{ $('#'+id).onchange = e => { f[k] = e.target.value; G.shown = MG_PAGE; mgDraw(); }; });
   $('#mgnomine').onchange = e => { f.noMine = e.target.checked; G.shown = MG_PAGE; mgDraw(); };
+  $('#mgask').onchange = e => { f.ask = e.target.checked; f.talk = false; G.shown = MG_PAGE; mgDraw(); };
   box.querySelectorAll('[data-mgsort]').forEach(b=>b.onclick=()=>{ f.sort = b.dataset.mgsort; G.shown = MG_PAGE; mgDraw(); });
   box.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>mgOpen(b.dataset.mg));
   mgSign(G, show);
@@ -3260,9 +3387,11 @@ function mgOpen(id){
       <dt>${h(CUR.placeLabel||'동네')}</dt><dd>${h(r.area||'—')}</dd><dt>찍은 때</dt><dd>${h([mgHour(r.taken_at), r.weather].filter(Boolean).join(' · ')||'—')}</dd><dt>기록한 사람</dt><dd>${h(mgNick(r.nickname))}${r.is_mine?' (나)':''}</dd></dl>
     ${hasMap?`<div class="mgmap" id="mgmap"></div><p class="xs muted" style="margin:0">정확한 자리가 아니라 약 100m 안쪽 어딘가예요.</p>`:''}
     ${same.length?`<div><b class="small">같은 이름의 기록 ${same.length}건</b><div class="row" style="gap:6px;margin-top:6px">${same.slice(0,12).map(x=>`<button type="button" class="chip mgsame" data-mgto="${h(x.id)}"><i style="background:${admPoint(x)||'#DDD'}"></i>${h([x.area, mgNick(x.nickname)].filter(Boolean).join(' · '))}</button>`).join('')}</div></div>`:''}
-    ${r.is_mine?`<a class="small" href="${homeHref()}rec/${h(r.id)}" data-close>내 기록에서 고치기 →</a>`:''}</div>`;
+    ${r.is_mine?`<a class="small" href="${homeHref()}rec/${h(r.id)}" data-close>내 기록에서 고치기 →</a>`:''}
+    <div id="mgcmt"></div></div>`;
   d.addEventListener('click', e=>{ const to = e.target.closest('[data-mgto]'); if(to){ mgOpen(to.dataset.mgto); return; } if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
   document.body.appendChild(d);
+  cmtMount(d.querySelector('#mgcmt'), {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:mgNick(r.nickname), onChange:n=>{ r.comment_count = Math.max(0, (r.comment_count||0)+n); if(n>0) r.last_comment_at = new Date().toISOString(); }});
   if(!u && r.photo_preview) mgSign(G, [r]).then(()=>{ const el = d.querySelector('#mgshot'), v = G.urls[r.photo_preview]; if(el && v) el.innerHTML = `<img src="${h(v)}" alt="${h(mgName(r))}">`; else if(el) el.textContent = '사진을 받지 못했어요'; });
   if(hasMap){ const Lf = window.L, map = Lf.map(d.querySelector('#mgmap'), {scrollWheelZoom:false, dragging:false, zoomControl:false, attributionControl:true, doubleClickZoom:false, touchZoom:false, keyboard:false}).setView([+r.lat_r, +r.lng_r], 15);
     Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
@@ -3272,6 +3401,7 @@ document.addEventListener('click', e=>{ const b = e.target.closest('[data-htab]'
 /* ===== 수집단 기록 끝 ===== */
 function vHome(){
   if(htabGet()==='team') return vTeam();
+  if(cmtOn()) setTimeout(cmtNews, 0);
   const c=counts(); const q=S.queue.length;
   const held=S.records.filter(r=>r.status==='held');
   /* 초대형 미션: 내 기록을 마지막으로 본 뒤 새로 인정된 기록 */
@@ -3280,6 +3410,7 @@ function vHome(){
   <div class="stack" style="gap:4px"><p class="eyebrow">${h(S.edition?S.edition.name:CUR.name)}</p>
     <h1 class="h1">${bi(nt(h(myNick()))+h(CUR.homeTitle), h(CUR.homeTitleEn||''))}</h1></div>
   ${htabs('mine')}
+  ${cmtOn()?'<div id="cmtnews"></div>':''}
   ${accAsk() && S.records.length>0 && !accLater('home') ? `<div class="notice small row between" id="accbar" style="gap:8px;align-items:center"><span>${BIL?'기록을 내 컬러저널에 남기려면 / To keep your records: ':'기록을 내 컬러저널에 남기려면 '}<a href="${homeHref()}account"><b>${btnL('아이디 만들기','Create ID')}</b></a></span><button type="button" class="link" data-acclater="home" aria-label="닫기" style="flex:none;padding:4px 6px">✕</button></div>` : ''}
   ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}</div>`:''}
   <div class="stats">
@@ -3421,6 +3552,7 @@ function vRecord(id){
       if(c){ const badge=el.querySelector('.badge'); el.className='cropv'; el.style.cssText='border-radius:14px;'+fitStyle(c); el.innerHTML=fitImg(data.signedUrl, c, '')+(badge?`<span class="badge" style="position:absolute;left:10px;top:10px;background:rgba(34,70,83,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700">${h(badge.textContent)}</span>`:''); }
       else { const badge=el.querySelector('.badge'); el.innerHTML=`<img src="${h(data.signedUrl)}" alt="">`+(badge?badge.outerHTML:''); } } },0);
   const editing = S.textEdit===r.id && canEditText(r);
+  if(cmtOn()) setTimeout(()=>{ const box=$('#cmtbox'); if(box) cmtMount(box, {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:myNick()}); cseenSet(CUR.slug); }, 0);
   return `<div><button type="button" class="btn light" data-rback>${btnL('← 내 기록','← My Records')}</button></div>
   <div class="card stack">
     <div class="row between"><h1 class="h2">${h(r.local_name||r.color_name)}</h1>${tag(r.status)}</div>
@@ -3430,10 +3562,12 @@ function vRecord(id){
     <dl><dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:bi('키링','Keyring')}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
     ${editing?vTextForm(r):''}
     <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.memberGallery?'체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}${enLine('Turn off to keep this record private.')}</span></span></label>
+    ${askForm(r)}
     ${editing?'':`<button type="button" class="btn main block" data-rback>${btnL('← 내 기록으로','← My Records')}</button>
     ${canEditText(r)?`<button class="btn light block" id="tedit">${btnL('✎ 고치기','✎ Edit')}</button>`:''}
     ${canDelete(r)?`<button type="button" class="link xs muted" id="rdel" style="align-self:center;font-size:13px;color:var(--ink3)">${btnL('이 기록 지우기','Delete This Record')}</button>`:''}`}
   </div>
+  ${cmtOn()?'<div class="card" id="cmtbox"></div>':''}
   ${editing?`<div class="actionbar"><div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="tcancel">${btnL('취소','Cancel')}</button><button class="btn main" id="tsave">${btnL('수정 완료','Save')}</button></div></div>`:''}`;
 }
 /* ---------- 이름(제목)·쓰임·이야기 고치기 ---------- */
@@ -4484,10 +4618,12 @@ function admDetail(r){
         : !r.share ? '<p class="small muted">주민이 비공개로 둔 기록이라 바깥에 내보낼 수 없어요.</p>'
         : `<p class="small muted">${r.public_pick?`바깥에 공개 중이에요${r.public_picked_at?' · '+fmt(r.public_picked_at):''}.`:'인정된 기록이에요. «공개 선정»을 누르면 누구나 보는 «모인 기록»에 나가요.'}</p>
            <div class="row"><button class="btn ${r.public_pick?'light':'dark'}" id="pick">${r.public_pick?'공개 선정 취소':'공개 선정'}</button></div>`}</div>` : ''}
+    ${cmtOn(ED[A.ed])?'<div id="admcmt"></div>':''}
   </div>`;
 }
 function bindDetail(r){
   const A=S.adm;
+  if($('#admcmt')) cmtMount($('#admcmt'), {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:A.authors[r.author], staff:true});
   document.querySelectorAll('[data-big]').forEach(async el=>{ const p=el.dataset.big; if(!p) return; const u=await admUrl(p); if(u) el.innerHTML=`<a href="${h(u)}" target="_blank" rel="noopener" style="display:block;width:100%;height:100%"><img src="${h(u)}" alt=""></a>`; });
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ const x=b.dataset.rs; A.memo=$('#memo').value; A.reasons=A.reasons.includes(x)?A.reasons.filter(y=>y!==x):[...A.reasons,x]; b.setAttribute('aria-pressed', A.reasons.includes(x)); });
   $('#memo').oninput=e=>{ A.memo=e.target.value; };
@@ -4610,8 +4746,10 @@ async function admStats(){
   const shown = A.ik ? issues.filter(x=>x.kind===A.ik) : issues;
   const pts = L.filter(r=>r.lat!=null && r.lng!=null && admPoint(r));
   const excluded = A.list.length - L.length;
+  const talks = cmtOn(cfg) ? (await admComments()).filter(c=>!c.hidden && L.some(r=>r.id===c.record_id)) : null;
   $('#admbody').innerHTML = `<p class="small muted" style="margin:0 0 10px">시험 기록${excluded?` ${excluded}건`:''}은 모든 숫자에서 뺐어요(이름이 zztest로 시작하거나 «${TEST_REASON}»으로 뺀 것). 주는 월요일부터 셉니다.</p>
     <div class="mnums">${nums.map(([t,n,d])=>`<div class="stat"><b>${n}</b><span>${t}</span><small>${h(d)}</small></div>`).join('')}</div>
+    ${talks?`<p class="small" style="margin:-4px 0 14px">주민 이야기 <b>${talks.length}</b> · 이야기를 기다리는 기록 <b>${L.filter(r=>r.ask_open && r.status!=='rejected').length}</b>${talks.some(c=>c.kind==='name')?` · 다른 이름 후보 ${talks.filter(c=>c.kind==='name').length}건(내보내기의 «주민 이야기 CSV»에서 볼 수 있어요)`:''}</p>`:''}
     <div class="mgrid">
       ${admBars('주별 올라온 수', weeks)}
       ${admBars('사람별', byPerson, byPerson.length>2 && L.length ? `상위 2명이 ${Math.round(top2/L.length*100)}%` : '')}
@@ -4760,7 +4898,10 @@ async function cardDraw(cv, per){
   x.fillText(`기록 ${inP.length}  ·  참여 ${new Set(inP.map(r=>r.author)).size}명  ·  ${cfg.placeLabel||'동네'} ${new Set(inP.map(r=>(r.area||'').trim()).filter(n=>n && (!pn.size || pn.has(n)))).size}곳`, 80, 372);
   x.fillStyle = '#242A26'; x.fillRect(80, 410, W-160, 4);
   /* 포인트색 격자: 팔레트와 같은 순서, 칸 수에 맞춰 크기를 정한다 */
-  const gx = 80, gy = 450, gw = W-160, gh = zero.length ? 640 : 700, n = items.length;
+  /* 아래에서 위로 쌓는다: «이야기를 기다려요» 줄 → «아직 기록이 없는 곳» 두 줄. 남는 높이가 색 격자 */
+  const asks = cmtOn(cfg) ? L.filter(r=>r.ask_open).map(admName).filter(Boolean).slice(0,3) : [];
+  let by = 1226; const askY = asks.length ? by : 0; if(asks.length) by -= 58; const zeroY = zero.length ? by : 0; if(zero.length) by -= 108;
+  const gx = 80, gy = 450, gw = W-160, gh = (asks.length || zero.length) ? by-28-gy : 700, n = items.length;
   if(n){ const gap = n>60 ? 6 : 10; let cols = 1, rows = n, cell = 0;
     /* 칸이 가장 커지는 열 수를 고른다 */
     for(let c=1; c<=n; c++){ const rw = Math.ceil(n/c), s = Math.min((gw-gap*(c-1))/c, (gh-gap*(rw-1))/rw, 150); if(s>cell){ cell = s; cols = c; rows = rw; } }
@@ -4768,7 +4909,8 @@ async function cardDraw(cv, per){
     items.forEach((it,i)=>{ const cx = ox+(i%cols)*(cell+gap), cy = oy+Math.floor(i/cols)*(cell+gap); x.fillStyle = it.hex; x.fillRect(cx, cy, cell, cell);
       if(it.L>90){ x.strokeStyle = '#DDDAD0'; x.lineWidth = 2; x.strokeRect(cx+1, cy+1, cell-2, cell-2); } });
   } else { x.fillStyle = '#5E6250'; f(500, 40); x.textAlign = 'center'; x.fillText('이 기간에는 아직 모인 색이 없어요', W/2, gy+gh/2); x.textAlign = 'left'; }
-  if(zero.length){ x.fillStyle = '#5E6250'; f(500, 32); x.fillText('아직 기록이 없는 곳', 80, 1158); x.fillStyle = '#242A26'; f(700, 38); x.fillText(zero.join(' · '), 80, 1210); }
+  if(zero.length){ x.fillStyle = '#5E6250'; f(500, 32); x.fillText('아직 기록이 없는 곳', 80, zeroY-52); x.fillStyle = '#242A26'; f(700, 38); x.fillText(zero.join(' · '), 80, zeroY); }
+  if(asks.length){ x.fillStyle = '#242A26'; f(600, 34); x.fillText('이야기를 기다려요: '+asks.join(' · '), 80, askY, W-160); }
   x.fillStyle = '#242A26'; x.fillRect(80, 1252, W-160, 2);
   x.fillStyle = '#5E6250'; f(500, 28); x.fillText(`colorhunters.app/#/about/${cfg.about||cfg.slug} · 컬러랩제주`, 80, 1300);
 }
@@ -4876,7 +5018,8 @@ async function admExport(){
   if(!(await admLoad())) return;
   const A=S.adm;
   $('#admbody').innerHTML=`<div class="card stack"><p>기록 ${A.list.length}건을 엑셀에서 열 수 있는 CSV로 내려받습니다. 사진은 경로만 들어갑니다.</p>
-    <div class="row"><button class="btn main" id="csvall">전체 CSV</button><button class="btn" id="csvok">인정 기록만 CSV</button></div></div>`;
+    <div class="row"><button class="btn main" id="csvall">전체 CSV</button><button class="btn" id="csvok">인정 기록만 CSV</button>${cmtOn(ED[A.ed])?'<button class="btn" id="csvtalk">주민 이야기 CSV</button>':''}</div>
+    ${cmtOn(ED[A.ed])?'<p class="small muted" style="margin:0">«주민 이야기 CSV»에는 숨긴 글과 시험 기록의 글은 들어가지 않아요.</p>':''}</div>`;
   const dl=(rows, name)=>{
     const cols=['id','status','nickname','category','local_name','usage','story','keyring','tool','chip_code','chip_hex','no_match','area','place_id','lat','lng','loc_method','taken_at','taken_src','sun_elev','light','time_note','weather','photo1_taken_at','photo2_taken_at','created_at','share','review_memo','photo1_path','photo2_path'];
     const esc=v=>{ const s=v==null?'':String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
@@ -4885,6 +5028,15 @@ async function admExport(){
   };
   $('#csvall').onclick=()=>dl(A.list, `${A.ed}-records-${new Date().toISOString().slice(0,10)}.csv`);
   $('#csvok').onclick=()=>dl(A.list.filter(r=>r.status==='approved'), `${A.ed}-approved-${new Date().toISOString().slice(0,10)}.csv`);
+  /* 주민 이야기: record_id, 대상 이름, 종류, 본문, 별칭, 쓴 때 (숨긴 글·시험 기록 제외) */
+  if($('#csvtalk')) $('#csvtalk').onclick=async ()=>{
+    const by={}; admLive().forEach(r=>{ by[r.id]=r; }); const list=(await admComments()).filter(c=>!c.hidden && by[c.record_id]);
+    if(!list.length){ toast('아직 주민 이야기가 없어요'); return; }
+    const esc=v=>{ const s=v==null?'':String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+    const rows=list.map(c=>[c.record_id, admName(by[c.record_id]), (CMT_KIND[c.kind]||[c.kind])[1]||c.kind, c.body, A.authors[c.author]||'', c.created_at]);
+    const csv='\uFEFF'+['record_id','대상 이름','종류','본문','별칭','쓴 때'].join(',')+'\n'+rows.map(r=>r.map(esc).join(',')).join('\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=`${A.ed}-stories-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  };
 }
 
 /* ================= 시작 ================= */
