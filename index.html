@@ -818,6 +818,77 @@ button.pcard{cursor:pointer}
 .abW-info{margin-top:28px}
 @media(min-width:700px){.abW .gal:not(.colors){grid-template-columns:repeat(4,minmax(0,1fr))}.abW-chips{flex:1 1 auto;min-width:0}}
 @media(min-width:1280px){.abW .gal:not(.colors){grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* ===== 울릉 소개: 폭 전체 갤러리 + 주민 이야기 (ED.*.galSource) — 동백 B안의 틀(.abB-*)을 그대로 쓰고 다른 점만 .abU로 ===== */
+.ictalk{flex:none;vertical-align:-3px}
+.abU .abB-ph{aspect-ratio:auto;height:150px}
+.abU .abB-cap .c1 b{font-family:var(--e-serif,inherit)}
+.abU-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:auto;padding-top:8px;align-items:center}
+.abU-btns .btn,body.ed .abU-btns .btn{min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:2px;font-weight:700;background:transparent;border:1px solid #fff;color:#fff;cursor:pointer}
+.abU-btns .btn.w,body.ed .abU-btns .btn.w{background:#fff;color:#111;grid-column:1/-1}
+.abU-btns .btn.b2,body.ed .abU-btns .btn.b2{border:0;min-height:36px;justify-content:flex-start;padding:0;text-decoration:underline;font-weight:600}
+.abU-how{background:none;border:0;padding:0;font:inherit;font-size:14.5px;color:#fff;text-decoration:underline;cursor:pointer;justify-self:end;text-align:right;min-height:36px}
+.abU-note{grid-column:1/-1;margin:0;font-size:13px;color:rgba(255,255,255,.88)}
+.abU-nums{display:grid;text-align:center;padding:9px 0;border-bottom:1px solid var(--line);margin-top:6px}
+.abU-nums div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.abU-nums b{font-size:19px;font-weight:700;line-height:1.2;color:var(--ink)}.abU-nums b small{font-size:.7em;font-weight:400;color:var(--ink3)}
+.abU-nums span{font-size:12px;color:var(--ink3);line-height:1.3}
+.abU-tabs{display:flex;gap:24px;border-bottom:2px solid var(--line);margin-top:14px}
+.abU-tabs a,.abU-tabs span{padding:12px 2px;font-size:16.5px;font-weight:600;color:var(--ink3);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+.abU-tabs [aria-current]{color:var(--ink);border-bottom-color:var(--ink)}.abU-tabs b{font-weight:600;font-size:14px;margin-left:2px}
+.abU-say{display:none;margin:12px 0 0;font-size:14px;color:var(--ink3)}
+.abU-news{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:11px 14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15.5px;color:var(--ink);text-align:left;cursor:pointer}
+.abU-news span{flex:1;min-width:0}.abU-news[hidden]{display:none}
+.abU .abU-btns .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+.abU-bar{position:sticky;top:var(--uwtop,0px);z-index:6;background:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;margin-top:6px;border-bottom:1px solid var(--line)}
+.abU-bar .abW-chips{flex:1 1 100%;min-width:0}
+.abU-ctl{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;width:100%}
+.abU-ctl .seg{margin-left:auto;flex:none}
+.abU-sel{width:auto;min-width:0;min-height:38px;padding:4px 8px;font-size:14px;border-radius:2px;max-width:100%}
+.abU-tk{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.abU-ctl .d-only{display:none}
+.abU .seg button[aria-pressed=true]{background:var(--mc,#242A26);color:#fff}
+.abU-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;align-items:stretch}
+.abU-c{border-radius:0;height:100%}
+.abU-c .gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.abU-c .cband{gap:0}
+.abU-c .gtxt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.abU-c .mgmine{left:auto;top:auto;right:0;bottom:0}
+.abU-c .gimg:has(.mgask) .mgmine{top:auto}
+.abU-tn{position:absolute;left:8px;bottom:8px;z-index:1;display:inline-flex;align-items:center;gap:4px;background:#fff;color:#212121;font-size:13px;font-weight:700;line-height:1;padding:5px 9px 5px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.abU-c .gtxt .abU-prev{color:var(--ink3);font-size:13px;line-height:1.4;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abU-c .gtxt b + span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abU-c .abU-hex{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.abU-more{margin-top:16px}
+.abU-info{margin-top:36px;border-top:2px solid #111;padding-top:14px}
+.abU-info-t{margin:0 0 8px;font-weight:700;font-size:17px}
+.abU-folds{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;align-items:start}
+.abU-fab,body.ed .abU-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:18;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:#35493F;color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+.abU-fab[hidden]{display:none}
+.cmtjump{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:none;border:0;padding:6px 0;font:inherit;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
+.cmtjump[hidden]{display:none}
+.cmt .h3 .ictalk{margin-right:6px}
+@media(max-width:699px){
+  .abU{padding-bottom:76px}
+  .abU-ctl .seg button{min-height:38px;padding:0 10px}
+  .abU-news{font-size:14px;padding:10px 12px;gap:6px}.abU-news span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:700px){
+  .abU .abB-in{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:400px}
+  .abU .abB-ph{height:100%;min-height:0}
+  .abU-btns .btn.w,body.ed .abU-btns .btn.w{grid-column:auto}
+  .abU-btns .btn.b2,body.ed .abU-btns .btn.b2{border:1px solid #fff;min-height:48px;justify-content:center;text-decoration:none;font-weight:700}
+  .abU-how{grid-column:1/-1;justify-self:start;text-align:left}
+  .abU-nums{padding:14px 0}.abU-nums b{font-size:24px}.abU-nums span{font-size:13px}
+  .abU-say{display:block}
+  .abU-ctl .d-only{display:inline-flex}.abU-ctl .m-only{display:none}.abU-ctl select.d-only{max-width:104px}.abU-tk .abU-sel{max-width:128px}
+  .abU-gal{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .abU-c .gtxt .abU-prev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
+  .abU-folds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .abU-fab,body.ed .abU-fab{display:none}
+}
+@media(min-width:1025px){.abU-gal{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .abU-bar{flex-wrap:nowrap}.abU-bar .abW-chips{flex:1 1 auto}
+  .abU-ctl{width:auto;flex:none}.abU-ctl .seg{margin-left:0}}
 /* ===== 주민 이야기 ===== */
 .cmt{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
 .card.cmt{border-top:1px solid var(--line);margin-top:0}
@@ -832,7 +903,7 @@ button.pcard{cursor:pointer}
 .cmt-body{margin:4px 0 0;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .cmt-acts{margin-top:4px;font-size:13.5px;color:var(--ink3)}.cmt-acts .link{font-size:13.5px;padding:2px 0}
 .cmt-form{display:flex;flex-direction:column;gap:8px}.cmt-form[hidden]{display:none}
-.cmt-kinds{display:flex;flex-wrap:wrap;gap:6px}.cmt-kinds .chip{min-height:40px;padding:0 12px;font-size:15px}
+.cmt-kinds{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}.cmt-kinds::-webkit-scrollbar{display:none}.cmt-kinds .chip{flex:none;min-height:40px;padding:0 10px;font-size:14px;white-space:nowrap}
 .askbox{border-top:1px solid var(--line);padding-top:12px}
 .newsrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
 .gimg:has(.mgask) .mgmine{top:27px}
@@ -1081,6 +1152,10 @@ const ED = {
       '기타':['언제 이 색이 가장 잘 보이나요?','예: 비 온 뒤 지붕 색이 짙어질 때','이곳 이름의 유래나 얽힌 기억, 무엇이든 한두 문장이면 돼요','잘 보이는 때']
     },
     conditions:true,
+    /* 소개 페이지(#/about/ulleung): 동백과 같은 B안·폭 전체 갤러리 틀에, 울릉만 다른 점은 아래 설정으로.
+       heroColor: «소개» 칸·고른 칩 색. galSource:'member' — 로그인한 수집단원에게는 member_gallery(공유 동의 기록 전체)와 주민 이야기 표시,
+       그 밖에는 공개 선정 기록만(public-gallery). hideStatus: 갤러리 카드에 «확인 중·인정»을 붙이지 않는다(내 기록에서만 보인다) */
+    aboutB:true, galleryWide:true, heroColor:'#35493F', galSource:'member', hideStatus:true,
     memberGallery:true,   /* 홈에 «수집단 기록» 탭 — 수집단원끼리 서로의 기록 보기 (DB 함수 member_gallery) */
     taps:true,  /* 사진①에서 «고른 칸»과 «대상» 두 점 짚기, ② 사진에서는 색 구성을 저절로 (방법 v3 — 아래 TWO) */
     homeTitle:'님의 기록', homeNote:'같은 자원이라도 자리나 때(계절·날·말리기 전과 후)가 다르면 각각 한 건입니다. 다른 분이 이미 올린 대상이어도 괜찮아요. 보호종이나 남의 밭은 들어가지 말고 보이는 곳에서만 찍어 주세요.',
@@ -2681,6 +2756,7 @@ async function vAbout(path){
 /* 소개 페이지 B안: 회색 띠(왼쪽 사진 + 오른쪽 미션 색 «소개» 칸) → (색 지도가 있으면 최근 기록 · 색 지도 · 모아 보기) → 숫자 줄 → 왼쪽 둘러보기 + 오른쪽 기록 격자.
    미션 색은 «소개» 칸 한 곳에만 쓴다. 지금은 ED.camellia.aboutB만 켜 둔다 */
 function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
+  if(ed.galSource==='member') return vAboutU(key, x, ed, member, mineHref, t0, inner);   /* 울릉: 같은 틀, 갤러리 자료와 이야기 표시만 다르다 */
   const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
   const mineN = (member && ed.slug===CUR.slug) ? S.records.length : null;
   const cmode = cmapMode(key), W = !!ed.galleryWide;
@@ -2731,6 +2807,154 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   </div>`}</div>
   <div class="ab-bar">${member?`<a class="btn light mine" href="${mineHref}">${btnL('내 기록','My Records')}${mineN!=null?` <b>${mineN}</b>`:''}</a>`:''}<button class="btn main rec" data-rec="${h(key)}">${btnL(member?'＋ 기록하기':'기록하기','＋ Record')}</button></div>`;
 }
+/* ===== 울릉 소개: 폭 전체 갤러리 + 주민 이야기 (ED.*.galSource:'member') =====
+   동백 B안의 머리글 틀(.abB-top)을 그대로 쓰고, 그 아래를 한 벌로 그린다: 숫자 줄 → 탭 → 알림 한 줄 → 거르기 줄(붙음) → 카드 → 참여 안내.
+   자료: 로그인한 수집단원·운영진은 member_gallery(공유 동의 기록 전체 + 이야기 수·마지막 이야기), 그 밖에는 public-gallery(공개 선정 기록만).
+   상태 S.uw = {key, uid, at, mode:'member'|'public', list, G(=S.mg, 미리보기 주소·상세가 함께 쓴다), f:{cat,area,who,talk}, view, shown, news} */
+const ICON_TALK = '<svg class="ictalk" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8l-5 4v-4.4A3 3 0 0 1 3 14V7a3 3 0 0 1 3-3z"/></svg>';
+const uwPage0 = () => matchMedia('(max-width:699px)').matches ? 12 : 20;
+function vAboutU(key, x, ed, member, mineHref, t0, inner){
+  const period = (S.edition && S.edition.slug===key && S.edition.period) || '', mineN = member ? S.records.length : 0;
+  setTimeout(()=>uwLoad(key, t0==='records'), 0);
+  return `<div class="ab abB abU" data-key="${h(key)}" style="--mc:${h(ed.heroColor||'#242A26')}">
+  <section class="abB-top"><div class="abB-in">
+    <div class="abB-ph">${LANDING_IMG[key]?`<img src="${LANDING_IMG[key]}" alt="${h(x.title)}">`:''}
+      <div class="abB-cap"><p class="c1"><b>${h(x.title)}</b></p><p class="c2">${h([x.tag, period].filter(Boolean).join(' · '))}</p></div></div>
+    <div class="abB-about">
+      <h1 class="abB-h">소개</h1>
+      <p class="abB-ko">${h(x.text)}</p>
+      <div class="abU-btns">${member
+        ? `<button type="button" class="btn w" data-rec="${h(key)}" id="uwrec">＋ 기록하기</button><a class="btn b2" href="${mineHref}">내 기록 ${mineN}건 →</a><button type="button" class="abU-how" data-uhow>ⓘ 기록하는 법${mineN?'':' — 처음이면 눌러 보세요'}</button>`
+        : `<button type="button" class="btn w" data-ugo>모인 기록 보기 ↓</button><a class="btn b2" href="#/login">수집단원 로그인</a><p class="abU-note">울릉 주민 수집단이 참여 코드로 기록해요</p>`}</div>
+    </div>
+  </div></section>
+  <div class="abU-nums" id="uwnums"></div>
+  <nav class="abU-tabs" aria-label="${h(x.title)}"><span aria-current="page">모인 기록 <b id="uwtotal"></b></span>${member?`<a href="${mineHref}">내 기록 <b>${mineN}</b></a>`:''}</nav>
+  <p class="abU-say" id="uwsay"></p>
+  <button type="button" class="abU-news" id="uwnews" hidden></button>
+  <div class="abU-bar" id="uwbar"></div>
+  <div id="uwgal"><div class="card muted small" style="margin-top:14px">불러오는 중…</div></div>
+  <div class="abU-more" id="uwmore"></div>
+  <section class="abU-info" id="uwinfo"><p class="abU-info-t">참여 안내</p><div class="abU-folds ab-fold">${foldCards(inner, true)}</div></section>
+  </div>
+  ${member?`<button type="button" class="abU-fab" id="uwfab" data-rec="${h(key)}" hidden>＋ 기록하기</button>`:''}`;
+}
+async function uwLoad(key, toGal){
+  if(!$('#uwgal')) return;
+  const uid = signedIn() ? S.user.id : ''; let U = S.uw;
+  if(!U || U.key!==key || U.uid!==uid || Date.now()-U.at > 120000){
+    const keep = (U && U.key===key && U.uid===uid) ? U : null;
+    U = {key, uid, at:Date.now(), mode:'public', list:[], G:null, err:false, news:null, f:keep ? keep.f : {cat:'', area:'', who:'', talk:''}, view:keep ? keep.view : 'photo', shown:keep ? keep.shown : uwPage0()};
+    if(uid && canSeeMine(key)){
+      const {data, error} = await sb.rpc('member_gallery', {p_edition:key});
+      if(!error && data){ const old = (S.mg && S.mg.ed===key) ? S.mg : null;
+        U.mode = 'member'; U.list = data;
+        U.G = S.mg = {ed:key, at:Date.now(), list:data, f:old ? old.f : {cat:'', area:'', who:'', noMine:false, sort:'new', ask:false, talk:false}, shown:MG_PAGE, urls:old ? old.urls : {}}; }
+    }
+    if(U.mode==='public'){
+      try{ const all = []; for(let off=0; off<3000; off+=100){ const rows = (await loadGallery(key, {limit:100, offset:off})).records||[]; all.push(...rows); if(rows.length<100) break; } U.list = all; }
+      catch(e){ U.err = true; U.at = 0; }
+    }
+    S.uw = U;
+    if(U.mode==='member') sb.rpc('comment_news', {p_edition:key, p_since:cseenGet(key) || null}).then(({data})=>{ const n = (data && data[0]) || {}; U.news = (n.on_mine||0)+(n.on_joined||0); if(S.uw===U) uwNews(); }, ()=>{});
+  }
+  if(!$('#uwgal')) return;
+  uwDraw();
+  if(toGal){ const el = $('#uwbar'); if(el) el.scrollIntoView({block:'start'}); }
+  /* 머리글의 «＋ 기록하기»가 화면 밖으로 나가면 떠 있는 단추를 보인다(휴대폰만 — CSS가 넓은 화면에서는 숨긴다) */
+  const fab = $('#uwfab'), rec = $('#uwrec');
+  if(fab && rec && 'IntersectionObserver' in window) new IntersectionObserver(es=>{ if(fab.isConnected) fab.hidden = es[es.length-1].isIntersecting; }).observe(rec);
+}
+const uwM = U => U.mode==='member';
+const uwNm = (U, r) => uwM(U) ? mgName(r) : (r.name||'');
+function uwList(U){
+  const f = U.f, m = uwM(U);
+  const l = U.list.filter(r=>(!f.cat || catOf(r)===f.cat) && (!f.area || (r.area||'')===f.area) && (!m || !f.who || mgNick(r.nickname)===f.who) && (!m || f.talk!=='ask' || r.ask_open) && (!m || f.talk!=='has' || r.comment_count>0));
+  return (m && f.talk==='new') ? l.slice().sort((a,b)=>mgT(b.last_comment_at)-mgT(a.last_comment_at) || mgT(b.created_at)-mgT(a.created_at)) : l;
+}
+function uwNews(){
+  const U = S.uw, el = $('#uwnews'); if(!U || !el) return;
+  const asks = uwM(U) ? U.list.filter(r=>r.ask_open && !r.is_mine).length : 0, nw = U.news||0;
+  el.hidden = !(asks || nw); if(el.hidden) return;
+  el.dataset.unews = nw ? 'new' : 'ask';
+  el.innerHTML = `${ICON_TALK}<span>${[nw?`새 이야기 <b>${nw}</b>`:'', asks?`이야기를 기다리는 기록 <b>${asks}</b>`:''].filter(Boolean).join(' · ')}</span><b>보기 →</b>`;
+}
+const uwCard = (U, r) => { const m = uwM(U), color = U.view==='color', hex = admPoint(r), u = m ? U.G.urls[r.photo_preview] : r.photo, nm = uwNm(U, r);
+  return `<button type="button" class="gcard abU-c" data-uw="${h(r.id)}"><div class="gimg"${m && !color ? ` data-mgi="${h(r.id)}"` : ''}${color ? ` style="background:${hex||'#DCE2E5'}"` : ''}>${!color && u ? `<img src="${h(u)}" alt="${h(nm)}" loading="lazy"${m?'':focusStyle(r.focus)}>` : ''}${m && r.ask_open ? '<span class="mgask">이야기를 기다려요</span>' : ''}${m && r.comment_count>0 ? `<span class="abU-tn" aria-label="이야기 ${r.comment_count}건">${ICON_TALK}${r.comment_count}</span>` : ''}${m && r.is_mine ? '<span class="mgmine">내 기록</span>' : ''}</div>
+    ${color ? '' : colorBand(r.colors, 10)}<div class="gtxt"><b>${h(nm)}</b><span>${h((m ? [r.area, mgNick(r.nickname), mgDay(r.created_at)] : [catOf(r), r.area]).filter(Boolean).join(' · '))}</span>${color && hex ? `<span class="abU-hex">${hex}</span>` : ''}${m && r.last_talk_body ? `<span class="abU-prev" data-prev="${h(r.id)}"></span>` : ''}</div></button>`; };
+function uwDraw(){
+  const U = S.uw, box = $('#uwgal'), root = document.querySelector('.abU'); if(!U || !box || !root || root.dataset.key!==U.key) return;
+  const m = uwM(U), all = U.list, f = U.f, list = uwList(U), top = document.querySelector('.top');
+  root.style.setProperty('--uwtop', (top ? top.offsetHeight : 0)+'px');
+  /* 숫자 줄 */
+  const areasAll = [...new Set(all.map(r=>r.area||'').filter(Boolean))], cnt = {}; all.forEach(r=>{ const c = catOf(r); if(c) cnt[c] = (cnt[c]||0)+1; });
+  const nPlaces = (S.edition && S.edition.slug===U.key) ? (S.places||[]).length : 0, w0 = cmWeek0();
+  const cells = m ? [[all.length, '모인 기록'], [new Set(all.map(r=>r.nickname||'')).size, '수집단원'], [`${areasAll.length}${nPlaces?` <small>/ ${nPlaces}</small>`:''}`, '기록한 동네'], ['+'+all.filter(r=>mgT(r.created_at)>=w0).length, '이번 주']]
+    : [[all.length, '공개된 기록'], [areasAll.length, '기록한 동네'], [Object.keys(cnt).length, '분류']];
+  const nm = $('#uwnums'); nm.style.gridTemplateColumns = `repeat(${cells.length},minmax(0,1fr))`; nm.innerHTML = cells.map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+  $('#uwtotal').textContent = all.length ? String(all.length) : '';
+  $('#uwsay').textContent = m ? '수집단 안에서만 보이는 화면이에요. 바깥에는 컬러랩제주가 고른 기록만 나가요.' : '울릉 주민 색채수집단이 모은 기록 가운데 컬러랩제주가 골라 공개한 것이에요.';
+  uwNews();
+  /* 거르기 줄: 분류 칩(건수 많은 순, 0건은 없음) · 동네 · 사람 · 이야기 · 사진|색만 */
+  const cats = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || a.localeCompare(b,'ko')), areas = areasAll.sort((a,b)=>a.localeCompare(b,'ko')), whos = m ? [...new Set(all.map(r=>mgNick(r.nickname)))].sort((a,b)=>a.localeCompare(b,'ko')) : [];
+  const opt = (v, t, cur) => `<option value="${h(v)}"${v===cur?' selected':''}>${h(t)}</option>`, pl = CUR.placeLabel||'동네';
+  $('#uwbar').innerHTML = all.length ? `<div class="abW-chips" role="group" aria-label="분류"><button type="button" data-ucat="" aria-pressed="${!f.cat}">전체<i>${all.length}</i></button>${cats.map(c=>`<button type="button" data-ucat="${h(c)}" aria-pressed="${f.cat===c}">${h(c)}<i>${cnt[c]}</i></button>`).join('')}</div>
+    <div class="abU-ctl">
+      <select class="input abU-sel d-only" data-usel="area" aria-label="${h(pl)}">${opt('', pl+' 전체', f.area)}${areas.map(a=>opt(a, a, f.area)).join('')}</select>
+      ${m?`<select class="input abU-sel d-only" data-usel="who" aria-label="사람">${opt('', '사람 전체', f.who)}${whos.map(a=>opt(a, a, f.who)).join('')}</select>`:''}
+      <select class="input abU-sel m-only" data-usel="aw" aria-label="${h(pl)}${m?' · 사람':''}"><option value="">${h(pl)}${m?' · 사람':''}</option><optgroup label="${h(pl)}">${areas.map(a=>opt('a:'+a, a, f.area?'a:'+f.area:'')).join('')}</optgroup>${m?`<optgroup label="사람">${whos.map(a=>opt('w:'+a, a, (!f.area && f.who)?'w:'+f.who:'')).join('')}</optgroup>`:''}</select>
+      ${m?`<label class="abU-tk">${ICON_TALK}<select class="input abU-sel" data-usel="talk" aria-label="이야기">${[['','이야기 전체'],['ask','이야기를 기다리는 기록'],['has','이야기가 있는 기록'],['new','새 이야기 순']].map(([v,t])=>opt(v, t, f.talk)).join('')}</select></label>`:''}
+      <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-uview="photo" aria-pressed="${U.view!=='color'}">사진</button><button type="button" data-uview="color" aria-pressed="${U.view==='color'}">색만</button></div>
+    </div>` : '';
+  /* 카드 */
+  const more = $('#uwmore'), show = list.slice(0, U.shown);
+  if(U.err){ box.innerHTML = '<div class="card muted small" style="margin-top:14px">기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; more.innerHTML = ''; return; }
+  if(!show.length){ more.innerHTML = '';
+    box.innerHTML = `<div class="card stack" style="gap:6px;margin-top:14px">${all.length ? '<p class="small">이 조건에 맞는 기록이 없어요.</p>' : m ? '<p class="small">아직 함께 볼 기록이 없어요.</p>' : '<p class="small">아직 공개된 기록이 없어요.</p><p class="small muted">수집단이 올린 기록은 컬러랩제주의 확인을 거쳐 이곳에 차례로 쌓입니다.</p>'}</div>`; return; }
+  box.innerHTML = `<div class="abU-gal">${show.map(r=>uwCard(U, r)).join('')}</div>`;
+  /* 마지막 이야기 미리보기: 글자 그대로(textContent) */
+  if(m) box.querySelectorAll('[data-prev]').forEach(el=>{ const r = all.find(x=>x.id===el.dataset.prev); if(r) el.textContent = `${r.last_talk_nick||'수집단원'}: ${r.last_talk_body}`; });
+  more.innerHTML = list.length>show.length ? `<button type="button" class="btn light block" id="uwmorebtn">기록 더 보기 · ${show.length} / ${list.length}건</button>` : '';
+  /* 미리보기 사진은 화면에 들어올 때 받는다(수집단 보기) */
+  if(m && U.view!=='color'){ const need = [...box.querySelectorAll('[data-mgi]')].filter(el=>!el.querySelector('img'));
+    if(need.length && 'IntersectionObserver' in window){ let q = [], t = 0; const io = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); const r = all.find(x=>x.id===e.target.dataset.mgi); if(r) q.push(r); } });
+        clearTimeout(t); t = setTimeout(()=>{ const rows = q; q = []; if(rows.length && S.uw===U){ S.mg = U.G; mgSign(U.G, rows); } }, 60); }, {rootMargin:'300px'}); need.forEach(el=>io.observe(el)); }
+    else if(need.length){ S.mg = U.G; mgSign(U.G, show); } }
+}
+document.addEventListener('click', e=>{
+  const root = e.target.closest('.abU'), U = S.uw;
+  if(root && e.target.closest('[data-ugo]')){ const el = $('#uwbar'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if(root && e.target.closest('[data-uhow]')){ const d = [...root.querySelectorAll('#uwinfo details')].find(x=>(x.querySelector('summary')||{}).textContent.trim().startsWith('이렇게 기록해요')); if(d){ d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
+  if(!root || !U || root.dataset.key!==U.key) return;
+  const c = e.target.closest('[data-ucat]'); if(c){ U.f.cat = c.dataset.ucat; U.shown = uwPage0(); uwDraw(); return; }
+  const v = e.target.closest('[data-uview]'); if(v){ U.view = v.dataset.uview; uwDraw(); return; }
+  if(e.target.closest('#uwmorebtn')){ U.shown += 20; const y = window.scrollY; uwDraw(); window.scrollTo(0, y); return; }
+  const nw = e.target.closest('#uwnews'); if(nw){ U.f.talk = nw.dataset.unews==='new' ? 'new' : 'ask'; U.shown = uwPage0(); if(nw.dataset.unews==='new'){ cseenSet(U.key); U.news = 0; } uwDraw(); const el = $('#uwbar'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  const card = e.target.closest('[data-uw]'); if(!card) return;
+  const r = U.list.find(x=>String(x.id)===card.dataset.uw); if(!r) return;
+  if(!uwM(U)){ openRecord(r); return; }
+  /* 수집단 기록 상세. 닫을 때 이야기 수가 바뀌었으면 목록을 다시 받아 딱지·미리보기를 맞춘다(스크롤 자리는 그대로) */
+  S.mg = U.G; const before = `${r.comment_count}|${r.last_comment_at}`; mgOpen(r.id);
+  const sh = document.querySelector('.sheet.mgs'); if(!sh) return;
+  const mo = new MutationObserver(()=>{ if(document.querySelector('.sheet.mgs')) return; mo.disconnect();
+    if(S.uw===U && before!==`${r.comment_count}|${r.last_comment_at}`){ const y = window.scrollY; U.at = 0; uwLoad(U.key).then(()=>window.scrollTo(0, y)); } });
+  mo.observe(document.body, {childList:true});
+});
+document.addEventListener('change', e=>{
+  const s = e.target.closest('[data-usel]'), U = S.uw; if(!s || !U || !s.closest('.abU')) return;
+  const k = s.dataset.usel, v = s.value;
+  if(k==='aw'){ U.f.area = v.startsWith('a:') ? v.slice(2) : ''; U.f.who = v.startsWith('w:') ? v.slice(2) : ''; } else U.f[k] = v;
+  U.shown = uwPage0(); uwDraw();
+});
+/* 상세의 이야기 바로가기 한 줄: 사진·색 띠 아래 [data-cmtjump] 자리에 «이야기 N · 이야기를 기다려요 ↓»를 넣고, 누르면 이야기 칸으로 간다 */
+function cmtJump(el, n){
+  const scope = el.closest('.sheet-in') || el.closest('#view') || document, j = scope.querySelector('[data-cmtjump]'); if(!j) return;
+  const o = el._o || {};
+  j.hidden = false; j.innerHTML = ICON_TALK+'<span></span>';
+  j.lastChild.textContent = n>0 ? `이야기 ${n}${o.askOpen?' · 이야기를 기다려요':''} ↓` : '첫 이야기 보태기 ↓';
+  j.onclick = () => el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+/* ===== 울릉 소개 끝 ===== */
 /* ===== 색 지도 (동백 시험) =====
    소개 페이지 B안의 숫자 줄 아래에 그리는 «색 지도»와 그 아래 영역(최근 줄 · 모아 보기).
    미션 설정값(ED.*)으로만 움직인다: colorMap('test'|true) · mapView{center,zoom,wide} · pickup[] · mapLegend[ko,en] · spotAt{이름:[lat,lng]} · hunterRank.
@@ -3322,7 +3546,7 @@ const cseenSet = ed => { try{ localStorage.setItem('ch_cseen_'+ed, new Date().to
 function cmtMount(el, o){
   if(!el) return;
   el.className = 'cmt'; el._o = o; el._kind = el._kind || 'story';
-  el.innerHTML = `<p class="h3" style="margin:0">주민 이야기</p><div class="cmt-ask" hidden></div><div class="cmt-list"><p class="small muted" style="margin:0">불러오는 중…</p></div>
+  el.innerHTML = `<p class="h3" style="margin:0">${ICON_TALK}주민 이야기</p><div class="cmt-ask" hidden></div><div class="cmt-list"><p class="small muted" style="margin:0">불러오는 중…</p></div>
     <div class="cmt-form"><div class="cmt-kinds" role="group" aria-label="이야기 종류">${Object.keys(CMT_KIND).map(k=>`<button type="button" class="chip" data-ck="${k}" aria-pressed="${k===el._kind}">${CMT_KIND[k][0]}</button>`).join('')}</div>
       <textarea class="input" rows="3" maxlength="1000" aria-label="이야기 적기"></textarea>
       <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.</span>
@@ -3355,6 +3579,7 @@ async function cmtLoad(el){
   if(!document.body.contains(el)) return;
   if(error){ box.innerHTML = '<p class="small muted" style="margin:0">이야기를 불러오지 못했어요.</p>'; el.querySelector('.cmt-form').hidden = true; return; }
   const list = el._list = data || []; box.innerHTML = '';
+  cmtJump(el, list.filter(c=>!c.hidden).length);
   if(!list.length){ box.innerHTML = '<p class="small muted" style="margin:0">아직 이야기가 없어요. 첫 이야기를 보태 주세요.</p>'; return; }
   list.forEach(c=>{
     const row = document.createElement('div'); row.className = 'cmt-row'+(c.hidden?' hid':'');
@@ -3500,6 +3725,7 @@ function mgOpen(id){
   d.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="${h(mgName(r))}"><div class="row between"><span class="small muted">${h(catOf(r))}${subOf(r)?' · '+h(subOf(r)):''}</span><button class="link" data-close>닫기 ✕</button></div>
     <div class="pshot" id="mgshot">${u?`<img src="${h(u)}" alt="${h(mgName(r))}">`:(r.photo_preview?'사진을 받는 중…':'사진 없음')}</div>
     ${colorBand(r.colors, 18)}${px?`<p class="xs muted" style="margin:0;font-family:ui-monospace,Menlo,monospace">${px}</p>`:''}
+    <button type="button" class="cmtjump" data-cmtjump hidden></button>
     <h2 class="h2" style="margin:0">${h(r.local_name||r.color_name||'')}</h2>
     ${r.color_name && r.local_name && r.color_name!==r.local_name ? `<p class="small muted" style="margin:0">색 이름: ${h(r.color_name)}</p>` : ''}
     <dl style="margin:0">${(r.usage||'').trim()?`<dt>${h(uq.label)}</dt><dd>${h(r.usage)}</dd>`:''}${(r.seen_note||'').trim()?`<dt>볼 수 있는 때</dt><dd>${h(r.seen_note)}</dd>`:''}${(r.story||'').trim()?`<dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story)}</dd>`:''}
@@ -3682,6 +3908,7 @@ function vRecord(id){
     ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div>`)}
     ${extrasOf(r).length?`<div class="xgrid">${extrasOf(r).map((e,i)=>`<div class="xth" data-xph="${h(e.preview||e.path)}" data-xfull="${h(e.path)}"></div>`).join('')}</div>`:''}
     ${colorBlock(r.colors, noTool(r))}
+    ${cmtOn()?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
     <dl><dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:bi('키링','Keyring')}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
     ${editing?vTextForm(r):''}
     <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.memberGallery?'체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}${enLine('Turn off to keep this record private.')}</span></span></label>
@@ -4751,6 +4978,7 @@ function admDetail(r){
     ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big=""${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note, ED[A.ed])||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
     ${extrasOf(r).length?`<div><p class="xs muted" style="margin:0 0 6px">더 올린 사진 ${extrasOf(r).length}장</p><div class="xgrid">${extrasOf(r).map(e=>`<div class="xth" data-big="${h(e.path)}"></div>`).join('')}</div></div>`:''}
     ${gap!=null&&gap>GAP_WARN_MIN?`<div class="notice small">두 사진 촬영 간격 ${gap}분</div>`:''}
+    ${cmtOn(ED[A.ed])?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
       <dt>찍은 때</dt><dd>${admWhen(r)}</dd><dt>${h(usageQ(ED[A.ed], r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd><dt>이야기</dt><dd style="white-space:pre-wrap">${h(r.story||'—')}</dd>
       <dt>색</dt><dd>${okColors(r.colors)?`${colorBand(r.colors, 18)}<span class="xs muted">${okColors(r.colors).colors.map(x=>h(x.hex)).join(' · ')} · ${noTool(r)?'보정 없음(사진만)':r.colors.calibrated?'보정됨':'보정 전'}${r.colors.at==='center'?' · 사진 가운데 기준':''}</span>`:'없음'}${needsFill(r)?` <button class="btn light" id="fillone" style="min-height:34px;padding:2px 10px;font-size:13px">미리보기·색 채우기</button>`:''}${r.photo2_path?` <button class="btn light" id="admcrop" style="min-height:34px;padding:2px 10px;font-size:13px">사진 맞추기</button>`:''}${(r.photo1_path||r.photo2_path)?` <button class="btn light" id="repick" style="min-height:34px;padding:2px 10px;font-size:13px">색 다시 짚기</button>`:''}${r.colors&&r.colors.prev?` <span class="xs muted">· 운영진이 다시 짚음 ${fmt(r.colors.prev.at)}</span>`:''}</dd>
