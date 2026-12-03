@@ -41,16 +41,16 @@ begin
               where a.bucket_id = 'record-photos' and a.name = any (v_paths)
                 and b.name ~ '-(1|2|x[1-4])\.jpg$'
                 and b.name !~ ('^' || new.author::text || '/' || new.id::text || '-')) then
-    v_f := v_f || 'dup';
+    v_f := array_append(v_f, 'dup');
   end if;
   -- burst: 같은 기기에서 10분 안에 6번째부터
   if coalesce(new.device_id, '') <> '' and
      (select count(*) from public.records r where r.edition = new.edition and r.device_id = new.device_id and r.created_at > now() - interval '10 minutes') >= 5 then
-    v_f := v_f || 'burst';
+    v_f := array_append(v_f, 'burst');
   end if;
   -- area: 위치가 사각형 [[33.0,125.8],[35.6,129.6]] 밖
   if new.lat is not null and new.lng is not null and not (new.lat between 33.0 and 35.6 and new.lng between 125.8 and 129.6) then
-    v_f := v_f || 'area';
+    v_f := array_append(v_f, 'area');
   end if;
   -- date: 찍은 때가 미션 기간(editions.period «2026. 12. 1 ~ 2027. 2. 28») 밖이거나 7일 넘게 전
   if new.taken_at is not null and coalesce(new.taken_src, '') <> 'unknown' then
@@ -58,7 +58,7 @@ begin
     select regexp_match(e.period, '(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\s*~\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})') into v_m from public.editions e where e.slug = new.edition;
     if new.taken_at < now() - interval '7 days'
        or (v_m is not null and (v_day < make_date(v_m[1]::int, v_m[2]::int, v_m[3]::int) or v_day > make_date(v_m[4]::int, v_m[5]::int, v_m[6]::int))) then
-      v_f := v_f || 'date';
+      v_f := array_append(v_f, 'date');
     end if;
   end if;
   new.flags := to_jsonb(v_f);
