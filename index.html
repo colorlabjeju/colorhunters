@@ -734,6 +734,13 @@ body:has(.ab.abB){background:#fff}
 .cmap-box.demo .leaflet-bottom{bottom:32px}
 .cmap-box.on .cmap-tip{display:none}
 .cmap-box.full{position:fixed;inset:0;z-index:50;height:auto}
+/* 수채화 바탕(ED.*.mapBase:'watercolor'): 바다색 배경, 타일은 0.3초에 걸쳐 나타나고 사라진다, 표시는 흰 테두리 + 그림자 */
+.cmap-box.wc,.cmap-box.wc .cmap-el{background:var(--cmsea,#D7EBF9)}
+.cmap-box.wc .leaflet-tile-pane .leaflet-layer{transition:opacity .3s}
+.cmap-box.wc .leaflet-control-attribution{font-size:10.5px;white-space:nowrap}
+.cmap-box.wc .leaflet-cmwc-pane img{-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+.cmap-box.wc .cm-pl:not(.pick),.cmap-box.wc .cm-cell:not(.pend),.cmap-box.wc .cm-pt:not(.pend){box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
+.cmap-box.wc .cm-pl.pick{box-shadow:0 0 0 3px #111,0 0 0 5px #fff,0 1px 4px 5px rgba(0,0,0,.35)}
 html.cmfull{overflow:hidden}
 .cmap-legend{margin:0;font-size:13px;color:var(--e-mute,var(--ink3));display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .cmap-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:conic-gradient(#C8283C 0 33%,#EE9FAC 0 66%,#F7EDEE 0);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -1187,6 +1194,10 @@ const ED = {
     heroImg:'img/camellia-hero.webp', heroPos:'33% 50%', aboutColor:'#F73C5F',
     colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
+    /* 색 지도 바탕: 'watercolor'면 멀리 볼 때(줌 12 미만) 수채화 그림, 가까이·전체 지역은 실제 지도. mapBaseFade = 그림 위 흰 덧칠(0~0.2).
+       mapImg.bounds[[남,서],[북,동]]는 그림의 해안선을 실제 해안선에 맞춰 구한 값 — 주소에 ?mapcal=1을 붙이면 실제 지도를 반투명으로 겹쳐 확인할 수 있다 */
+    mapBase:'watercolor', mapBaseFade:0.1,
+    mapImg:{src:'assets/jeju-watercolor.webp', alt:'assets/jeju-watercolor.jpg', bounds:[[33.1226,126.1084],[33.5769,127.0553]], sea:'#D7EBF9'},
     pickup:['뚜띠콜로리','카멜리아힐'],
     mapLegend:['색 = 그곳에서 찍힌 동백의 색','Color = camellia color recorded there'],
     spotAt:{'뚜띠콜로리':[33.4519201,126.3898006], '카멜리아힐':[33.2901401,126.3683651], '상효원':[33.3060089,126.5846818],
@@ -2957,7 +2968,7 @@ function cmtJump(el, n){
 /* ===== 울릉 소개 끝 ===== */
 /* ===== 색 지도 (동백 시험) =====
    소개 페이지 B안의 숫자 줄 아래에 그리는 «색 지도»와 그 아래 영역(최근 줄 · 모아 보기).
-   미션 설정값(ED.*)으로만 움직인다: colorMap('test'|true) · mapView{center,zoom,wide} · pickup[] · mapLegend[ko,en] · spotAt{이름:[lat,lng]} · hunterRank.
+   미션 설정값(ED.*)으로만 움직인다: colorMap('test'|true) · mapView{center,zoom,wide} · mapBase·mapBaseFade·mapImg · pickup[] · mapLegend[ko,en] · spotAt{이름:[lat,lng]} · hunterRank.
    자료: public-gallery?map=1&edition=<미션> → {points:[{id,lat,lng,hex,at,place_id,cat}], places:[{id,name,lat,lng,count,colors,last_at}]}
    (좌표는 서버가 소수점 셋째 자리로 깎아 보낸다). ?maptest=demo 는 화면 안에서 만든 예시 점만 쓰고 저장·전송하지 않는다.
    다른 미션으로 옮길 때는 이 구역과 CSS의 같은 이름 구역, vAboutB의 cmapHtml·cmapInit·cmapBelow 호출 세 곳만 보면 된다 */
@@ -3105,10 +3116,32 @@ async function cmapInit(key){
   if($('#cmapel')!==el || CMAP[key]!==st) return;
   const D = st.data, box = el.closest('.cmap-box'), touch = matchMedia('(hover:none),(pointer:coarse)').matches || !!L.Browser.mobile;
   const z0 = mv.zoom - (el.clientWidth<600 ? 1 : 0);   /* 좁은 화면은 한 단계 멀리 — 섬 전체가 들어오게 */
-  const map = st.map = L.map(el, {zoomControl:false, attributionControl:true, scrollWheelZoom:false, dragging:!touch, touchZoom:!touch, doubleClickZoom:!touch, minZoom:6, maxZoom:17}).setView(mv.center, z0);
+  const wc = cfg.mapBase==='watercolor' && cfg.mapImg ? cfg.mapImg : null, cal = !!wc && new URLSearchParams(location.search).get('mapcal')==='1';
+  const map = st.map = L.map(el, Object.assign({zoomControl:false, attributionControl:true, scrollWheelZoom:false, dragging:!touch, touchZoom:!touch, doubleClickZoom:!touch, minZoom:6, maxZoom:17}, wc ? {zoomSnap:0.25, maxBoundsViscosity:0.8} : {})).setView(mv.center, z0);
   L.control.zoom({position:'bottomright'}).addTo(map);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
-  st.home = () => map.setView(mv.center, z0);
+  const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:wc ? '' : '© OpenStreetMap', className:'cmap-tiles'});
+  st.home = () => map.setView(mv.center, z0); st.base = null;
+  if(!wc) tiles.addTo(map);
+  else {
+    /* 수채화 바탕: 실제 지도 타일보다 아래 칸(pane)에 그림을 깔고, 줌 12 이상·«전체 지역»에서만 타일을 0.3초에 걸쳐 올린다.
+       타일은 불투명해서 올라오면 그림을 덮는다. 수채화 단계에서는 타일을 지도에서 빼 두어 받지도 않는다 */
+    box.classList.add('wc'); map.attributionControl.setPrefix(false); box.style.setProperty('--cmsea', wc.sea||'#D7EBF9');
+    map.createPane('cmwc').style.zIndex = 150;
+    const ib = L.latLngBounds(wc.bounds), fade = Math.max(0, Math.min(0.2, cfg.mapBaseFade==null ? 0.1 : +cfg.mapBaseFade||0));
+    L.imageOverlay(wc.src, ib, {pane:'cmwc', interactive:false, errorOverlayUrl:wc.alt||'', alt:'', attribution:'© OpenStreetMap contributors · Watercolor map by Color Hunters'}).addTo(map);
+    if(fade) L.imageOverlay('data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', ib, {pane:'cmwc', interactive:false, opacity:fade, alt:''}).addTo(map);
+    let off = 0;
+    st.home = () => map.fitBounds(ib, {animate:false});
+    st.base = () => { const z = map.getZoom(), real = cal || st.wide || z >= 12;
+      /* 수채화 단계는 그림이 칸에 꼭 맞게 1/4 단계로, 실제 지도는 타일 사이 실금이 생기지 않게 정수 단계로 */
+      map.options.zoomSnap = real && !cal ? 1 : 0.25; if(real && !cal && z%1){ map.setZoom(Math.round(z)); return; }
+      map.setMinZoom(st.wide ? 6 : Math.min(9, map.getBoundsZoom(ib)));
+      map.setMaxBounds(real ? null : ib.pad(0.12));
+      clearTimeout(off);
+      if(real){ if(!map.hasLayer(tiles)){ tiles.setOpacity(0); tiles.addTo(map); requestAnimationFrame(()=>requestAnimationFrame(()=>tiles.setOpacity(cal ? 0.5 : 1))); } else tiles.setOpacity(cal ? 0.5 : 1); }
+      else if(map.hasLayer(tiles)){ tiles.setOpacity(0); off = setTimeout(()=>{ if(st.map===map) map.removeLayer(tiles); }, 320); } };
+    st.home(); st.base(); map.on('zoomend', st.base);
+  }
   /* 한 번 눌러야 켜진다: 그 전에는 바퀴·손가락 끌기가 페이지 스크롤로 간다 */
   st.act = on => { st.on = on; box.classList.toggle('on', on); map.scrollWheelZoom[on?'enable':'disable']();
     if(touch){ map.dragging[on?'enable':'disable'](); map.touchZoom[on?'enable':'disable'](); map.doubleClickZoom[on?'enable':'disable'](); } };
@@ -3156,7 +3189,7 @@ function cmFull(key, on){
   const st = CMAP[key], box = document.querySelector('.cmap-box'); if(!st || !box) return;
   box.classList.toggle('full', on); document.documentElement.classList.toggle('cmfull', on);
   const b = box.querySelector('[data-cmfull]'); if(b){ b.textContent = on ? '✕' : '⤢'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); }
-  if(st.map){ st.map.invalidateSize(); if(st.act) st.act(on); }
+  if(st.map){ st.map.invalidateSize(); if(st.base && !st.wide && st.map.getZoom()<12){ st.base(); st.home(); st.base(); } if(st.act) st.act(on); }
 }
 /* 최근 기록 4개(숫자 줄 바로 아래, 지도 위): 대표색 판 카드. 0건이면 줄을 숨긴다 */
 function cmapLatest(key){
@@ -3191,7 +3224,7 @@ document.addEventListener('click', e=>{
   if(st.on && st.act && !e.target.closest('.cmap-box')) st.act(false);
   const per = e.target.closest('[data-cmper]'); if(per){ st.period = per.dataset.cmper; cmapDraw(key); return; }
   const reg = e.target.closest('[data-cmreg]');
-  if(reg && st.map){ st.wide = !st.wide; const mv=(ED[key]||{}).mapView; if(st.wide) st.map.fitBounds(mv.wide); else st.home(); reg.textContent = st.wide ? btnL('제주','Jeju') : btnL('전체 지역','All regions'); return; }
+  if(reg && st.map){ st.wide = !st.wide; const mv=(ED[key]||{}).mapView; if(st.wide){ if(st.base) st.base(); st.map.fitBounds(mv.wide); } else { st.home(); if(st.base) st.base(); } reg.textContent = st.wide ? btnL('제주','Jeju') : btnL('전체 지역','All regions'); return; }
   if(e.target.closest('[data-cmfull]')){ cmFull(key, !document.querySelector('.cmap-box.full')); return; }
   if(e.target.closest('[data-cmall]')){ const el=document.querySelector('#abw:not([hidden])')||document.querySelector('.abB-nums'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   const card = e.target.closest('[data-cmlatest]'); if(card){ const r=((st.data||{}).recent||[])[+card.dataset.cmlatest]; if(r) cmOpen(key, r.id); }
