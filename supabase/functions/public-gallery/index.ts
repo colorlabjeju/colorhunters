@@ -258,7 +258,7 @@ Deno.serve(async (req: Request) => {
 
   let q = scoped(sb
     .from("records")
-    .select("id,author,status,category,subcat,local_name,color_name,usage,story,keyring,tool_note,area,is_memory,photo1_path,photo2_path,photo1_preview,photo2_preview,created_at,lat,lng,colors,target_xy,photo2_crop,light,taken_at,taken_src,time_note,d1:exif1->>DateTimeOriginal,d2:exif2->>DateTimeOriginal"));
+    .select("id,author,status,category,subcat,local_name,color_name,usage,story,keyring,tool_note,area,is_memory,photo1_path,photo2_path,photo1_preview,photo2_preview,extra_photos,created_at,lat,lng,colors,target_xy,photo2_crop,light,taken_at,taken_src,time_note,d1:exif1->>DateTimeOriginal,d2:exif2->>DateTimeOriginal"));
   if (category) q = q.eq("category", category);
   const { data, error } = await q.order("created_at", { ascending: false }).order("id").range(offset, offset + limit - 1);
   if (error) return json({ error: "load failed" }, 500);
@@ -270,12 +270,19 @@ Deno.serve(async (req: Request) => {
     ((r.status === "approved" || open) ? r[`photo${n}_path`] : r[`photo${n}_preview`] || r[`photo${n}_path`]) || null;
   // 넘겨 볼 사진 두 장: ② 키링 없이(장면) 먼저, 그다음 ① 키링과 함께
   // ② 사진에 맞춘 틀이 있으면 함께 내보낸다. 미리보기 파일은 이미 맞춘 부분만 담겨 있으므로 cropped로 알린다
+  // 더 올린 사진(최대 4장): 올린 사람 폴더의 «기록id-x번호» 파일만 내보낸다 — 기록에 남의 경로가 적혀 있어도 서명하지 않는다
+  const extrasOf = (r: Record<string, any>) =>
+    (Array.isArray(r.extra_photos) ? r.extra_photos : [])
+      .filter((e: any) => e && typeof e.path === "string" && new RegExp(`^${r.author}/${r.id}-x[1-4]\\.jpg$`).test(e.path)
+        && (e.preview == null || (typeof e.preview === "string" && new RegExp(`^${r.author}/${r.id}-x[1-4]s\\.jpg$`).test(e.preview))))
+      .slice(0, 4) as { path: string; preview?: string }[];
   const photosOf = (r: Record<string, any>) =>
     ([[2, "scene"], [1, "keyring"]] as const)
       .map(([n, kind]) => {
         const path = pathOf(r, n), crop = n === 2 ? cropOf(r.photo2_crop) : null;
         return { kind, path, ...(crop ? { crop, cropped: path !== r.photo2_path } : {}) };
       })
+      .concat(extrasOf(r).map((e) => ({ kind: "extra", path: (r.status === "approved" || open) ? e.path : (e.preview || e.path) })) as any)
       .filter((x) => x.path) as { kind: string; path: string; crop?: any; cropped?: boolean }[];
   const paths = [...new Set(rows.flatMap((r: any) => photosOf(r).map((x) => x.path)))] as string[];
   const signed: Record<string, string> = {};
