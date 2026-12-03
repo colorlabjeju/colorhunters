@@ -196,6 +196,21 @@ main.about{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 .gchips button[aria-pressed=true]{background:var(--e-green,#2F4A3E);border-color:var(--e-green,#2F4A3E);color:#fff}
 .seg{display:inline-flex;flex:none;border:1px solid var(--e-line,var(--line));border-radius:999px;overflow:hidden;background:#fff}
 .seg[hidden]{display:none}
+/* 기록 상세: 휴대폰 전체 페이지(#recpage) · 넓은 화면 창 위의 이전/다음 */
+body.recp #view{display:none}
+.recpage{display:flex;flex-direction:column;min-height:calc(100vh - var(--rectop,0px));background:var(--e-bg,var(--card))}
+.recpage .sheet{position:static;inset:auto;z-index:auto;background:none;display:block}
+.recpage .sheet-in{max-width:none;max-height:none;overflow:visible;border-radius:0;width:100%;padding-top:14px}
+.recpage .sheet.mgs .sheet-in>.row.between:first-child,.recpage .sheet-in.rv>button[data-close]:first-child{display:none}
+.recbar{position:sticky;top:var(--rectop,0px);z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-height:48px;padding:0 8px;background:var(--e-bg,var(--card));border-bottom:1px solid var(--e-line,var(--line))}
+.recbar button{justify-self:start;min-height:44px;min-width:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:inherit;cursor:pointer;white-space:nowrap}
+.recbar .c{font-size:13px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.recbar .n{justify-self:end;font-size:13px;color:var(--ink3);padding-right:8px;white-space:nowrap}
+.recnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.recnav .btn{min-height:48px}
+.recnone{display:flex;flex-direction:column;gap:14px;padding:28px 18px}
+.recstep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink3);flex:none}
+.recstep .btn{min-height:32px;padding:2px 10px;font-size:13px}
 .abW-chips[hidden]{display:none}
 .seg button{border:0;background:none;padding:6px 14px;font-size:14px;min-height:36px;cursor:pointer;color:inherit;font-family:inherit}
 .seg button[aria-pressed=true]{background:var(--e-ink,#242A26);color:#fff}
@@ -2191,7 +2206,9 @@ const signedIn = () => !!(S.user && !S.user.is_anonymous);
 /* 내 기록이 있는 곳: 울릉 주민이면 울릉, 아니면 참여한 공개 미션 */
 function myHome(){ if(S.me) return '#/'; const k=Object.keys(S.part||{}).find(x=>ED[x]); return k ? '#/'+ED[k].base : ''; }
 /* 로그인·가입을 마친 뒤 갈 곳: ctx의 미션 화면. 정보가 없으면 내 기록이 있는 곳, 그것도 없으면 랜딩 */
-function afterAuth(){ const c=getCtx(); location.hash = (c!=='hunters' && ED[c]) ? '#/'+ED[c].base : (myHome() || '#/home'); }
+function afterAuth(){ let nx=''; try{ nx=sessionStorage.getItem('ch_next')||''; sessionStorage.removeItem('ch_next'); }catch(e){}
+  if(/^#\/about\/[a-z]+\/(r|p)\/[0-9A-Za-z-]{6,}$/.test(nx)){ location.hash=nx; return; }   /* 기록 주소로 들어왔다가 로그인한 사람은 그 기록으로 */
+  const c=getCtx(); location.hash = (c!=='hunters' && ED[c]) ? '#/'+ED[c].base : (myHome() || '#/home'); }
 const PW_EN = {'비밀번호':'Password','비밀번호 한 번 더':'Password again'};
 const pwField = (id, label, auto, hint) => `<div class="field"><label for="${id}">${PW_EN[label]?biIn(label, PW_EN[label]):label}</label>
   <div style="position:relative"><input id="${id}" class="input" type="password" autocomplete="${auto}" maxlength="72" style="padding-right:64px">
@@ -2436,7 +2453,112 @@ function go(r){ location.hash = '#/'+CUR.base+r; }
 const homeHref = () => '#/'+CUR.base;
 /* 앱 안에서 화면을 옮긴 횟수 — «← 이전으로»가 사이트 밖으로 나가지 않게, 앱 안에서 옮겨 온 경우에만 뒤로 가기를 쓴다 */
 let NAV=0;
-window.addEventListener('hashchange', ()=>{ NAV++; S.textEdit=S.openEdit||null; S.openEdit=null; render(); window.scrollTo(0,0); });
+window.addEventListener('hashchange', ()=>{ NAV++; if(recOnHash()) return; S.textEdit=S.openEdit||null; S.openEdit=null; render(); window.scrollTo(0,0); });
+/* ===== 기록마다 주소: #/about/<미션>/r/<id>(수집단 기록 상세) · #/about/<미션>/p/<id>(공개 상세) =====
+   카드를 누르면 주소만 바꾸고, 라우터(recOnHash)가 갤러리 화면을 다시 그리지 않은 채 상세를 연다 — 갤러리 데이터·거르기·늘린 장수·스크롤이 그대로 남는다.
+   휴대폰(≤720px)은 덮는 창 대신 본문 자리에 화면 전체 페이지(#recpage, 갤러리는 숨김), 넓은 화면은 가운데 창.
+   닫기·Esc·바깥 누르기·«← 모인 기록»: 이 화면에서 열었으면 history.back(), 링크로 바로 들어왔으면 #/about/<미션>으로.
+   이전·다음 기록은 location.replace(주소만 바꿈) — 뒤로 가기 한 번에 갤러리로 */
+const REC = {cur:null, from:'', y:0, inPage:false, title:null, objs:{}, row:null, before:'', dirty:false, seek:null};
+const recParse = () => { const m=/^about\/([a-z]+)\/(r|p)\/([0-9A-Za-z-]{6,})$/.exec(route()); return (m && ED[m[1]]) ? {key:m[1], kind:m[2], id:m[3]} : null; };
+const recHref = (key, kind, id) => `#/about/${key}/${kind}/${id}`;
+const recMobile = () => matchMedia('(max-width:720px)').matches;
+const recRoot = key => document.querySelector(`.ab[data-key="${key}"]`);
+/* 지금 걸러진 목록(순서 그대로) */
+function recList(q){
+  const U=S.uw; if(U && U.key===q.key) return (q.kind==='r')===uwM(U) ? uwList(U) : [];
+  const g=S.gallery[q.key]; return (g && q.kind==='p') ? (g.vlist||g.list||[]) : [];
+}
+function recFind(q){
+  const U=S.uw, g=S.gallery[q.key], same=x=>String(x.id)===q.id;
+  if(q.kind==='r') return (U && U.key===q.key && uwM(U) && U.list.find(same)) || null;
+  return (U && U.key===q.key && !uwM(U) && U.list.find(same)) || (g && ((g.list||[]).find(same) || (g.recent||[]).find(same))) || REC.objs[q.id] || null;
+}
+/* 카드에서 열기 */
+function recGo(key, kind, r){ if(kind==='p') REC.objs[String(r.id)]=r; location.hash = recHref(key, kind, r.id); }
+/* 상세 화면만 걷어 낸다(주소·갤러리는 그대로) */
+function recDrop(){
+  if(REC.row && REC.before!==`${REC.row.comment_count}|${REC.row.last_comment_at}`) REC.dirty=true;
+  REC.row=null;
+  document.querySelectorAll('.sheet[data-rec]').forEach(el=>el._close ? el._close() : el.remove());
+  const pg=$('#recpage'); if(pg) pg.remove();
+  document.body.classList.remove('recp');
+}
+function recClose(){ const c=REC.cur; if(!c) return; if(REC.inPage) history.back(); else location.replace('#/about/'+c.key); }
+function recStep(k){ const c=REC.cur; if(!c) return; const l=recList(c), i=l.findIndex(x=>String(x.id)===c.id), n=i<0 ? null : l[i+k]; if(n) location.replace(recHref(c.key, c.kind, n.id)); }
+function recShow(q){
+  recDrop();
+  const mob=recMobile(), list=recList(q), i=list.findIndex(x=>String(x.id)===q.id), r=i>=0 ? list[i] : recFind(q), cfg=ED[q.key], bil=!!cfg.bilingual, L=(ko,en)=>bil ? en : ko;
+  if(REC.title==null) REC.title=document.title;
+  REC.cur=q;
+  let host=null;
+  if(mob){ host=document.createElement('div'); host.id='recpage'; host.className='recpage'; $('#view').after(host); document.body.classList.add('recp');
+    const top=document.querySelector('.top'); host.style.setProperty('--rectop', (top && getComputedStyle(top).position==='sticky' ? top.offsetHeight : 0)+'px'); }
+  const backL=L('← 모인 기록','← Records');
+  if(!r){   /* 볼 수 없는 기록 */
+    const html=`<p style="margin:0"><b>${bil?'이 기록은 볼 수 없어요 / This record isn’t available':'이 기록은 볼 수 없어요'}</b></p><button type="button" class="btn light" data-recback style="align-self:flex-start">${backL}</button>`;
+    if(mob) host.innerHTML=`<div class="recnone">${html}</div>`;
+    else{ const d=document.createElement('div'); d.className='sheet'; d.dataset.rec='1'; d.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', e=>{ if(e.target===d) recClose(); }); document.body.appendChild(d); }
+    document.title=REC.title; if(mob) window.scrollTo(0,0); return;
+  }
+  if(q.kind==='r') S.mg=S.uw.G;
+  const d = q.kind==='r' ? mgOpen(q.id, {route:true, mount:host}) : openRecord(r, {route:true, mount:host});
+  if(!d){ REC.cur=q; return; }
+  d.dataset.rec='1'; REC.row=r; REC.before=`${r.comment_count}|${r.last_comment_at}`;
+  const pos=i>=0 ? `${i+1} / ${list.length}` : '', prev=i>0, next=i>=0 && i<list.length-1;
+  if(mob){
+    const cat = catHid(cfg, r.category) ? '' : (catOf(r)||'');
+    host.insertAdjacentHTML('afterbegin', `<div class="recbar"><button type="button" data-recback>${backL}</button><span class="c">${h(cat)}</span><span class="n">${pos}</span></div>`);
+    host.insertAdjacentHTML('beforeend', `<div class="recnav"><button type="button" class="btn light" data-recstep="-1" ${prev?'':'disabled'}>${L('← 이전 기록','← Previous')}</button><button type="button" class="btn light" data-recstep="1" ${next?'':'disabled'}>${L('다음 기록 →','Next →')}</button></div>`);
+  } else if(pos){
+    d.querySelector('.sheet-in').insertAdjacentHTML('afterbegin', `<div class="recstep"><button type="button" class="btn light sm" data-recstep="-1" ${prev?'':'disabled'} aria-label="${L('이전 기록','Previous record')}">${L('← 이전','← Prev')}</button><span>${pos}</span><button type="button" class="btn light sm" data-recstep="1" ${next?'':'disabled'} aria-label="${L('다음 기록','Next record')}">${L('다음 →','Next →')}</button></div>`);
+  }
+  const nm=q.kind==='r' ? mgName(r) : (r.name||''), lt=(LANDING.find(l=>l.key===q.key)||{}).title||cfg.name;
+  document.title = `${nm} · ${lt}`;
+  if(mob) window.scrollTo(0,0);
+}
+/* 주소가 바뀔 때: 상세를 열고 닫는 일만이면 true(화면을 다시 그리지 않는다) */
+function recOnHash(){
+  const q=recParse(), had=REC.cur;
+  if(q){
+    if(recRoot(q.key) && (S.uw && S.uw.key===q.key || S.gallery[q.key])){
+      if(!had){ REC.y=window.scrollY; REC.inPage=true; REC.from=`about/${q.key}`; const b=recPrev; if(b) REC.from=b; }
+      recShow(q); recPrev=route(); return true; }
+    recDrop(); REC.cur=null; recPrev=route(); return false;   /* 화면부터 그린 뒤 recSync가 연다 */
+  }
+  const was=recPrev; recPrev=route();
+  if(!had) return false;
+  const key=had.key, y=REC.y, dirty=REC.dirty;
+  recDrop(); REC.cur=null; REC.dirty=false; if(REC.title!=null){ document.title=REC.title; REC.title=null; }
+  if(recRoot(key) && route()===REC.from){   /* 갤러리로 돌아옴: 그대로 두고 스크롤만 되돌린다 */
+    window.scrollTo(0, y);
+    if(dirty && S.uw && S.uw.key===key){ const U=S.uw; U.at=0; uwLoad(key).then(()=>window.scrollTo(0, y)); }   /* 이야기 수가 바뀌었으면 목록을 다시 받아 딱지를 맞춘다 */
+    return true; }
+  return false;
+}
+let recPrev = route();
+/* 화면을 새로 그린 뒤(링크로 바로 들어옴 등) 주소가 기록이면 연다 */
+function recSync(key){
+  const q=recParse(); if(!q || q.key!==key || REC.cur || !recRoot(key)) return;
+  if(q.kind==='r' && !(S.uw && S.uw.key===key && uwM(S.uw)) && !signedIn()){   /* 로그인 전: 로그인한 뒤 같은 주소로 돌아온다 */
+    setCtx(key); try{ sessionStorage.setItem('ch_next', location.hash); }catch(e){}
+    location.replace('#/login'); return; }
+  REC.inPage=false; REC.from=`about/${key}`; REC.y=0;
+  if(q.kind==='p' && !recFind(q) && !REC.seek){   /* 링크로 들어온 공개 기록이 처음 받은 묶음에 없으면 뒤쪽 묶음에서 찾는다 */
+    REC.seek=q.id;
+    (async()=>{ try{ for(let off=0; off<3000; off+=100){ const rows=(await loadGallery(key, {limit:100, offset:off})).records||[]; const hit=rows.find(x=>String(x.id)===q.id); if(hit){ REC.objs[q.id]=hit; break; } if(rows.length<100) break; } }catch(e){}
+      REC.seek=null; const n=recParse(); if(n && n.id===q.id && !REC.cur && recRoot(key)) recShow(n); })();
+    return; }
+  recShow(q);
+}
+document.addEventListener('click', e=>{
+  if(e.target.closest('[data-recback]')){ e.preventDefault(); recClose(); return; }
+  const s=e.target.closest('[data-recstep]'); if(s){ e.preventDefault(); recStep(+s.dataset.recstep); }
+});
+document.addEventListener('keydown', e=>{ const c=REC.cur; if(!c || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if(document.querySelector('.sheet:not([data-rec])')) return;   /* 그 위에 다른 창이 떠 있으면 그 창의 일 */
+  if(e.key==='Escape'){ e.preventDefault(); recClose(); }
+  else if(c.kind==='r' && !recMobile() && (e.key==='ArrowLeft' || e.key==='ArrowRight')){ e.preventDefault(); recStep(e.key==='ArrowRight' ? 1 : -1); } });
 
 function topRight(){
   const r = sub();
@@ -2943,7 +3065,7 @@ async function uwLoad(key, toGal){
     if(U.mode==='member') sb.rpc('comment_news', {p_edition:key, p_since:cseenGet(key) || null}).then(({data})=>{ const n = (data && data[0]) || {}; U.news = (n.on_mine||0)+(n.on_joined||0); if(S.uw===U) uwNews(); }, ()=>{});
   }
   if(!$('#uwgal')) return;
-  uwDraw();
+  uwDraw(); recSync(key);
   if(toGal){ const el = $('#uwbar'); if(el) el.scrollIntoView({block:'start'}); }
   /* 머리글의 «＋ 기록하기»가 화면 밖으로 나가면 떠 있는 단추를 보인다(휴대폰만 — CSS가 넓은 화면에서는 숨긴다) */
   const fab = $('#uwfab'), rec = $('#uwrec');
@@ -3016,13 +3138,8 @@ document.addEventListener('click', e=>{
   const nw = e.target.closest('#uwnews'); if(nw){ U.f.talk = nw.dataset.unews==='new' ? 'new' : 'ask'; U.shown = uwPage0(); if(nw.dataset.unews==='new'){ cseenSet(U.key); U.news = 0; } uwDraw(); const el = $('#uwbar'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   const card = e.target.closest('[data-uw]'); if(!card) return;
   const r = U.list.find(x=>String(x.id)===card.dataset.uw); if(!r) return;
-  if(!uwM(U)){ openRecord(r); return; }
-  /* 수집단 기록 상세. 닫을 때 이야기 수가 바뀌었으면 목록을 다시 받아 딱지·미리보기를 맞춘다(스크롤 자리는 그대로) */
-  S.mg = U.G; const before = `${r.comment_count}|${r.last_comment_at}`; mgOpen(r.id);
-  const sh = document.querySelector('.sheet.mgs'); if(!sh) return;
-  const mo = new MutationObserver(()=>{ if(document.querySelector('.sheet.mgs')) return; mo.disconnect();
-    if(S.uw===U && before!==`${r.comment_count}|${r.last_comment_at}`){ const y = window.scrollY; U.at = 0; uwLoad(U.key).then(()=>window.scrollTo(0, y)); } });
-  mo.observe(document.body, {childList:true});
+  /* 기록마다 주소를 준다(recGo). 수집단 기록은 r, 바깥 공개 기록은 p. 닫을 때 이야기 수가 바뀌었으면 recOnHash가 목록을 다시 받는다 */
+  recGo(U.key, uwM(U) ? 'r' : 'p', r);
 });
 document.addEventListener('change', e=>{
   const s = e.target.closest('[data-usel]'), U = S.uw; if(!s || !U || !s.closest('.abU')) return;
@@ -3256,7 +3373,7 @@ function cmapDraw(key){
 async function cmOpen(key, id){
   const g = S.gallery[key]; let r = g && g.list.find(x=>x.id===id);
   if(!r){ try{ for(let off=0; off<1000 && !r; off+=100){ const rows=(await loadGallery(key, {limit:100, offset:off})).records||[]; r = rows.find(x=>x.id===id); if(rows.length<100) break; } }catch(e){} }
-  if(r){ const full=document.querySelector('.cmap-box.full'); if(full) cmFull(key, false); openRecord(r); } else toast(biT('기록을 열지 못했어요','Could not open the record'));
+  if(r){ const full=document.querySelector('.cmap-box.full'); if(full) cmFull(key, false); recGo(key, 'p', r); } else toast(biT('기록을 열지 못했어요','Could not open the record'));
 }
 function cmFull(key, on){
   const st = CMAP[key], box = document.querySelector('.cmap-box'); if(!st || !box) return;
@@ -3364,7 +3481,7 @@ async function fillGallery(key){
     g = S.gallery[key] = {uid, at:Date.now(), scope:'public', total:0, counts:{}, cat:'', view:(g&&g.view)||'photo', list:[], recent:[], busy:false, err:false};
     if(ED[key]){ try{ await galPage(key, g, 0); }catch(e){ g.err = true; g.at = 0; } }
   }
-  if(S.gallery[key]===g) drawGallery(key);
+  if(S.gallery[key]===g){ drawGallery(key); recSync(key); }
 }
 const galCard = (r,i) => `<button class="gcard" data-g="${i}">
       <div class="gimg">${r.photo?`<img src="${h(r.photo)}" alt="${h(r.name)}" loading="lazy"${focusStyle(r.focus)}>`:`<span>${r.is_memory?'기억 카드':''}</span>`}</div>
@@ -3470,8 +3587,8 @@ document.addEventListener('change', async e=>{
 });
 document.addEventListener('click', async e=>{
   const root = e.target.closest('.ab'); if(!root) return; const key = root.dataset.key, g = S.gallery[key]; if(!g) return;
-  const o = e.target.closest('[data-g]'); if(o){ const r=(g.vlist||g.list)[+o.dataset.g]; if(r) openRecord(r); return; }
-  const rc = e.target.closest('[data-gr]'); if(rc){ const r=g.recent[+rc.dataset.gr]; if(r) openRecord(r); return; }
+  const o = e.target.closest('[data-g]'); if(o){ const r=(g.vlist||g.list)[+o.dataset.g]; if(r) recGo(key, 'p', r); return; }
+  const rc = e.target.closest('[data-gr]'); if(rc){ const r=g.recent[+rc.dataset.gr]; if(r) recGo(key, 'p', r); return; }
   const v = e.target.closest('[data-gview]'); if(v){ g.view = v.dataset.gview; drawGallery(key); return; }
   const c = e.target.closest('[data-gcat]'), m = e.target.closest('#gmorebtn');
   if(m && g.place && g.all){ g.pshown = (g.pshown||GAL_PAGE)+GAL_PAGE; drawGallery(key); return; }
@@ -3482,7 +3599,8 @@ document.addEventListener('click', async e=>{
     g.busy = false; if(S.gallery[key]===g) drawGallery(key);
   }
 });
-function openRecord(r){
+function openRecord(r, opt){
+  opt = opt || {};   /* opt.route: 주소가 있는 상세(닫기는 recClose가 맡는다) · opt.mount: 휴대폰 전체 페이지 자리 */
   const d = document.createElement('div'); d.className='sheet';
   /* 사진은 원래 비율 그대로(둘레 띠 없이). 휴대폰은 한 단(사진 → 색 → 글), 넓은 화면은 두 단(사진 왼쪽, 글·색 오른쪽) */
   const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, gcfg=ED[sub().slice(6).split('/')[0]]||CUR, cap=(k,i)=>gcfg.maxPhotos?`${i+1} / ${ps.length}`:gcfg.twoUp?(k==='keyring'?'① 도구와 함께':'② 도구 없이'):k==='keyring'?badge1(r, gcfg):badge2(r, gcfg);
@@ -3515,8 +3633,9 @@ function openRecord(r){
     /* 원의 폭(%) = 2r × 원본의 짧은 변 ÷ 보이는 폭. 틀이 있으면 원본의 가로세로 비를 틀에서 되짚는다 */
     const fit=()=>{ if(w.dataset.cw){ const cw=+w.dataset.cw, ch=+w.dataset.ch, ar=+w.dataset.ar, hw=cw/(ar*ch); el.style.width=(2*rr*Math.min(1,hw)/cw*100).toFixed(2)+'%'; }
       else if(im.naturalWidth) el.style.width=(2*rr*Math.min(im.naturalWidth,im.naturalHeight)/im.naturalWidth*100).toFixed(2)+'%'; }; im.complete?fit():im.addEventListener('load', fit); fit(); });
-  const close = ()=>{ d.remove(); document.removeEventListener('keydown', onKey); };
-  const onKey = e=>{ if(e.key==='Escape') close(); };
+  d._close = ()=>{ d.remove(); document.removeEventListener('keydown', onKey); };
+  const close = opt.route ? recClose : d._close;
+  const onKey = e=>{ if(e.key==='Escape' && !opt.route) close(); };
   d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')) close(); });
   const sw=d.querySelector('[data-swipe]');
   /* 신고: 사유를 고르면 서버 함수가 남긴다. 기록은 숨겨지지 않고 운영진에게 알림만 간다. 지금 보고 있는 사진 번호도 함께 */
@@ -3563,7 +3682,7 @@ function openRecord(r){
   const onArrow = e=>{ if(!d.isConnected){ document.removeEventListener('keydown', onArrow); return; } if(swGo && (e.key==='ArrowRight'||e.key==='ArrowLeft')){ e.preventDefault(); swGo(e.key==='ArrowRight'?1:-1); } };
   document.addEventListener('keydown', onArrow);
   document.addEventListener('keydown', onKey);
-  document.body.appendChild(d);
+  (opt.mount||document.body).appendChild(d);
   /* 넓은 화면: 사진을 왼쪽 단 폭과 화면 높이의 80% 안에서 원래 비율로 가장 크게 (작은 미리보기도 같은 크기로) */
   const sizePh=()=>{ const wide=matchMedia('(min-width:700px)').matches, box=d.querySelector('.rv-ph');
     d.querySelectorAll('.phw').forEach(w=>{ const im=w.querySelector('img'); if(!wide || !box || !im.naturalWidth){ w.style.width=''; return; }
@@ -3573,6 +3692,7 @@ function openRecord(r){
       w.style.width=Math.floor(nw*Math.min(bw/nw, innerHeight*0.8/nh))+'px'; }); };
   d.querySelectorAll('.phw img').forEach(im=>im.complete?0:im.addEventListener('load', sizePh)); sizePh();
   const onRs=()=>{ if(d.isConnected) sizePh(); else removeEventListener('resize', onRs); }; addEventListener('resize', onRs);
+  return d;
 }
 
 function vConsent(){
@@ -3831,8 +3951,9 @@ function mgDraw(){
   else if(more){ more.innerHTML = `<button type="button" class="btn light block" id="mgmorebtn">더 보기 · ${show.length} / ${list.length}건</button>`; $('#mgmorebtn').onclick = () => { G.shown += MG_PAGE; mgDraw(); }; }
 }
 /* 읽기 전용 상세: 고치기·지우기 없음. 위치는 약 100m로 깎인 자리에 반경 100m 원 */
-function mgOpen(id){
-  const G = S.mg, r = G && G.list.find(x=>x.id===id); if(!r) return;
+function mgOpen(id, opt){
+  opt = opt || {};   /* opt.route: 주소가 있는 상세(닫기·같은 이름 기록으로 옮기기는 주소로) · opt.mount: 휴대폰 전체 페이지 자리 */
+  const G = S.mg, r = G && G.list.find(x=>x.id===id); if(!r) return null;
   document.querySelectorAll('.sheet.mgs').forEach(x=>x.remove());
   const px = admPoint(r), uq = usageQ(CUR, r.category, subOf(r)), same = G.list.filter(x=>x.id!==r.id && admNorm(mgName(x)) && admNorm(mgName(x))===admNorm(mgName(r)));
   const hasMap = r.lat_r!=null && r.lng_r!=null && window.L;
@@ -3852,8 +3973,11 @@ function mgOpen(id){
     ${same.length?`<div><b class="small">같은 이름의 기록 ${same.length}건</b><div class="row" style="gap:6px;margin-top:6px">${same.slice(0,12).map(x=>`<button type="button" class="chip mgsame" data-mgto="${h(x.id)}"><i style="background:${admPoint(x)||'#DDD'}"></i>${h([x.area, mgNick(x.nickname)].filter(Boolean).join(' · '))}</button>`).join('')}</div></div>`:''}
     ${r.is_mine?`<a class="small" href="${homeHref()}rec/${h(r.id)}" data-close>내 기록에서 고치기 →</a>`:''}
     <div id="mgcmt"></div></div>`;
-  d.addEventListener('click', e=>{ const to = e.target.closest('[data-mgto]'); if(to){ mgOpen(to.dataset.mgto); return; } if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
-  document.body.appendChild(d);
+  d.addEventListener('click', e=>{ const to = e.target.closest('[data-mgto]');
+    if(to){ if(opt.route && REC.cur) location.replace(recHref(REC.cur.key, 'r', to.dataset.mgto)); else mgOpen(to.dataset.mgto); return; }
+    if(e.target.closest('a[data-close]')){ if(!opt.route) d.remove(); return; }   /* «내 기록에서 고치기»: 그 주소로 옮겨 간다 */
+    if(e.target===d || e.target.closest('[data-close]')){ if(opt.route) recClose(); else d.remove(); } });
+  (opt.mount||document.body).appendChild(d);
   cmtMount(d.querySelector('#mgcmt'), {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:mgNick(r.nickname), onChange:n=>{ r.comment_count = Math.max(0, (r.comment_count||0)+n); if(n>0) r.last_comment_at = new Date().toISOString(); }});
   if(ph.some(x=>!G.urls[x[0]])) mgSignP(G, ph.map(x=>x[0])).then(()=>{ ph.forEach((x,i)=>{ const el = d.querySelector(`[data-mgp="${i}"]`); if(!el || el.querySelector('img')) return; if(G.urls[x[0]]) el.innerHTML = shot(x,i); else el.textContent = '사진을 받지 못했어요'; }); });
   /* 두 장 넘겨 보기: 넘기면 아래 점·이름표가 따라가고, 이름표를 누르면 그 장으로 */
@@ -3864,6 +3988,7 @@ function mgOpen(id){
   if(hasMap){ const Lf = window.L, map = Lf.map(d.querySelector('#mgmap'), {scrollWheelZoom:false, dragging:false, zoomControl:false, attributionControl:true, doubleClickZoom:false, touchZoom:false, keyboard:false}).setView([+r.lat_r, +r.lng_r], 15);
     Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
     Lf.circle([+r.lat_r, +r.lng_r], {radius:100, color:'#242A26', weight:2, fillColor:px||'#888', fillOpacity:.35}).addTo(map); }
+  return d;
 }
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-htab]'); if(!b || !mgOn()) return; htabSet(b.dataset.htab); render(); });
 /* ===== 수집단 기록 끝 ===== */
