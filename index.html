@@ -200,6 +200,41 @@ main.about{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 .seg button[aria-pressed=true]{background:var(--e-ink,#242A26);color:#fff}
 .gal.colors{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
 .ctile{display:flex;flex-direction:column;gap:1px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.cq2{display:flex;flex-direction:column;aspect-ratio:1;width:100%;background:#DCE2E5;overflow:hidden}
+.cq2.none{align-items:center;justify-content:center;font-size:12px;color:var(--ink3)}
+.cq2 .m{flex:1 1 60%;display:block;position:relative;min-height:0}
+.cq2 .m em{position:absolute;right:0;bottom:0;width:18%;aspect-ratio:1;display:block;box-shadow:-1.5px -1.5px 0 #fff}
+.cq2 .st{flex:0 0 40%;display:flex;min-height:0}
+.cq2 .st i{display:block;min-width:0}
+.gimg>.cq2{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+.cband.cb2{gap:0;flex:none}
+.ph2{position:absolute;right:6px;top:6px;z-index:1;display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:4px 6px;border-radius:4px}
+.gimg:has(.mgask) .ph2{top:33px}
+.mgph{display:flex;flex-direction:column;gap:6px;flex:none;min-width:0}
+.mgph .swipe figure{display:block}
+.mgph figcaption{display:none;font-size:13px;color:var(--ink3);margin-top:6px}
+.mgdots{display:flex;justify-content:center;gap:10px}
+.mgdots button{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:0;background:none;font:inherit;font-size:13px;color:var(--ink3);padding:4px 6px;cursor:pointer}
+.mgdots button i{width:7px;height:7px;border-radius:50%;background:#C9D1D6;flex:none}
+.mgdots button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.mgdots button[aria-pressed="true"] i{background:var(--ink,#224653)}
+.rv-two figcaption{display:none}
+@media(min-width:900px){
+  .sheet.mgs .sheet-in.two{max-width:860px}
+  .mgph.two .swipe{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible}
+  .mgph.two figcaption{display:block}
+  .mgph.two .mgdots{display:none}
+}
+@media(min-width:1000px){
+  .rv-grid.rv-two{grid-template-columns:1fr}
+  .rv-two .swipe{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;cursor:default}
+  .rv-two .swipe figure{display:flex;flex-direction:column;align-items:center}
+  .rv-two .swnav{display:none}
+}
+.cfrow{display:grid;grid-template-columns:72px 72px 72px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.cfrow .th{width:72px;height:72px;background:#DCE2E5;overflow:hidden}.cfrow .th img{width:100%;height:100%;object-fit:cover;display:block}
+.cfrow .cq2{width:72px}
+.cfrow em{display:block;font-style:normal;font-size:11px;color:var(--ink3);margin-top:3px;text-align:center}
 .ctile .cq{display:grid;grid-template-rows:64% 36%;grid-template-columns:1fr 1fr;aspect-ratio:1;width:100%;background:#DCE2E5}
 .ctile .cq.none{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink3)}
 .ctile .cq i{display:block}
@@ -1163,6 +1198,8 @@ const ED = {
        heroColor: «소개» 칸·고른 칩 색. galSource:'member' — 로그인한 수집단원에게는 member_gallery(공유 동의 기록 전체)와 주민 이야기 표시,
        그 밖에는 공개 선정 기록만(public-gallery). hideStatus: 갤러리 카드에 «확인 중·인정»을 붙이지 않는다(내 기록에서만 보인다) */
     aboutB:true, galleryWide:true, heroColor:'#35493F', galSource:'member', hideStatus:true,
+    twoUp:true,     /* 상세에서 사진 두 장(② 도구 없이 먼저 / ① 도구와 함께)을 넘겨 보고, 넓은 화면은 나란히 */
+    compFill:true,  /* 운영자 «중간 점검»에 «색 구성 채우기» 단추 — 사진 속 색(comp)이 없는 기록에 ② 사진에서 계산해 더한다 */
     memberGallery:true,   /* 홈에 «수집단 기록» 탭 — 수집단원끼리 서로의 기록 보기 (DB 함수 member_gallery) */
     taps:true,  /* 사진①에서 «고른 칸»과 «대상» 두 점 짚기, ② 사진에서는 색 구성을 저절로 (방법 v3 — 아래 TWO) */
     homeTitle:'님의 기록', homeNote:'같은 자원이라도 자리나 때(계절·날·말리기 전과 후)가 다르면 각각 한 건입니다. 다른 분이 이미 올린 대상이어도 괜찮아요. 보호종이나 남의 밭은 들어가지 말고 보이는 곳에서만 찍어 주세요.',
@@ -1896,7 +1933,35 @@ function shown3(c){
   const comp=(Array.isArray(c.comp)?c.comp:[]).filter(x=>x && HEXOK.test(x.hex||'') && !(okLab(x.lab) && okLab(main.lab) && deltaE00(x.lab, main.lab)<TWO.merge)).slice(0,2).map(x=>({role:'comp', hex:x.hex, lab:x.lab, share:x.share}));
   return [Object.assign({}, main, {role:'main'}), ...comp, ...(acc?[acc]:[])];
 }
-const okColors = c => (c && Array.isArray(c.colors)) ? Object.assign({}, c, {colors: isV3(c) ? shown3(c) : c.colors.filter(x=>x && HEXOK.test(x.hex||'')).slice(0,3)}) : null;
+const hasComp = c => !!c && Array.isArray(c.comp) && c.comp.some(x=>x && HEXOK.test(x.hex||''));
+/* 보여 줄 색: 사진 속 색(comp)이 있으면 방법 v와 상관없이 [내가 본 색 + 사진 속 색]으로(나중에 채운 예전 기록도). raw: 저장된 색 그대로(다시 짚기 화면) */
+const okColors = (c, raw) => (c && Array.isArray(c.colors)) ? Object.assign({}, c, {colors: (!raw && (isV3(c) || hasComp(c))) ? shown3(c) : c.colors.filter(x=>x && HEXOK.test(x.hex||'')).slice(0,3)}) : null;
+/* 색 구성: 내가 본 색(main) + 사진 속 색(comp)을 넓이 비율로, 최대 5색. 내가 본 색과 ΔE00이 TWO.merge보다 작은 색은 내가 본 색에 합친다(따로 그리지 않는다).
+   comp가 없으면 더 남긴 색(colors의 나머지)을 같은 폭으로, 그것도 없으면 내가 본 색 한 가지. acc: 강조색(comp가 있는 기록에서만 작은 칸으로) */
+function compParts(c){
+  const cs=(c && Array.isArray(c.colors) ? c.colors : []).filter(x=>x && HEXOK.test(x.hex||'')), main=cs[0]; if(!main) return null;
+  if(hasComp(c)){
+    const rest=c.comp.filter(x=>x && HEXOK.test(x.hex||'') && !(okLab(x.lab) && okLab(main.lab) && deltaE00(x.lab, main.lab)<TWO.merge)).slice(0,5), t=rest.reduce((a,x)=>a+(+x.share>0?+x.share:0), 0);
+    return {main, acc:cs.find((x,i)=>i && x.role==='accent')||null, src:'comp', parts:rest.map(x=>({hex:x.hex, w:t>0 ? (+x.share>0?+x.share:0)/t : 1/rest.length}))}; }
+  const rest=cs.slice(1,3);
+  return {main, acc:null, src:rest.length?'rest':'one', parts:rest.map(x=>({hex:x.hex, w:1/rest.length}))};
+}
+const compHexes = p => p ? [p.main.hex, ...p.parts.map(x=>x.hex), ...(p.acc?[p.acc.hex]:[])] : [];
+const compStrip = p => p.parts.map(x=>`<i style="flex:${(x.w*100).toFixed(1)} 1 0;background:${h(x.hex)}"></i>`).join('');
+/* «색만» 타일(정사각): 위 60% 내가 본 색, 아래 40% 사진 속 색 띠. 강조색은 내가 본 색 칸 오른쪽 아래 작은 정사각(폭의 18%) */
+function compTile(c, cls){
+  const p=compParts(c); if(!p) return `<span class="cq2 none${cls?' '+cls:''}">색 없음</span>`;
+  return `<span class="cq2${cls?' '+cls:''}" role="img" aria-label="이 기록의 색 ${compHexes(p).join(', ')}"><i class="m" style="background:${h(p.main.hex)}">${p.acc?`<em style="background:${h(p.acc.hex)}"></em>`:''}</i>${p.parts.length?`<span class="st">${compStrip(p)}</span>`:''}</span>`;
+}
+/* 상세의 색 띠: 내가 본 색(폭의 36%) + 사진 속 색 비율 + (있으면) 강조색 작은 칸, 아래 작은 글 */
+function compBand(c, ht){
+  const p=compParts(c); if(!p) return '';
+  const cap=['내가 본 색', p.src==='comp'?'사진 속 색':p.src==='rest'?'더 남긴 색':'', p.acc?'강조색':''].filter(Boolean).join(' · ');
+  return `<div class="cband cb2" style="height:${ht||22}px" role="img" aria-label="이 기록의 색 ${compHexes(p).join(', ')}"><i style="flex:${p.parts.length?'0 0 36%':'1 1 0'};background:${h(p.main.hex)}"></i>${compStrip(p)}${p.acc?`<i style="flex:0 0 7%;background:${h(p.acc.hex)}"></i>`:''}</div><p class="xs muted" style="margin:0">${cap}</p>`;
+}
+/* 사진이 두 장인 카드의 표시: 겹친 사각 + «2» */
+const ICON_2PH = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.75" y="4.75" width="9.5" height="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.75 4.5V1.75h9.5v9.5H11.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const ph2Badge = on => on ? `<span class="ph2" aria-label="사진 2장">${ICON_2PH}2</span>` : '';
 const okXY = o => (o && o.x>=0 && o.x<=1 && o.y>=0 && o.y<=1) ? {x:+o.x, y:+o.y} : null;
 function colorBand(c, ht){ c=okColors(c); const cs=(c&&c.colors)||[]; return cs.length ? `<div class="cband" style="height:${ht||12}px" role="img" aria-label="이 기록의 색 ${cs.map(x=>x.hex).join(', ')}">${cs.map((x,i)=>`<i style="flex:${i?1:2};background:${h(x.hex)}"></i>`).join('')}</div>` : ''; }
 const ROLE_KO = {main:'내가 본 색', accent:'포인트 색', sub:'함께 보인 색', comp:'사진 속 색'};
@@ -2891,7 +2956,7 @@ function uwNews(){
   el.innerHTML = `${ICON_TALK}<span>${[nw?`새 이야기 <b>${nw}</b>`:'', asks?`이야기를 기다리는 기록 <b>${asks}</b>`:''].filter(Boolean).join(' · ')}</span><b>보기 →</b>`;
 }
 const uwCard = (U, r) => { const m = uwM(U), color = U.view==='color', hex = admPoint(r), u = m ? U.G.urls[r.photo_preview] : r.photo, nm = uwNm(U, r);
-  return `<button type="button" class="gcard abU-c" data-uw="${h(r.id)}"><div class="gimg"${m && !color ? ` data-mgi="${h(r.id)}"` : ''}${color ? ` style="background:${hex||'#DCE2E5'}"` : ''}>${!color && u ? `<img src="${h(u)}" alt="${h(nm)}" loading="lazy"${m?'':focusStyle(r.focus)}>` : ''}${m && r.ask_open ? '<span class="mgask">이야기를 기다려요</span>' : ''}${m && r.comment_count>0 ? `<span class="abU-tn" aria-label="이야기 ${r.comment_count}건">${ICON_TALK}${r.comment_count}</span>` : ''}${m && r.is_mine ? '<span class="mgmine">내 기록</span>' : ''}</div>
+  return `<button type="button" class="gcard abU-c" data-uw="${h(r.id)}"><div class="gimg"${m && !color ? ` data-mgi="${h(r.id)}"` : ''}${color ? ` style="background:${hex||'#DCE2E5'}"` : ''}>${!color && u ? `<img src="${h(u)}" alt="${h(nm)}" loading="lazy"${m?'':focusStyle(r.focus)}>` : ''}${color && compParts(r.colors) ? compTile(r.colors) : ''}${color ? '' : ph2Badge(m ? !!(r.photo1_preview && r.photo2_preview) : (r.photos||[]).filter(x=>x.kind==='scene'||x.kind==='keyring').length>1)}${m && r.ask_open ? '<span class="mgask">이야기를 기다려요</span>' : ''}${m && r.comment_count>0 ? `<span class="abU-tn" aria-label="이야기 ${r.comment_count}건">${ICON_TALK}${r.comment_count}</span>` : ''}${m && r.is_mine ? '<span class="mgmine">내 기록</span>' : ''}</div>
     ${color ? '' : colorBand(r.colors, 10)}<div class="gtxt"><b>${h(nm)}</b><span>${h((m ? [r.area, mgNick(r.nickname), mgDay(r.created_at)] : [catOf(r), r.area]).filter(Boolean).join(' · '))}</span>${color && hex ? `<span class="abU-hex">${hex}</span>` : ''}${m && r.last_talk_body ? `<span class="abU-prev" data-prev="${h(r.id)}"></span>` : ''}</div></button>`; };
 function uwDraw(){
   const U = S.uw, box = $('#uwgal'), root = document.querySelector('.abU'); if(!U || !box || !root || root.dataset.key!==U.key) return;
@@ -3333,11 +3398,11 @@ function drawAboutB(key, g){
     ${places.length?`<details class="fold" ${(was.length>1?was[1]:wide)?'open':''}><summary><span>${biIn('참여 장소','Spots')}</span></summary><div class="abB-list">
       ${places.map(p=>`<div><span translate="no">${h(p.name)}</span><i>${pc?(pc[p.id]||0):''}</i></div>`).join('')}</div></details>`:''}`;
 }
-/* «색만» 타일: 위 64% 내가 본 색, 아래 함께 보인 색 2 */
+/* «색만» 타일: 위 60% 내가 본 색, 아래 40% 사진 속 색 구성(compTile — 울릉 갤러리와 같은 함수) */
 function galTile(r,i){
-  const c=okColors(r.colors), cs=(c&&c.colors)||[];
-  return `<button class="ctile" data-g="${i}" aria-label="${h(r.name)}${cs.length?' — '+cs.map(x=>x.hex).join(', '):' — 색 없음'}">
-      <span class="cq${cs.length?'':' none'}">${cs.length?[0,1,2].map(k=>`<i style="background:${h((cs[k]||cs[0]).hex)}"></i>`).join(''):'색 없음'}</span>
+  const cs=compHexes(compParts(r.colors));
+  return `<button class="ctile" data-g="${i}" aria-label="${h(r.name)}${cs.length?' — '+cs.join(', '):' — 색 없음'}">
+      ${compTile(r.colors)}
       <b>${h(r.name)}</b><span class="s">${h(r.area||r.category||'')}</span></button>`;
 }
 function drawGallery(key){
@@ -3411,22 +3476,23 @@ document.addEventListener('click', async e=>{
 function openRecord(r){
   const d = document.createElement('div'); d.className='sheet';
   /* 사진은 원래 비율 그대로(둘레 띠 없이). 휴대폰은 한 단(사진 → 색 → 글), 넓은 화면은 두 단(사진 왼쪽, 글·색 오른쪽) */
-  const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, gcfg=ED[sub().slice(6).split('/')[0]]||CUR, cap=(k,i)=>gcfg.maxPhotos?`${i+1} / ${ps.length}`:k==='keyring'?badge1(r, gcfg):badge2(r, gcfg);
+  const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, gcfg=ED[sub().slice(6).split('/')[0]]||CUR, cap=(k,i)=>gcfg.maxPhotos?`${i+1} / ${ps.length}`:gcfg.twoUp?(k==='keyring'?'① 도구와 함께':'② 도구 없이'):k==='keyring'?badge1(r, gcfg):badge2(r, gcfg);
   let ps=(r.photos&&r.photos.length)?r.photos.slice():(r.photo?[{kind:'scene',url:r.photo}]:[]);
   const roiKind = roi ? (roi.photo===2?'scene':'keyring') : null;
-  if(roiKind) ps.sort((x,y)=>(y.kind===roiKind)-(x.kind===roiKind));   /* 색을 뽑은 사진을 먼저 */
+  if(roiKind && !gcfg.twoUp) ps.sort((x,y)=>(y.kind===roiKind)-(x.kind===roiKind));   /* 색을 뽑은 사진을 먼저 (twoUp: ② 도구 없이가 언제나 먼저) */
+  const two=!!gcfg.twoUp && ps.length===2;   /* 넓은 화면에서 두 장을 나란히 */
   /* ② 사진에 맞춘 틀이 있으면 그 틀로 보여 준다. 미리보기는 이미 맞춘 부분만 담겨 있다(p.cropped). 색을 뽑은 자리(원본 기준)는 틀 안 자리로 옮긴다 */
   const fig=(p,i)=>{ const c=okCrop(p.crop), css=c && !p.cropped, v=(p.kind===roiKind) ? toView(c, roi) : null, vis=v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1, alt=`${r.name}${ps.length>1?' — '+cap(p.kind,i):''}`;
     return `<figure><span class="phw${css?' fit':''}" ${c?`data-cw="${c.w}" data-ch="${c.h}" data-ar="${fitAR(c)}"`:''} ${css?'data-css="1"':''}>${css?`<span class="cropv" style="display:block;${fitStyle(c)}">${fitImg(p.url, c, alt)}</span>`:`<img src="${h(p.url)}" alt="${h(alt)}" ${i?'loading="lazy"':''}>`}${vis?`<span class="roi" data-roi aria-hidden="true" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%"></span><span class="roilab" aria-hidden="true" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%">색을 뽑은 곳</span>`:''}${ps.length>1?`<span class="phcap">${cap(p.kind,i)}</span>`:''}</span></figure>`; };
   d.innerHTML = `<div class="sheet-in rv" role="dialog" aria-modal="true" aria-label="${h(r.name)}">
     <button class="link" data-close style="align-self:flex-end">${btnL('닫기 ✕','Close ✕')}</button>
-    <div class="rv-grid${ps.length?'':' nophoto'}">
+    <div class="rv-grid${ps.length?'':' nophoto'}${two?' rv-two':''}">
       ${ps.length?`<div class="rv-ph"><div class="swipe" data-swipe>${ps.map(fig).join('')}</div>
         ${ps.length>1?`<div class="swnav"><button class="btn light" data-sw="-1" aria-label="이전 사진">‹</button>${gcfg.maxPhotos?`<span class="swdots" data-dots aria-hidden="true">${ps.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><span class="small muted" data-swn hidden>1 / ${ps.length}</span>`:`<span class="small muted" data-swn>1 / ${ps.length} · 옆으로 넘겨 보세요</span>`}<button class="btn light" data-sw="1" aria-label="다음 사진">›</button></div>`:''}</div>`:''}
       <div class="rv-tx">
         <div class="stack" style="gap:6px"><p class="eyebrow">${h(catText(r))}${r.keyring?' · '+h(toolName(r.keyring, r.tool_note, gcfg)):''}</p><h2 class="h2">${h(r.name)}</h2>
           ${r.status&&r.status!=='approved'?`<p class="small">${tag(r.status)} <span class="muted">컬러랩제주가 아직 확인하지 않은 기록이에요.</span></p>`:''}</div>
-        ${col&&col.colors.length?`<div class="rv-col">${colorBlock(col, noTool(r))}${roi?'<p class="xs muted">사진 위 점선이 색을 뽑은 곳이에요.</p>':''}</div>`:''}
+        ${col&&col.colors.length?`<div class="rv-col">${gcfg.twoUp ? `<div class="stack" style="gap:6px">${compBand(r.colors, 28)}<p class="xs muted" style="margin:0;font-family:ui-monospace,Menlo,monospace">${h(col.colors[0].hex.toUpperCase())}</p></div>` : colorBlock(col, noTool(r))}${roi?'<p class="xs muted">사진 위 점선이 색을 뽑은 곳이에요.</p>':''}</div>`:''}
         <div class="stack" style="gap:6px">
           ${r.usage?`<p><b>${h(usageQ(CUR, r.category, subOf(r)).label)}</b> ${h(r.usage)}</p>`:''}
           ${r.story?`<p style="white-space:pre-wrap">${h(r.story)}</p>`:''}
@@ -3494,7 +3560,8 @@ function openRecord(r){
     d.querySelectorAll('.phw').forEach(w=>{ const im=w.querySelector('img'); if(!wide || !box || !im.naturalWidth){ w.style.width=''; return; }
       /* CSS로 맞춘 사진은 틀의 크기(원본 폭 × 틀 폭, 틀 비율)로 셈한다 */
       const nw=w.dataset.css ? im.naturalWidth*(+w.dataset.cw) : im.naturalWidth, nh=w.dataset.css ? nw/(+w.dataset.ar) : im.naturalHeight;
-      w.style.width=Math.floor(nw*Math.min(box.clientWidth/nw, innerHeight*0.8/nh))+'px'; }); };
+      const bw=(two && matchMedia('(min-width:1000px)').matches) ? (box.clientWidth-12)/2 : box.clientWidth;
+      w.style.width=Math.floor(nw*Math.min(bw/nw, innerHeight*0.8/nh))+'px'; }); };
   d.querySelectorAll('.phw img').forEach(im=>im.complete?0:im.addEventListener('load', sizePh)); sizePh();
   const onRs=()=>{ if(d.isConnected) sizePh(); else removeEventListener('resize', onRs); }; addEventListener('resize', onRs);
 }
@@ -3710,8 +3777,14 @@ async function mgLoad(){
 const mgFiltered = G => { const f = G.f;
   return G.list.filter(r=>(!f.cat || catOf(r)===f.cat) && (!f.area || (r.area||'')===f.area) && (!f.who || mgNick(r.nickname)===f.who) && !(f.noMine && r.is_mine) && (!f.ask || r.ask_open) && (!f.talk || r.comment_count>0))
     .sort((a,b)=> f.sort==='talk' ? (mgT(b.last_comment_at)-mgT(a.last_comment_at) || mgT(b.created_at)-mgT(a.created_at)) : f.sort==='taken' ? (mgT(b.taken_at)-mgT(a.taken_at) || mgT(b.created_at)-mgT(a.created_at)) : mgT(b.created_at)-mgT(a.created_at)); };
-const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${r.is_mine?'<span class="mgmine">내 기록</span>':''}${r.ask_open?'<span class="mgask">이야기를 기다려요</span>':''}</div>
+const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${ph2Badge(!!(r.photo1_preview && r.photo2_preview))}${r.is_mine?'<span class="mgmine">내 기록</span>':''}${r.ask_open?'<span class="mgask">이야기를 기다려요</span>':''}</div>
     ${colorBand(r.colors, 10)}<div class="gtxt"><b>${h(mgName(r))}</b><span>${h([r.area, mgNick(r.nickname), mgDay(r.created_at)].filter(Boolean).join(' · '))}</span>${r.comment_count>0?`<span class="mgtalk">이야기 ${r.comment_count}</span>`:''}</div></button>`;
+/* 경로 여러 개의 서명 주소를 G.urls에 채운다(상세의 사진 두 장) */
+async function mgSignP(G, paths){
+  const need = [...new Set(paths.filter(p=>p && !G.urls[p]))]; if(!need.length) return;
+  const {data} = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+  (data||[]).forEach(x=>{ if(x && x.path && x.signedUrl) G.urls[x.path] = x.signedUrl; });
+}
 /* 미리보기 서명 주소: 지금 보이는 카드 것만 받는다 */
 async function mgSign(G, rows){
   const need = [...new Set(rows.map(r=>r.photo_preview).filter(p=>p && !G.urls[p]))]; if(!need.length) return;
@@ -3753,11 +3826,14 @@ function mgOpen(id){
   const G = S.mg, r = G && G.list.find(x=>x.id===id); if(!r) return;
   document.querySelectorAll('.sheet.mgs').forEach(x=>x.remove());
   const px = admPoint(r), uq = usageQ(CUR, r.category, subOf(r)), same = G.list.filter(x=>x.id!==r.id && admNorm(mgName(x)) && admNorm(mgName(x))===admNorm(mgName(r)));
-  const hasMap = r.lat_r!=null && r.lng_r!=null && window.L, u = G.urls[r.photo_preview];
+  const hasMap = r.lat_r!=null && r.lng_r!=null && window.L;
+  /* 사진: ② 도구 없이(먼저) / ① 도구와 함께. 두 칸이 없으면(예전 함수) photo_preview 한 장 */
+  const ph = (r.photo1_preview || r.photo2_preview) ? [[r.photo2_preview, '② 도구 없이'], [r.photo1_preview, '① 도구와 함께']].filter(x=>x[0]) : r.photo_preview ? [[r.photo_preview, '']] : [], two = ph.length>1;
+  const shot = (x, i) => { const v = G.urls[x[0]], alt = mgName(r)+(x[1] ? ' — '+x[1] : ''); return v ? `<img src="${h(v)}" alt="${h(alt)}"${i?' loading="lazy"':''}>` : '사진을 받는 중…'; };
   const d = document.createElement('div'); d.className = 'sheet mgs';
-  d.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="${h(mgName(r))}"><div class="row between"><span class="small muted">${h(catOf(r))}${subOf(r)?' · '+h(subOf(r)):''}</span><button class="link" data-close>닫기 ✕</button></div>
-    <div class="pshot" id="mgshot">${u?`<img src="${h(u)}" alt="${h(mgName(r))}">`:(r.photo_preview?'사진을 받는 중…':'사진 없음')}</div>
-    ${colorBand(r.colors, 18)}${px?`<p class="xs muted" style="margin:0;font-family:ui-monospace,Menlo,monospace">${px}</p>`:''}
+  d.innerHTML = `<div class="sheet-in${two?' two':''}" role="dialog" aria-modal="true" aria-label="${h(mgName(r))}"><div class="row between"><span class="small muted">${h(catOf(r))}${subOf(r)?' · '+h(subOf(r)):''}</span><button class="link" data-close>닫기 ✕</button></div>
+    <div class="mgph${two?' two':''}" id="mgshot">${ph.length ? `<div class="swipe" data-mgsw>${ph.map((x,i)=>`<figure><div class="pshot" data-mgp="${i}">${shot(x,i)}</div>${x[1]?`<figcaption>${x[1]}</figcaption>`:''}</figure>`).join('')}</div>${two?`<div class="mgdots">${ph.map((x,i)=>`<button type="button" data-mgdot="${i}" aria-pressed="${!i}"><i></i>${x[1]}</button>`).join('')}</div>`:''}` : '<div class="pshot">사진 없음</div>'}</div>
+    ${compBand(r.colors, 22)}${px?`<p class="xs muted" style="margin:0;font-family:ui-monospace,Menlo,monospace">${px}</p>`:''}
     <button type="button" class="cmtjump" data-cmtjump hidden></button>
     <h2 class="h2" style="margin:0">${h(r.local_name||r.color_name||'')}</h2>
     ${r.color_name && r.local_name && r.color_name!==r.local_name ? `<p class="small muted" style="margin:0">색 이름: ${h(r.color_name)}</p>` : ''}
@@ -3770,7 +3846,12 @@ function mgOpen(id){
   d.addEventListener('click', e=>{ const to = e.target.closest('[data-mgto]'); if(to){ mgOpen(to.dataset.mgto); return; } if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
   document.body.appendChild(d);
   cmtMount(d.querySelector('#mgcmt'), {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:mgNick(r.nickname), onChange:n=>{ r.comment_count = Math.max(0, (r.comment_count||0)+n); if(n>0) r.last_comment_at = new Date().toISOString(); }});
-  if(!u && r.photo_preview) mgSign(G, [r]).then(()=>{ const el = d.querySelector('#mgshot'), v = G.urls[r.photo_preview]; if(el && v) el.innerHTML = `<img src="${h(v)}" alt="${h(mgName(r))}">`; else if(el) el.textContent = '사진을 받지 못했어요'; });
+  if(ph.some(x=>!G.urls[x[0]])) mgSignP(G, ph.map(x=>x[0])).then(()=>{ ph.forEach((x,i)=>{ const el = d.querySelector(`[data-mgp="${i}"]`); if(!el || el.querySelector('img')) return; if(G.urls[x[0]]) el.innerHTML = shot(x,i); else el.textContent = '사진을 받지 못했어요'; }); });
+  /* 두 장 넘겨 보기: 넘기면 아래 점·이름표가 따라가고, 이름표를 누르면 그 장으로 */
+  const msw = d.querySelector('[data-mgsw]'), dots = [...d.querySelectorAll('[data-mgdot]')];
+  if(msw && dots.length){ const mark = i => dots.forEach((b,j)=>b.setAttribute('aria-pressed', String(j===i)));
+    msw.addEventListener('scroll', ()=>mark(Math.max(0, Math.min(dots.length-1, Math.round(msw.scrollLeft/msw.clientWidth)))), {passive:true});
+    dots.forEach((b,i)=>b.onclick = () => { mark(i); msw.scrollTo({left:i*msw.clientWidth, behavior:'smooth'}); }); }
   if(hasMap){ const Lf = window.L, map = Lf.map(d.querySelector('#mgmap'), {scrollWheelZoom:false, dragging:false, zoomControl:false, attributionControl:true, doubleClickZoom:false, touchZoom:false, keyboard:false}).setView([+r.lat_r, +r.lng_r], 15);
     Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap', className:'cmap-tiles'}).addTo(map);
     Lf.circle([+r.lat_r, +r.lng_r], {radius:100, color:'#242A26', weight:2, fillColor:px||'#888', fillOpacity:.35}).addTo(map); }
@@ -4852,7 +4933,7 @@ async function openRepick(r){
   /* 이전 기록의 색을 미리 골라 둔다: «내가 본 색»은 ΔE00 12 이하로 가장 가까운 칸(restoreMain).
      더 남긴 색은 from 값대로 되살린다(keepExtras) — tap: 짚은 색 그대로, auto: 가장 가까운 포인트 후보, near: 가장 가까운 가까운-색 후보. 못 찾으면 비운다.
      미리 고른 칸에는 «이전 기록과 가까움»이라고 적어, 운영진이 직접 고른 것과 구분한다. 운영진이 누르면 보통 꼬리말로 바뀐다 */
-  const prevCs=((okColors(r.colors)||{}).colors||[]).filter(x=>Array.isArray(x.lab) && x.lab.length===3);
+  const prevCs=((okColors(r.colors, true)||{}).colors||[]).filter(x=>Array.isArray(x.lab) && x.lab.length===3);
   const prevMain=prevCs.find((x,i)=>roleOf(x,i)==='main');
   const prevWants=prevCs.map((x,i)=>{ const role=roleOf(x,i); if(role==='main') return null;
     if(role==='accent' && x.from==='tap'){ if(q.atap) return null; q.atap={hex:x.hex, lab:x.lab, x:okXY(x)?x.x:0.5, y:okXY(x)?x.y:0.5}; return {kind:'tap', prev:true}; }
@@ -4908,6 +4989,7 @@ async function openRepick(r){
       const b=e.target; b.disabled=true; b.innerHTML='<span class="spinner"></span> 저장 중…';
       const prev = r.colors ? (({prev, ...rest})=>rest)(r.colors) : null;   /* 이전 색(그 안의 더 이전 기록은 빼고)과 고친 시각 */
       const colors=Object.assign(buildColors(q.cx, q.cmain, {photo:n, x:q.txy.x, y:q.txy.y, r:q.r, z:q.ts}, extrasOut(q), q.near), {by:'staff', at:'target', prev:{colors:prev, at:new Date().toISOString()}});
+      if(hasComp(r.colors)){ colors.comp=r.colors.comp; if(r.colors.comp_src) colors.comp_src=r.colors.comp_src; }   /* 사진 속 색(② 사진)은 다시 짚어도 그대로 */
       const {data, error}=await sb.from('records').update({colors, target_xy:{x:q.txy.x, y:q.txy.y}}).eq('id', r.id).select('colors,target_xy').single();
       if(error || !data){ toast('저장하지 못했어요'+(error?': '+error.message:'')); b.disabled=false; b.textContent='저장하기'; return; }
       Object.assign(r, data); delete S.gallery[S.adm.ed]; close(); toast('색을 다시 짚어 저장했어요'); admReview();
@@ -5146,6 +5228,60 @@ function admThumbs(list, max){
   list.slice(0, max||80).forEach(async r=>{ const p = r.photo2_preview||r.photo2_path||r.photo1_preview||r.photo1_path; if(!p) return; const u = await admUrl(p);
     document.querySelectorAll(`[data-qt="${r.id}"]`).forEach(el=>{ if(u) el.innerHTML = `<img src="${h(u)}" alt="">`; }); });
 }
+/* ===== 색 구성 채우기 (ED.*.compFill) =====
+   사진 속 색(colors.comp)이 없는 기록에, ② 원본 사진의 맞춘 틀(photo2_crop) 안에서 기록하기 ②와 같은 계산(compColors)으로 색 구성을 더한다.
+   더하는 것은 colors.comp와 colors.comp_src = {photo:2, backfill:'YYYY-MM-DD'}뿐. 내가 본 색(colors.colors)·v·picked·다른 칸은 그대로.
+   먼저 3건만 계산해 보여 주고, «모두 채우기»를 눌러야 저장한다 */
+const compTodo = list => list.filter(r=>!r.is_memory && r.photo2_path && r.colors && Array.isArray(r.colors.colors) && r.colors.colors.some(x=>x && HEXOK.test(x.hex||'')) && !hasComp(r.colors));
+async function compOf(r){
+  const u=await admUrl(r.photo2_path); if(!u) throw new Error('사진 주소를 받지 못했어요');
+  const res=await fetch(u); if(!res.ok) throw new Error('② 사진을 받지 못했어요');
+  const comp=compColors(cropPixels(await previewPixels(await res.blob()), okCrop(r.photo2_crop)));
+  if(!comp.length) throw new Error('사진에서 색을 찾지 못했어요'); return comp;
+}
+function openCompFill(todo){
+  const A=S.adm, day=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), done={}, fails=[];
+  let busy=false, stop=false, ok=0;
+  const d=document.createElement('div'); d.className='sheet';
+  d.innerHTML=`<div class="sheet-in" style="max-width:640px" role="dialog" aria-modal="true" aria-label="색 구성 채우기"><div class="row between"><b>색 구성 채우기</b><button class="link" data-close>닫기 ✕</button></div>
+    <p class="small" style="margin:0">사진 속 색이 없는 기록 <b>${todo.length}건</b>에, ② 사진(맞춘 틀 안)에서 색 구성을 계산해 더해요.</p>
+    <p class="xs muted" style="margin:0">더하는 것은 «사진 속 색»뿐이에요. 내가 본 색과 글, 그 밖의 칸은 바꾸지 않아요.</p>
+    <div id="cfprev"><p class="small muted"><span class="spinner"></span> 먼저 3건만 미리 계산하는 중…</p></div>
+    <div class="row" style="gap:10px;align-items:center"><button type="button" class="btn" id="cfall" disabled>모두 채우기 (${todo.length}건)</button><span class="small" id="cfprog"></span></div>
+    <div id="cffail"></div></div>`;
+  d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')){ if(busy && !confirm('채우는 중이에요. 여기서 멈출까요? (이미 저장한 기록은 그대로 남아요)')) return; stop=true; d.remove(); if(ok && S.adm===A && A.tab==='stats') admStats(); } });
+  document.body.appendChild(d);
+  const $d=q=>d.querySelector(q);
+  const failBox=()=>{ $d('#cffail').innerHTML = fails.length ? `<b class="small">하지 못한 기록 ${fails.length}건</b><ul class="small" style="margin:6px 0 0;padding-left:18px">${fails.map(([r,m])=>`<li>${h(admName(r))} <span class="muted">${h(r.area||'')} · ${h(m)}</span></li>`).join('')}</ul>` : ''; };
+  /* 미리 계산 3건: 사진, 지금 타일, 채운 뒤 타일·띠 */
+  (async ()=>{ const rows=[];
+    for(const r of todo.slice(0,3)){ if(stop) return; try{ done[r.id]=await compOf(r); rows.push(r); }catch(e){ fails.push([r, e.message||'계산하지 못했어요']); } }
+    if(stop) return;
+    $d('#cfprev').innerHTML = rows.length ? `<b class="small">미리 계산 ${rows.length}건</b>${rows.map(r=>{ const nw=Object.assign({}, r.colors, {comp:done[r.id]});
+      return `<div class="cfrow"><div><div class="th" data-qt="${h(r.id)}"></div><em>② 사진</em></div><div>${compTile(r.colors)}<em>지금</em></div><div>${compTile(nw)}<em>채운 뒤</em></div>
+        <div class="stack" style="gap:6px;min-width:0"><b class="small">${h(admName(r))}</b>${compBand(nw, 18)}<span class="xs muted" style="font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere">${done[r.id].map(x=>`${h(x.hex)} ${Math.round(x.share*100)}%`).join(' · ')}</span></div></div>`; }).join('')}` : '<p class="small" style="color:#A6503F">미리 계산을 하지 못했어요.</p>';
+    admThumbs(rows); failBox(); $d('#cfall').disabled = !rows.length;
+  })();
+  $d('#cfall').onclick = async () => {
+    if(busy) return; if(!confirm(`기록 ${todo.length}건에 사진 속 색을 저장할까요?`)) return;
+    busy=true; fails.length=0; failBox(); const btn=$d('#cfall'), prog=$d('#cfprog'); btn.disabled=true; let n=0;
+    for(const r of todo){ if(stop) break; n++; prog.textContent=`${n} / ${todo.length}`;
+      try{
+        const comp=done[r.id] || await compOf(r);
+        /* 저장 직전에 지금 값을 다시 읽어, 그 사이 바뀐 색을 덮어쓰지 않는다 */
+        const {data:cur, error:e1}=await sb.from('records').select('colors').eq('id', r.id).single();
+        if(e1 || !cur || !cur.colors || !Array.isArray(cur.colors.colors)) throw (e1 || new Error('기록을 다시 읽지 못했어요'));
+        if(hasComp(cur.colors)){ r.colors=cur.colors; ok++; continue; }
+        const colors=Object.assign({}, cur.colors, {comp, comp_src:{photo:2, backfill:day}});
+        const {data, error}=await sb.from('records').update({colors}).eq('id', r.id).select('colors').single();
+        if(error) throw error;
+        if(!data || !hasComp(data.colors) || JSON.stringify(data.colors.colors)!==JSON.stringify(cur.colors.colors)){ stop=true; fails.push([r, '저장한 값이 그대로 남지 않았어요 — 여기서 멈췄어요(DB 규칙이 운영자의 색 수정을 막는지 확인이 필요해요)']); break; }
+        r.colors=data.colors; ok++;
+      }catch(e){ fails.push([r, e.message||'저장하지 못했어요']); }
+      failBox(); }
+    busy=false; prog.textContent=`끝 — ${ok}건 채움${fails.length?` · 하지 못한 기록 ${fails.length}건`:''}`; failBox();
+  };
+}
 async function admStats(){
   const A = S.adm; if(!(await admLoad())) return;
   const places = await admPlaces(), cfg = ED[A.ed], L = admLive(), now = Date.now(), w0 = cmWeek0(), w1 = w0-7*CM_DAY;
@@ -5188,12 +5324,13 @@ async function admStats(){
       ${out.length?`<div><b class="small">목록 밖 이름 ${out.length}가지</b> <span class="xs muted">주민이 직접 적은 이름이에요. 고치지 않고 그대로 둡니다.</span><div class="row" style="gap:6px;margin-top:6px">${out.map(([n,c])=>`<span class="tag">${h(n)} ${c}</span>`).join('')}</div></div>`:''}
       ${noArea?`<p class="xs muted" style="margin:0">동네가 비어 있는 기록 ${noArea}건</p>`:''}
       ${pts.length && window.L ? `<div class="mmap" id="mmap"></div><p class="xs muted" style="margin:0">위치가 있는 기록 ${pts.length}건 · 점 색 = 포인트색 · 운영진에게만 보이는 정확한 자리예요</p>` : ''}</div>
-    <div class="card stack" style="gap:10px"><div class="row between"><p class="h3" style="margin:0">손볼 목록 <span class="small muted">${issues.length}줄</span></p></div>
+    <div class="card stack" style="gap:10px"><div class="row between"><p class="h3" style="margin:0">손볼 목록 <span class="small muted">${issues.length}줄</span></p>${cfg.compFill && compTodo(A.list).length ? `<button type="button" class="btn light sm" id="compfill">색 구성 채우기 (${compTodo(A.list).length}건)</button>` : ''}</div>
       ${kinds.length ? `<div class="tabs"><button class="chip sm" data-ik="" aria-pressed="${!A.ik}">전체 ${issues.length}</button>${kinds.map(([k,n])=>`<button class="chip sm" data-ik="${k}" aria-pressed="${A.ik===k}">${ISSUE[k]} ${n}</button>`).join('')}</div>
         <div class="mlist">${shown.map(({r,kind,text})=>`<div class="mrow"><div class="th" data-qt="${h(r.id)}"></div>
           <div style="min-width:0"><b>${h(admName(r))}</b> <span class="xs muted">${h(nick(r))} · ${h(r.area||'')} · ${tag(r.status)}</span><br><span class="small"><span class="tag warn">${ISSUE[kind]}</span> ${h(text)}</span></div>
           <div class="row" style="gap:6px;justify-content:flex-end">${(kind==='name'||kind==='unknown')?`<button class="btn light sm" data-rename="${h(r.id)}">이름 고치기</button>`:''}${kind==='test'?`<button class="btn light sm" data-totest="${h(r.id)}">시험 기록으로 빼기</button>`:''}<button class="btn light sm" data-toreview="${h(r.id)}">검수에서 열기</button></div></div>`).join('')}</div>` : '<p class="small muted" style="margin:0">자동 검사에 걸린 기록이 없어요.</p>'}</div>`;
   document.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ A.ik = b.dataset.ik; admStats(); });
+  if($('#compfill')) $('#compfill').onclick = () => openCompFill(compTodo(A.list));
   document.querySelectorAll('[data-toreview]').forEach(b=>b.onclick=()=>admOpenInReview(b.dataset.toreview));
   /* 이름 고치기: local_name만 바꾸고, 원래 이름은 검수 메모 앞에 남긴다. 이야기·쓰임새는 건드리지 않는다 */
   document.querySelectorAll('[data-rename]').forEach(b=>b.onclick=async ()=>{ const r = A.list.find(x=>x.id===b.dataset.rename); if(!r) return;
