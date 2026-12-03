@@ -3214,7 +3214,7 @@ function cmtMount(el, o){
   setKind(el._kind);
   /* «○○님이 이야기를 기다려요: …» — 글자 그대로 넣는다 */
   const ask = el.querySelector('.cmt-ask');
-  if(o.askOpen){ ask.hidden = false; const b = document.createElement('b'); b.textContent = `${o.askBy||'올린 분'}님이 이야기를 기다려요`; ask.appendChild(b); if((o.askNote||'').trim()){ const s = document.createElement('span'); s.textContent = ': '+o.askNote.trim(); ask.appendChild(s); } }
+  if(o.askOpen){ ask.hidden = false; const b = document.createElement('b'); b.textContent = o.askBy ? `${o.askBy}님이 이야기를 기다려요` : '올린 분이 이야기를 기다려요'; ask.appendChild(b); if((o.askNote||'').trim()){ const s = document.createElement('span'); s.textContent = ': '+o.askNote.trim(); ask.appendChild(s); } }
   el.onclick = async e => {
     const k = e.target.closest('[data-ck]'); if(k){ setKind(k.dataset.ck); return; }
     if(e.target.closest('[data-csend]')){ const b = e.target.closest('[data-csend]'), v = ta.value.trim(); if(!v){ toast('이야기를 적어 주세요'); ta.focus(); return; }
@@ -4900,7 +4900,7 @@ async function cardDraw(cv, per){
   x.fillStyle = '#242A26'; x.fillRect(80, 410, W-160, 4);
   /* 포인트색 격자: 팔레트와 같은 순서, 칸 수에 맞춰 크기를 정한다 */
   /* 아래에서 위로 쌓는다: «이야기를 기다려요» 줄 → «아직 기록이 없는 곳» 두 줄. 남는 높이가 색 격자 */
-  const asks = cmtOn(cfg) ? L.filter(r=>r.ask_open).map(admName).filter(Boolean).slice(0,3) : [];
+  const asks = cmtOn(cfg) ? L.filter(r=>r.ask_open && r.share).map(admName).filter(Boolean).slice(0,3) : [];   /* 공유를 끈 기록의 이름은 카드에 싣지 않는다 */
   let by = 1226; const askY = asks.length ? by : 0; if(asks.length) by -= 58; const zeroY = zero.length ? by : 0; if(zero.length) by -= 108;
   const gx = 80, gy = 450, gw = W-160, gh = (asks.length || zero.length) ? by-28-gy : 700, n = items.length;
   if(n){ const gap = n>60 ? 6 : 10; let cols = 1, rows = n, cell = 0;
