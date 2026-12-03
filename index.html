@@ -798,7 +798,8 @@ button.pcard{cursor:pointer}
 .abW-team{font-size:12.5px;line-height:1.35;border:1px solid var(--e-line,var(--line));padding:3px 8px}.abW-team[hidden]{display:none}.abW-team small{font-size:11.5px;color:var(--e-mute,var(--ink3))}
 .abW-chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;scrollbar-width:none;padding-bottom:2px}.abW-chips::-webkit-scrollbar{display:none}
 .abW-chips button{flex:none;min-height:36px;padding:4px 12px;border:1px solid #111;background:#fff;color:#111;font:inherit;font-size:14px;border-radius:2px;white-space:nowrap;cursor:pointer}
-.abW-chips button[aria-pressed=true]{background:#111;color:#fff}.abW-chips button.dim{opacity:.45}
+.abW-chips button[aria-pressed=true]{background:var(--mc,#111);border-color:var(--mc,#111);color:#fff}.abW-chips button.dim{opacity:.45}
+.abW .seg button[aria-pressed=true]{background:var(--mc,#242A26);color:#fff}
 .abW-chips i{font-style:normal;margin-left:5px;font-size:12.5px;opacity:.8}
 .abW #gplace{width:auto;min-height:38px;padding:4px 10px;font-size:14px;max-width:100%;border-radius:2px}
 .abW-r{margin-left:auto;display:flex;align-items:center;gap:12px}
@@ -2665,7 +2666,7 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   ${W?nums:''}
   ${cmode?cmapHtml(key, cmode, period):''}
   ${W?'':nums}
-  ${W?`<section class="abW" id="abw" hidden>
+  ${W?`<section class="abW" id="abw"${ed.aboutColor?` style="--mc:${h(ed.aboutColor)}"`:''} hidden>
     <div class="abW-bar">
       <p class="abW-t">모든 기록${BIL?' <span>/ All records</span>':''}<b data-gshown></b></p>
       <span class="abW-team" id="gteam" hidden>수집단 보기 · 확인 중 포함${BIL?' <small>Team view · includes in review</small>':''}</span>
