@@ -13,9 +13,13 @@ const cors = {
 };
 // 채취지가 드러나면 안 되는 분류: 동네 이름만 (수집단 안에서도 똑같이)
 const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 카드"]);
-// 올리면 바로 공개하는 미션(화면의 ED.*.noReview와 짝): 운영진 확인 없이, 공개 동의한 기록 중 반려를 뺀 모두를 누구에게나 내보낸다.
-// 기록 목록(갤러리)·색 지도·최근 기록이 모두 같은 범위. 문제 있는 기록은 운영진이 «반려»로 내린다. 다른 미션의 규칙은 바뀌지 않는다
-const SHOW_PENDING = new Set(["camellia"]);
+// 올리면 바로 공개하는 미션(화면의 ED.*.openPublish와 짝): 운영진 확인 없이, 공개 동의한 기록 중 반려와 «숨김»을 뺀 모두를 누구에게나 내보낸다.
+// 기록 목록(갤러리)·색 지도·최근 기록·요약이 모두 같은 범위. 다른 미션의 규칙은 바뀌지 않는다(인정 + 공개 선정).
+//  · 숨김 = 운영진이 review_reasons에 «숨김»을 넣은 기록. 올린 사람이 고쳐 다시 내 상태가 바뀌어도 사유가 남아 있는 동안은 계속 빠진다.
+//  · 올린 사람이 스스로 내리는 것은 공개 동의(share)를 끄는 것.
+const OPEN_EDITIONS = new Set(["camellia"]);
+const HIDE_REASON = "숨김";
+const openScope = (q: any) => q.eq("share", true).in("status", ["approved", "pending", "held"]).not("review_reasons", "cs", `{${HIDE_REASON}}`);
 
 // 색·짚은 곳은 올린 사람이 보낸 값이라, 모양이 맞는 것만 골라 내보낸다
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -97,7 +101,7 @@ Deno.serve(async (req: Request) => {
     const slugs = (many != null ? many.split(",") : [edition]).map((x) => x.trim()).filter(Boolean);
     if (!slugs.length || slugs.length > 8 || !slugs.every((x) => SLUG.test(x))) return json({ error: "bad edition" }, 400);
     const sbs = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    const pub = (q: any, slug: string) => q.eq("edition", slug).eq("share", true).eq("status", "approved").eq("public_pick", true);
+    const pub = (q: any, slug: string) => OPEN_EDITIONS.has(slug) ? openScope(q.eq("edition", slug)) : q.eq("edition", slug).eq("share", true).eq("status", "approved").eq("public_pick", true);
     const one = async (slug: string) => {
       const { count, error: e1 } = await pub(sbs.from("records").select("id", { count: "exact", head: true }), slug);
       const { data, error: e2 } = await pub(sbs.from("records").select("created_at,colors"), slug).order("created_at", { ascending: false }).order("id").limit(24);
@@ -116,16 +120,16 @@ Deno.serve(async (req: Request) => {
 
   // 색 지도 모드(?map=1&edition=<slug>)와 최근 기록(?recent=N&edition=<slug>): 소개 페이지의 «색 지도»·«최근 기록»용.
   //  · 보이는 범위: 보통은 바깥(누구나)과 같다(인정 + 공개 동의 + 운영진 «공개 선정»).
-  //    SHOW_PENDING에 든 미션만 «올린 기록 모두»: 공개 동의한 기록 중 반려를 뺀 것(인정 + 확인 중 + 보완 요청). 로그인 여부와 상관없이 같다.
+  //    OPEN_EDITIONS에 든 미션만 «올린 기록 모두»: 공개 동의한 기록 중 반려를 뺀 것(인정 + 확인 중 + 보완 요청). 로그인 여부와 상관없이 같다.
   //    어느 미션이 여기에 드는지는 주소가 아니라 이 목록으로만 정한다(화면 ED.*.showPending과 짝).
-  //  · 상태는 approved / pending 두 가지로만 내보낸다(보완 요청도 바깥에는 pending). open = 기록 목록(갤러리)에서 열 수 있는 기록(SHOW_PENDING 미션은 모두, 그 밖에는 인정 + 공개 선정).
+  //  · 상태는 approved / pending 두 가지로만 내보낸다(보완 요청도 바깥에는 pending). open = 기록 목록(갤러리)에서 열 수 있는 기록(OPEN_EDITIONS 미션은 모두, 그 밖에는 인정 + 공개 선정).
   //  · 2분 캐시.
   const mapMode = url.searchParams.get("map") === "1", recentN = url.searchParams.get("recent");
   if (mapMode || recentN != null) {
     if (!SLUG.test(edition)) return json({ error: "bad edition" }, 400);
     const sbm = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    const all = SHOW_PENDING.has(edition);
-    const scope = (q: any) => { q = q.eq("edition", edition).eq("share", true); return all ? q.in("status", ["approved", "pending", "held"]) : q.eq("status", "approved").eq("public_pick", true); };
+    const all = OPEN_EDITIONS.has(edition);
+    const scope = (q: any) => all ? openScope(q.eq("edition", edition)) : q.eq("edition", edition).eq("share", true).eq("status", "approved").eq("public_pick", true);
     const { data: ed, error: eErr } = await sbm.from("editions").select("places").eq("slug", edition).maybeSingle();
     if (eErr) return json({ error: "load failed" }, 500);
     const edPlaces: any[] = (Array.isArray(ed?.places) ? ed!.places : []).filter((p: any) => p?.id && p?.name);
@@ -224,11 +228,12 @@ Deno.serve(async (req: Request) => {
   }
 
   // 보여 줄 수 있는 기록의 조건 (건수 세기와 목록에 똑같이 쓴다)
-  // 올리면 바로 공개하는 미션(SHOW_PENDING)은 바깥에도 반려를 뺀 모두
-  const open = SHOW_PENDING.has(edition);
+  // 올리면 바로 공개하는 미션(OPEN_EDITIONS)은 바깥에도 반려를 뺀 모두
+  const open = OPEN_EDITIONS.has(edition);
   const scoped = (q: any) => {
+    if (open && !group) return openScope(q.eq("edition", edition));   // 숨김 제외. 운영진(group)에게는 숨긴 기록도 보인다
     q = q.eq("edition", edition).eq("share", true);
-    return (group || open) ? q.in("status", ["pending", "held", "approved"]) : q.eq("status", "approved").eq("public_pick", true);
+    return group ? q.in("status", ["pending", "held", "approved"]) : q.eq("status", "approved").eq("public_pick", true);
   };
   // 전체 건수와 분류별 건수 — 분류 칩에 쓴다 (사진 서명 없이 분류 칸만 읽는다)
   const { data: cats, error: cErr } = await scoped(sb.from("records").select("category,author,place_id,status,cs:colors->colors")).limit(5000);
@@ -299,6 +304,8 @@ Deno.serve(async (req: Request) => {
     return {
       id: r.id,
       ...(group ? { status: r.status } : {}),
+      // 바로 공개하는 미션: 운영진이 인정한 기록에만 «인정» 표시를 붙일 수 있게
+      ...(open ? { verified: r.status === "approved" } : {}),
       category: r.category,
       // 세부 분류: 식물·꽃·열매의 «나물·약초», 바다의 «갯바위·해조류» (예전 분류 값 «나물·약초»도 같은 뜻)
       sub: r.subcat || (r.category === "나물·약초" ? "나물·약초" : ""),

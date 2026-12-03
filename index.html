@@ -1092,12 +1092,14 @@ const ED = {
     /* 색 지도: true면 늘 그린다('test'면 주소에 ?maptest=1이 있을 때만). ?maptest=demo는 화면 안 예시 자료로 그린다.
        showPending: 지도와 «최근 기록»에는 확인 중인 기록도 보인다(서버 public-gallery의 SHOW_PENDING과 짝). colorPanel: 카드의 정보 칸을 대표색으로 채운다.
        galleryWide: 소개 페이지 아래 «모든 기록»을 왼쪽 단 없이 폭 전체 갤러리로(도구 줄 하나), 숫자 줄은 머리 바로 아래, 안내 접기는 맨 아래 «참여 안내».
+       openPublish: 올리면 바로 공개(서버 public-gallery의 OPEN_EDITIONS와 짝). 숨기는 것은 올린 사람(비공개로 돌리기)과 운영진(«숨김»)만 — 운영진이 숨긴 기록은 올린 사람이 되살릴 수 없다.
+       faceCheck: 올릴 때 얼굴 감지(지금은 끔 — 코드도 불러오지 않는다). faceNote: 올리기 단추 위에 «사람 얼굴이 크게 나오지 않게» 한 줄.
        noReview: 누구나 참여하는 미션 — 올리면 바로 공개하고, 문제 있는 기록만 운영진이 «반려»로 내린다. 확인 중/인정을 나누어 보이지 않고, 추첨도 올린 장소(반려 제외)로 센다.
        pickup: 키링을 받는 곳 — 참여 장소를 보여 줄 때 맨 앞에(저장 값은 그대로), 지도에서는 ★.
        spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
     /* 소개 페이지 머리: 왼쪽 그림(heroPos = 좁은 화면에서 잘릴 때 보일 자리)과 오른쪽 «소개» 칸 색 */
     heroImg:'img/camellia-hero.webp', heroPos:'33% 50%', aboutColor:'#F73C5F',
-    colorMap:true, showPending:true, noReview:true, colorPanel:true, galleryWide:true, hunterRank:false,
+    colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
     pickup:['뚜띠콜로리','카멜리아힐'],
     mapLegend:['색 = 그곳에서 찍힌 동백의 색','Color = camellia color recorded there'],
@@ -1109,7 +1111,7 @@ const ED = {
     usage:false, storyPh:'그날의 동백, 날씨, 함께 있던 사람, 떠오른 기억 무엇이든 한두 문장이면 돼요',
     homeTitle:'님의 동백 기록', homeNote:'참여 장소마다 한 건 이상 남기면 스탬프가 찍혀요. 같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
     foot:'문의: 컬러랩제주 · colorhunting.org', reasons:CAM_REASONS, about:'camellia',
-    joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다.'}
+    joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'}
 };
 let CUR = ED.ulleung;
 
@@ -1156,6 +1158,10 @@ const $ = s => document.querySelector(s);
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 const fmt = iso => { if(!iso) return '—'; const d=new Date(iso); return `${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+/* 운영진이 숨긴 기록: status 'held' + 사유 «숨김». 공개 범위에서 빠지고, 올린 사람이 고쳐 다시 내도(상태가 확인 중으로 돌아가도) 사유가 남아 계속 숨겨진다 */
+const HIDE_REASON = '숨김';
+const isHidden = r => !!r && (r.review_reasons||[]).includes(HIDE_REASON);
+const tagOf = r => isHidden(r) ? `<span class="tag warn">숨김${BIL?' · Hidden':''}</span>` : tag(r.status);
 const tag = st => { if(BIL && CUR.noReview && (st==='pending' || st==='approved' || !STATUS[st])) return `<span class="tag ok">공개됨 · Posted</span>`;   /* 확인 없이 바로 공개하는 미션(관리 화면은 BIL이 꺼져 있어 원래 상태 그대로) */
   const [t,c]=STATUS[st]||STATUS.pending; return `<span class="tag ${c}">${BIL?`${t} · ${EN.status[STATUS[st]?st:'pending']}`:t}</span>`; };
 function toast(msg, ms=2600, top=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('top', !!top); t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms); }
@@ -2785,7 +2791,7 @@ async function cmLoad(key, mode){
   const num = v => typeof v==='number' && isFinite(v), byId = {}; base.forEach(b=>{ byId[b.id] = b; });
   /* 서버가 status를 주지 않으면(예전 응답) 모두 인정·공개된 기록으로 본다 */
   const plain = !!(ED[key]||{}).noReview;   /* 확인 중/인정을 나누어 보이지 않는 미션 */
-  const stOf = p => ({status: (!plain && p.status==='pending') ? 'pending' : 'approved', open: p.open!==undefined ? !!p.open : p.status===undefined});
+  const stOf = p => ({verified: p.status==='approved', status: (!plain && p.status==='pending') ? 'pending' : 'approved', open: p.open!==undefined ? !!p.open : p.status===undefined});
   const points = (Array.isArray(j.points) ? j.points : []).filter(p=>p && p.id && HEXOK.test(p.hex||'')).map(p=>{
     let lat = p.lat, lng = p.lng; const pl = byId[p.place_id];
     if(!(num(lat) && num(lng))){ if(!pl || pl.lat==null) return null; [lat, lng] = cmNear(pl, p.id); }
@@ -3006,7 +3012,7 @@ const galCard = (r,i) => `<button class="gcard" data-g="${i}">
       <div class="gtxt"><b>${h(r.name)}</b><span>${h(r.category)}${r.area?' · '+h(r.area):''}</span>${r.status&&r.status!=='approved'?`<span>${tag(r.status)}</span>`:''}</div>
     </button>`;
 /* 대표색 판 카드(ED.*.colorPanel): 사진 → 구성 색 띠(6px) → 대표색으로 채운 정보 칸. «최근 기록»과 기록 격자가 함께 쓴다.
-   o = {photo, focus, name, category, place, hex, comp[], at}. 사진 위에 상태 배지는 붙이지 않는다(상태는 지도의 점선·팝업에서만). 글자색은 대표색의 밝기(CIELAB L*)로 정한다: 62 이상이면 검정, 아니면 흰색 */
+   o = {photo, focus, name, category, place, hex, comp[], at, verified}. 사진 위에는 운영진이 인정한 기록의 «인정» 배지만 붙인다(확인 중 표시는 없다). 글자색은 대표색의 밝기(CIELAB L*)로 정한다: 62 이상이면 검정, 아니면 흰색 */
 const labL = hex => { const n=parseInt(hex.slice(1),16); return rgb2lab(n>>16&255, n>>8&255, n&255)[0]; };
 function panelCard(o, attr, tag){
   const hex = HEXOK.test(o.hex||'') ? o.hex.toUpperCase() : '', L = hex ? labL(hex) : 100;
@@ -3015,13 +3021,13 @@ function panelCard(o, attr, tag){
   const sub = [cat, o.place ? `<span translate="no">${h(o.place)}</span>` : ''].filter(Boolean).join(' · ');
   tag = tag || 'button';
   return `<${tag} class="pcard" ${tag==='button'?'type="button" ':''}${attr||''}>
-      <div class="pc-ph">${o.photo?`<img src="${h(o.photo)}" alt="${h(o.name||'')}" loading="lazy"${focusStyle(o.focus)}>`:(o.note?`<span>${h(o.note)}</span>`:'')}</div>
+      <div class="pc-ph">${o.verified?`<span class="vbadge">인정${BIL?' Verified':''}</span>`:''}${o.photo?`<img src="${h(o.photo)}" alt="${h(o.name||'')}" loading="lazy"${focusStyle(o.focus)}>`:(o.note?`<span>${h(o.note)}</span>`:'')}</div>
       ${comp.length?`<div class="pc-comp" role="img" aria-label="사진 속 색 ${comp.join(', ')}">${comp.map(c=>`<i style="background:${h(c)}"></i>`).join('')}</div>`:''}
       <div class="pc-info${L>=90?' pale':''}" style="background:${hex||'#FFFFFF'};color:${L>=62?'#1A1A1A':'#FFFFFF'}"><b>${h(o.name||'')}</b><span class="pc-sub">${sub}</span><span class="pc-row"><code>${hex}</code><span>${h(ago(o.at))}</span></span></div>
     </${tag}>`;
 }
 /* 갤러리 기록 → 대표색 판 카드의 값 (대표색 = 기준 색 colors.colors[0]) */
-const galPanel = r => { const c=r.colors||{}, m=(Array.isArray(c.colors)&&c.colors[0])||{}; return {photo:r.photo, focus:r.focus, name:r.name, category:r.category, place:r.area, hex:m.hex, comp:c.comp, at:r.at, status:r.status||'approved'}; };
+const galPanel = r => { const c=r.colors||{}, m=(Array.isArray(c.colors)&&c.colors[0])||{}; return {photo:r.photo, focus:r.focus, name:r.name, category:r.category, place:r.area, hex:m.hex, comp:c.comp, at:r.at, verified:r.verified===true || r.status==='approved'}; };
 /* B안 카드: 인정된 기록은 사진 왼쪽 위에 검정 배지 (바깥 공개 범위는 모두 인정된 기록) */
 const galCardB = (r,i) => galCard(r,i).replace('<div class="gimg">', `<div class="gimg">${(!r.status || r.status==='approved')?`<span class="vbadge">${biT('인정','Verified').replace(' / ',' ')}</span>`:''}`);
 /* B안: 숫자 줄(숫자 위, 한영 작은 글씨 아래)과 왼쪽 단의 분류·참여 장소 목록 */
@@ -3068,7 +3074,7 @@ function drawGallery(key){
   if(g.err){ box.innerHTML = `<div class="card muted small">기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>`; if(more) more.innerHTML=''; return; }
   if(!g.total){ if(more) more.innerHTML='';
     box.innerHTML = grp ? `<div class="card stack" style="gap:6px"><p class="small">아직 올라온 기록이 없어요.</p><p class="small muted">수집단이 올린 기록은 올리자마자 이곳에서 함께 볼 수 있어요.</p></div>`
-      : (ED[key]||{}).noReview ? `<div class="card stack" style="gap:6px"><p class="small">아직 올라온 기록이 없어요.${enLine('No records yet.')}</p><p class="small muted">기록을 올리면 바로 이곳에 보여요.${enLine('Records show up here right away.')}</p></div>`
+      : (ED[key]||{}).noReview ? `<div class="card stack" style="gap:6px"><p class="small">아직 올라온 기록이 없어요.${enLine('No records yet.')}</p><p class="small muted">올린 기록은 바로 공개돼요.${(ED[key]||{}).reports?' 문제가 있는 사진은 신고해 주세요.':''}${enLine('Records are public right away.'+((ED[key]||{}).reports?' Please report any problem.':''))}</p></div>`
       : `<div class="card stack" style="gap:6px"><p class="small">아직 공개된 기록이 없어요.${enLine('No public records yet.')}</p><p class="small muted">참여자가 올린 기록은 컬러랩제주의 확인을 거쳐 이곳에 차례로 쌓입니다.${enLine('Records appear here after review.')}</p></div>`; return; }
   /* 폭 전체 갤러리에서 장소를 고르면: 모두 받아 둔 목록(g.all) 안에서 장소·분류로 거르고, 화면에서 24건씩 늘린다 */
   let list = g.list, shownN = shown;
@@ -3224,6 +3230,7 @@ function vJoin(){
     ${BIL?`<details class="ensum"><summary>English summary</summary><ol>
       <li><b>Photos &amp; stories.</b> You keep the copyright. You allow use in the “${h(CUR.titleEn||CUR.name)}” record book, the ${nt('ColorHunters')} map, research and exhibitions, credited by nickname. Commercial use needs a separate agreement and your consent.</li>
       <li><b>Location.</b> We keep where the photo was taken. Public maps blur it to about 100 m.</li>
+      ${CUR.openPublish?'<li><b>Public right away.</b> Your photos are public as soon as you upload them. They may be hidden if reported or if they do not meet the guidelines.</li>':''}
       <li><b>Age.</b> You are 14 or older. Under 14, please join with a guardian.</li></ol></details>`:''}
     <div class="notice small">기록은 <b>지금 쓰는 이 휴대폰의 이 브라우저</b>에 이어져요. 다른 기기에서는 내 기록 목록이 보이지 않아요. 이미 올린 기록은 그대로 남습니다.${enLine('Your records stay linked to this browser on this phone.')}</div>
     <p class="small muted">이미 아이디가 있다면 <a href="#/login">${btnL('로그인','Log In')}</a>${BIL?'':'해서 이어 가세요.'}${enLine('Already have an ID? Log in to continue.')}</p>
@@ -3468,7 +3475,7 @@ function vHome(){
   if(htabGet()==='team') return vTeam();
   if(cmtOn()) setTimeout(cmtNews, 0);
   const c=counts(); const q=S.queue.length;
-  const held=S.records.filter(r=>r.status==='held');
+  const held=S.records.filter(r=>r.status==='held' && !isHidden(r)), hiddenN=S.records.filter(isHidden).length;
   /* 초대형 미션: 내 기록을 마지막으로 본 뒤 새로 인정된 기록 */
   const seen=seenGet(CUR.slug), newOk=(CUR.mode==='invite' && !CUR.noReview) ? S.records.filter(r=>r.status==='approved' && r.reviewed_at && (!seen || r.reviewed_at>seen)).length : 0;
   return `
@@ -3486,6 +3493,7 @@ function vHome(){
   </div>
   ${q?`<div class="notice"><b>보내지 못한 기록 ${q}건</b>이 휴대폰에 남아 있어요. 인터넷이 잡히는 곳에서 아래 버튼을 눌러 주세요.${enLine(`${q} record${q>1?'s':''} not sent yet. Press the button when you’re online.`)}<div style="margin-top:10px"><button class="btn dark sm" id="retry">${btnL('지금 보내기','Send Now')}</button></div></div>`:''}
   ${newOk?`<div class="ok small row between" style="gap:8px;align-items:center"><span><b>새로 인정된 기록 ${newOk}건</b></span><a href="${homeHref()}mine"><b>보기 →</b></a></div>`:''}
+  ${hiddenN?`<div class="notice"><b>운영진이 숨긴 기록 ${hiddenN}건</b> — 다른 사람에게는 보이지 않아요.${enLine('Hidden by the organizers. Not visible to others.')}</div>`:''}
   ${held.length?`<div class="notice"><b>보완 요청 ${held.length}건</b> — 아래 노란 칸을 눌러 고쳐서 다시 내 주세요.${enLine('Fix requested: tap the yellow item below, fix it and resubmit.')}</div>`:''}
   ${(()=>{ const empty=S.records.filter(r=>!r.is_memory && (r.status==='pending'||r.status==='approved') && !(r.story||'').trim()); return (CUR.conditions && empty.length) ? `<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>이야기가 비어 있는 기록 ${empty.length}건</b><br><span class="muted">${CUR.mode==='public'?'이야기는 나중에 채워도 돼요.':'현장에서는 빨리 올리고, 이야기는 컴퓨터로 차분히 채워도 돼요.'}${enLine('Some records have no story yet. You can add it later.')}</span></span><button class="btn light sm" data-fill="${h(empty[0].id)}">${btnL('채우러 가기','Add Story')}</button></div>` : ''; })()}
   ${CUR.stamps?vStamps():''}
@@ -3499,11 +3507,11 @@ function vHome(){
   <div class="stack">
     <p class="h3">${biIn('내 기록','My Records')}</p>
     ${S.queue.map(it=>`<div class="rec"><div class="th">${it.thumb?`<img src="${h(it.thumb)}" alt="">`:'대기'}</div><div class="stack" style="gap:2px"><b>${h(it.row.local_name||'(이름 없음)')}</b><span class="small muted">${h(it.row.category||'')} · 휴대폰에 저장됨</span><span><span class="tag warn">보내기 대기</span></span></div></div>`).join('')}
-    ${S.records.length? S.records.map(r=>`<button class="rec ${r.status==='held'?'held':''}" data-open="${h(r.id)}">
+    ${S.records.length? S.records.map(r=>`<button class="rec ${r.status==='held'&&!isHidden(r)?'held':''}" data-open="${h(r.id)}">
         <div class="th" data-th="${h(r.id)}">${S.thumbs[r.id]?`<img src="${h(S.thumbs[r.id])}" alt="">`:(r.is_memory?'기억 카드':'')}</div>
         <div class="stack" style="gap:2px;min-width:0"><b>${h(r.local_name||r.color_name)}</b>
         <span class="small muted">${h(r.category)} · <span translate="no">${h(r.area||r.place_name||'')}</span> · ${fmt(r.created_at)}</span>
-        <span>${tag(r.status)}${r.status==='held'&&r.review_memo?` <span class="small" style="color:var(--warn-ink)">${h(r.review_memo)}</span>`:''}</span></div></button>`).join('')
+        <span>${tagOf(r)}${r.status==='held'&&r.review_memo&&!isHidden(r)?` <span class="small" style="color:var(--warn-ink)">${h(r.review_memo)}</span>`:''}</span></div></button>`).join('')
       : (S.queue.length?'':`<div class="card muted">아직 올린 기록이 없어요. 위 버튼으로 첫 기록을 남겨 보세요.${enLine('No records yet. Press the button above to add your first one.')}</div>`)}
   </div>
   <p class="small" style="text-align:center"><a href="#/about/${CUR.about}${BIL?'/records':''}">${btnL('모인 기록 둘러보기 →','View Results →')}</a> · <a href="${homeHref()}mine">${btnL('내 기록 모아 보기 →','My Records →')}</a>${CUR.mode==='invite'?` · <a href="#/home">컬러헌터스 둘러보기 →</a>`:''}</p>
@@ -3511,7 +3519,7 @@ function vHome(){
   ${CUR.mode==='invite' && S.me && S.me.login_id ? `<p class="xs muted" style="text-align:center">아이디 <b>${h(S.me.login_id)}</b> · <a href="#/" data-rename>이름 바꾸기</a> · <a href="#/" data-logout>로그아웃</a></p>` : ''}`;
 }
 document.addEventListener('click', e=>{
-  const t=e.target.closest('[data-open]'); if(t){ const id=t.dataset.open; const rec=S.records.find(x=>x.id===id); if(rec && rec.status==='held'){ S.draft=draftFrom(rec); go('edit/'+id);} else go('rec/'+id); return; }
+  const t=e.target.closest('[data-open]'); if(t){ const id=t.dataset.open; const rec=S.records.find(x=>x.id===id); if(rec && rec.status==='held' && !isHidden(rec)){ S.draft=draftFrom(rec); go('edit/'+id);} else go('rec/'+id); return; }
   if(e.target.id==='start'){ S.draft=newDraft(); go('new'); }
   const fl=e.target.closest('[data-fill]'); if(fl){ S.openEdit=fl.dataset.fill; S.tedit=null; go('rec/'+fl.dataset.fill); setTimeout(()=>{ const x=$('#sto2'); if(x){ x.scrollIntoView({block:'center'}); x.focus(); } }, 200); return; }
   if(e.target.closest('[data-rename]')){ e.preventDefault(); S.renaming=!S.renaming; render(); setTimeout(()=>{ const n=$('#nickin'); if(n){ n.scrollIntoView({block:'center'}); n.focus(); } }, 60); return; }
@@ -3580,7 +3588,7 @@ function vMine(){
     <div class="gcard mine">
       <button class="gimg" data-open="${h(r.id)}" data-th="${h(r.id)}" style="border:0;padding:0;cursor:pointer;width:100%" aria-label="${h(r.local_name||r.color_name)} 열기">${S.thumbs[r.id]?`<img src="${h(S.thumbs[r.id])}" alt=""${focusStyle(r.photo2_crop?null:r.target_xy)}>`:`<span>${r.is_memory?'기억 카드':''}</span>`}</button>
       ${colorBand(r.colors, 10)}
-      <div class="gtxt"><b>${h(r.local_name||r.color_name)}</b><span>${h(r.category)}${(r.area||r.place_name)?' · '+h(r.area||r.place_name):''} · ${fmt(r.created_at)}</span><span>${tag(r.status)}${r.share?'':` <span class="tag">${biT('비공개','Private').replace(' / ',' · ')}</span>`}</span>${inv && r.status==='approved' && (r.review_memo||'').trim() ? `<span class="okmemo">운영진 한마디: ${h(r.review_memo)}</span>` : ''}</div>
+      <div class="gtxt"><b>${h(r.local_name||r.color_name)}</b><span>${h(r.category)}${(r.area||r.place_name)?' · '+h(r.area||r.place_name):''} · ${fmt(r.created_at)}</span><span>${tagOf(r)}${r.share?'':` <span class="tag">${biT('비공개','Private').replace(' / ',' · ')}</span>`}</span>${inv && r.status==='approved' && (r.review_memo||'').trim() ? `<span class="okmemo">운영진 한마디: ${h(r.review_memo)}</span>` : ''}</div>
       <div class="gacts">${r.status==='rejected'?'':`<button class="btn light" data-medit="${h(r.id)}">${btnL('고치기','Edit')}</button>`}${canDelete(r)?`<button class="btn light" data-mdel="${h(r.id)}" style="color:var(--bad-ink)">${btnL('지우기','Delete')}</button>`:''}${delWhy(r)?`<span class="small muted">${delWhy(r)}</span>`:''}</div>
     </div>`).join('')}</div>` : `<div class="card muted">${biT('아직 올린 기록이 없어요.','No records yet.')}</div>`}
   <a class="btn main block" href="${homeHref()}new" id="mnew">${btnL('＋ 기록 남기기','＋ Record')}</a>`;
@@ -3620,8 +3628,8 @@ function vRecord(id){
   if(cmtOn()) setTimeout(()=>{ const box=$('#cmtbox'); if(box) cmtMount(box, {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:myNick()}); cseenSet(CUR.slug); }, 0);
   return `<div><button type="button" class="btn light" data-rback>${btnL('← 내 기록','← My Records')}</button></div>
   <div class="card stack">
-    <div class="row between"><h1 class="h2">${h(r.local_name||r.color_name)}</h1>${tag(r.status)}</div>
-    ${r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
+    <div class="row between"><h1 class="h2">${h(r.local_name||r.color_name)}</h1>${tagOf(r)}</div>
+    ${isHidden(r)?`<div class="notice">운영진이 숨긴 기록이에요. 다른 사람에게는 보이지 않아요. 궁금한 점은 컬러랩제주로 문의해 주세요.${enLine('This record was hidden by the organizers and is not visible to others.')}</div>`:r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${h((r.review_reasons||[]).join(', '))}</div>`:''}
     ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${h(badge1(r))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${h(badge2(r))}</span></div>`)}
     ${colorBlock(r.colors, noTool(r))}
     <dl><dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd><dt>${CUR.tools?TOOL_WORD:bi('키링','Keyring')}</dt><dd>${h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
@@ -4167,7 +4175,7 @@ function vDraft(){
       <div class="card"><p class="small" style="margin:0 0 6px"><b>${biIn('자동으로 채운 것','Auto-filled')}</b></p><dl class="autodl"><dt>${biIn('분류','Category')}</dt><dd><span>${catL(d.category)}${d.sub?' · '+h(d.sub):''}</span>${fix('what')}</dd>${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:biIn('키링','Keyring')}</dt><dd><span>${noRing(d)?(CUR.tools?h(NO_TOOL):biIn('없음 (사진 한 장)','None (photo only)')):h(toolName(d.keyring, d.toolNote))}</span>${fix(CUR.ringFixed?(noRing(d)?'p2':'p1'):'ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${biIn(h(CUR.placeLabel),'Spot')}</dt><dd><span><span translate="no">${h(d.area)}</span> · ${d.lat?'지도 위치 있음':'지도 위치 없음'}</span>${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>${biIn('찍은 때','Time')}</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
       <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}${CUR.memberGallery?' 체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':''}${enLine('The location is blurred to about 100 m on public maps.')}</span></span></label>
       ${d.error?`<div class="err">${h(d.error)}</div>`:''}`;
-    foot=`<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> ${btnL('올리는 중…','Uploading…')}${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?btnL('고쳐서 다시 내기','Resubmit'):btnL('제출하기','Submit'))}</button>`;
+    foot=`${CUR.faceNote?`<p class="small muted" style="margin:0 0 8px;text-align:center">사람 얼굴이 크게 나오지 않게 찍어 주세요${BIL?' / Please avoid clear faces of people':''}</p>`:''}<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> ${btnL('올리는 중…','Uploading…')}${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0))+')':''}`:(d.mode==='edit'?btnL('고쳐서 다시 내기','Resubmit'):btnL('제출하기','Submit'))}</button>`;
   }
   return `${head}<div class="stack" style="gap:14px">${body}</div><div class="actionbar">${foot}</div>
     <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" hidden>`;
@@ -4666,7 +4674,7 @@ function admDetail(r){
   const gap=(r.photo1_taken_at&&r.photo2_taken_at)?Math.round(Math.abs(new Date(r.photo1_taken_at)-new Date(r.photo2_taken_at))/60000):null;
   const ex=r.exif1||{};
   return `<div class="card stack" style="gap:14px">
-    <div class="row between"><div><h2 class="h2">${h(r.local_name||r.color_name)}</h2><p class="small muted">${h(A.authors[r.author]||'?')} · ${fmt(r.created_at)}${r.resubmitted_at?' · 보완 후 다시 냄':''}${r.text_edited_at?' · 글 고침 '+fmt(r.text_edited_at):''}${r.fields_edited_at?' · 분류·동네 등 고침 '+fmt(r.fields_edited_at):''}${editedAfterOk(r)?' · <b style="color:var(--warn-ink)">인정 후 고침 — 한 번 더 봐 주세요</b>':''}</p></div>${tag(r.status)}</div>
+    <div class="row between"><div><h2 class="h2">${h(r.local_name||r.color_name)}</h2><p class="small muted">${h(A.authors[r.author]||'?')} · ${fmt(r.created_at)}${r.resubmitted_at?' · 보완 후 다시 냄':''}${r.text_edited_at?' · 글 고침 '+fmt(r.text_edited_at):''}${r.fields_edited_at?' · 분류·동네 등 고침 '+fmt(r.fields_edited_at):''}${isHidden(r)?' · <b style="color:var(--warn-ink)">숨김</b>':''}${editedAfterOk(r)?' · <b style="color:var(--warn-ink)">인정 후 고침 — 한 번 더 봐 주세요</b>':''}</p></div>${tag(r.status)}</div>
     ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note, ED[A.ed])||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
     ${gap!=null&&gap>GAP_WARN_MIN?`<div class="notice small">두 사진 촬영 간격 ${gap}분</div>`:''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
@@ -4677,7 +4685,8 @@ function admDetail(r){
     <div class="stack"><b>보완 사유</b><div class="row">${ED[A.ed].reasons.map(x=>`<button class="chip" data-rs="${h(x)}" aria-pressed="${A.reasons.includes(x)}">${h(x)}</button>`).join('')}</div>
       <textarea id="memo" class="input" style="min-height:70px" placeholder="참여자에게 보일 메모 (예: 키링이 그늘에 있어요. 둘 다 그늘에서 다시 찍어 주세요)">${h(A.memo)}</textarea></div>
     <div class="field"><label for="okmemo">주민에게 한마디 <span class="small muted">— «인정»할 때만 남아요. 비워 둬도 돼요</span></label><input id="okmemo" class="input" maxlength="120" value="${h(r.status==='approved'?(r.review_memo||''):'')}" placeholder="예: 명이 이름 이야기 좋아요"></div>
-    <div class="row"><button class="btn main" data-set="approved">인정</button><button class="btn" data-set="held" style="border-color:#C98A1B;color:#7A4A08">보완 요청</button><button class="btn light" data-set="rejected">반려</button><button class="btn light" data-set="pending">확인 중으로</button></div>
+    <div class="row"><button class="btn main" data-set="approved">인정</button><button class="btn" data-set="held" style="border-color:#C98A1B;color:#7A4A08">보완 요청</button><button class="btn light" data-set="rejected">반려</button><button class="btn light" data-set="pending">확인 중으로</button>${ED[A.ed].openPublish?(isHidden(r)?'<button class="btn light" data-hide="0">되살리기</button>':'<button class="btn light" data-hide="1">숨김</button>'):''}</div>
+    ${ED[A.ed].openPublish?`<p class="xs muted" style="margin:0">${isHidden(r)?'지금 숨긴 기록이에요. 누구에게도 공개되지 않고, 올린 사람도 되살릴 수 없어요. «되살리기»나 «인정»을 누르면 다시 공개돼요.':'«숨김»을 누르면 바로 공개 범위에서 빠져요. 올린 사람에게는 «숨김»으로 보이고, 본인이 되살릴 수 없어요.'}</p>`:''}
     ${picksByHand() ? `<div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:12px"><b>바깥 공개</b>
       ${r.status!=='approved' ? '<p class="small muted">바깥(누구나 보는 화면)에 내보내려면 먼저 «인정»해 주세요.</p>'
         : !r.share ? '<p class="small muted">주민이 비공개로 둔 기록이라 바깥에 내보낼 수 없어요.</p>'
@@ -4720,6 +4729,15 @@ function bindDetail(r){
     toast(want?'공개 선정했어요. 누구나 보는 «모인 기록»에 나가요':'공개 선정을 취소했어요');
     admReview();
   };
+  /* 숨김: status 'held' + 사유 «숨김» / 되살리기: 사유를 빼고 확인 중으로 */
+  document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=async ()=>{
+    const hide=b.dataset.hide==='1', rs=(r.review_reasons||[]).filter(x=>x!==HIDE_REASON);
+    if(hide && !confirm(`«${r.local_name||r.color_name}»을(를) 숨길까요?\n바로 공개 범위에서 빠지고, 올린 사람은 되살릴 수 없어요.`)) return;
+    b.disabled=true;
+    const {error}=await sb.from('records').update(hide ? {status:'held', review_reasons:rs.concat(HIDE_REASON), review_memo:(($('#memo')||{}).value||'').trim()||'운영진이 숨겼어요', reviewed_at:new Date().toISOString()} : {status:'pending', review_reasons:rs, review_memo:'', reviewed_at:new Date().toISOString()}).eq('id', r.id);
+    if(error){ toast('저장 실패: '+error.message); b.disabled=false; return; }
+    delete S.gallery[A.ed]; toast(hide?'숨겼어요. 공개 범위에서 빠졌어요':'되살렸어요. 다시 공개돼요'); admReview();
+  });
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=async ()=>{
     const st=b.dataset.set;
     if(st==='held' && !A.memo.trim() && !A.reasons.length){ toast('보완 요청은 사유나 메모를 남겨 주세요'); return; }
