@@ -356,6 +356,9 @@ main.about{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 .xth{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#DCE2E5}
 .xth img{width:100%;height:100%;object-fit:cover;display:block}
 .xdel{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.rpt{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.flagbox{border:1px solid #E0B25C;background:#FFF7E3;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.flagbadge{border:0;border-radius:999px;background:#C4472B;color:#fff;font-weight:700;font-size:14px;padding:4px 12px;cursor:pointer;margin-left:10px;vertical-align:middle}
 .swdots{display:flex;gap:6px;align-items:center;justify-content:center}
 .swdots i{width:7px;height:7px;border-radius:50%;background:#C9D1D6;transition:background .15s}
 .swdots i.on{background:var(--ink,#224653)}
@@ -1107,7 +1110,7 @@ const ED = {
        spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
     /* 소개 페이지 머리: 왼쪽 그림(heroPos = 좁은 화면에서 잘릴 때 보일 자리)과 오른쪽 «소개» 칸 색 */
     heroImg:'img/camellia-hero.webp', heroPos:'33% 50%', aboutColor:'#F73C5F',
-    colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, colorPanel:true, galleryWide:true, hunterRank:false,
+    colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
     pickup:['뚜띠콜로리','카멜리아힐'],
     mapLegend:['색 = 그곳에서 찍힌 동백의 색','Color = camellia color recorded there'],
@@ -1168,6 +1171,11 @@ const pad = n => String(n).padStart(2,'0');
 const fmt = iso => { if(!iso) return '—'; const d=new Date(iso); return `${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 /* 운영진이 숨긴 기록: status 'held' + 사유 «숨김». 공개 범위에서 빠지고, 올린 사람이 고쳐 다시 내도(상태가 확인 중으로 돌아가도) 사유가 남아 계속 숨겨진다 */
 const HIDE_REASON = '숨김';
+/* 확인 필요 표시(flags): 올릴 때 DB가 붙이는 자동 점검(dup·burst·area·date)과 방문자 신고(report:사유) */
+const REPORT_REASONS = [['face','사람 얼굴','Face'],['offtopic','동백과 관계없음','Off-topic'],['inappropriate','부적절함','Inappropriate'],['other','기타','Other']];
+const FLAG_LABEL = {dup:'같은 사진', burst:'짧은 시간에 여러 건', area:'위치가 범위 밖', date:'찍은 때가 기간 밖', face:'사람 얼굴'};
+const flagText = f => f.startsWith('report:') ? '신고: '+((REPORT_REASONS.find(x=>x[0]===f.slice(7))||[])[1]||f.slice(7)) : (FLAG_LABEL[f]||f);
+const flagsOf = r => Array.isArray(r && r.flags) ? r.flags.filter(x=>typeof x==='string') : [];
 const isHidden = r => !!r && (r.review_reasons||[]).includes(HIDE_REASON);
 const tagOf = r => isHidden(r) ? `<span class="tag warn">숨김${BIL?' · Hidden':''}</span>` : tag(r.status);
 const tag = st => { if(BIL && CUR.noReview && (st==='pending' || st==='approved' || !STATUS[st])) return `<span class="tag ok">공개됨 · Posted</span>`;   /* 확인 없이 바로 공개하는 미션(관리 화면은 BIL이 꺼져 있어 원래 상태 그대로) */
@@ -3167,6 +3175,7 @@ function openRecord(r){
           ${r.story?`<p style="white-space:pre-wrap">${h(r.story)}</p>`:''}
           ${(r.tod||r.time_note)?`<p><b>찍은 때</b> ${h([r.tod, r.time_note].filter(Boolean).join(' · '))}</p>`:''}
           <p class="small muted">${[r.area, r.by?`기록 ${r.by}`:'', fmt(r.at)].filter(Boolean).map(h).join(' · ')}</p></div>
+        ${gcfg.reports && r.id ? `<div class="rpt" data-rpt><button type="button" class="link small" data-rptopen>신고 / Report</button></div>` : ''}
       </div>
     </div></div>`;
   /* 점선 원은 사진의 짧은 변을 기준으로 한 크기라, 사진이 뜬 뒤에 폭을 정한다 */
@@ -3178,6 +3187,21 @@ function openRecord(r){
   const onKey = e=>{ if(e.key==='Escape') close(); };
   d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')) close(); });
   const sw=d.querySelector('[data-swipe]');
+  /* 신고: 사유를 고르면 서버 함수가 남긴다. 기록은 숨겨지지 않고 운영진에게 알림만 간다. 지금 보고 있는 사진 번호도 함께 */
+  const rp=d.querySelector('[data-rpt]');
+  if(rp){ const done=t=>{ rp.innerHTML=`<p class="small muted" style="margin:0">${t}</p>`; };
+    rp.addEventListener('click', async e=>{
+      if(e.target.closest('[data-rptopen]')){ rp.innerHTML=`<p class="small" style="margin:0 0 8px"><b>신고 사유 / Reason</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${REPORT_REASONS.map(x=>`<button type="button" class="chip" data-rreason="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}<button type="button" class="link small" data-rptno>취소 / Cancel</button></div>`; return; }
+      if(e.target.closest('[data-rptno]')){ rp.innerHTML='<button type="button" class="link small" data-rptopen>신고 / Report</button>'; return; }
+      const b=e.target.closest('[data-rreason]'); if(!b) return;
+      rp.querySelectorAll('button').forEach(x=>x.disabled=true);
+      try{ const res=await fetch(`${SUPABASE_URL}/functions/v1/record-report`, {method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${ANON_JWT}`, apikey:ANON_JWT},
+          body:JSON.stringify({record_id:r.id, reason:b.dataset.rreason, device_id:deviceId(), photo:sw ? Math.round(sw.scrollLeft/sw.clientWidth)+1 : 1})});
+        const j=await res.json().catch(()=>({}));
+        if(res.ok && j.ok) done(j.already ? '이미 신고한 기록이에요. / Already reported.' : '신고를 받았어요. 운영진이 확인할게요. / Reported. Thank you.');
+        else if(res.status===429) done('오늘은 더 신고할 수 없어요(하루 5건). / Daily limit reached.');
+        else done('신고를 보내지 못했어요. 잠시 뒤 다시 해 주세요. / Couldn’t send. Please try again.');
+      }catch(err){ done('신고를 보내지 못했어요. 잠시 뒤 다시 해 주세요. / Couldn’t send. Please try again.'); } }); }
   let swGo=null;
   if(sw && sw.children.length>1){ const n=sw.children.length, lab=d.querySelector('[data-swn]');
     const at=()=>Math.round(sw.scrollLeft/sw.clientWidth);
@@ -4456,14 +4480,21 @@ function vDone(){
 }
 
 /* ================= 관리자 ================= */
+/* 머리의 «확인 필요 N» 배지 — 누르면 flag가 붙은 기록만 모아 본다 */
+function admFlagBadge(n){ const el=$('#flagbadge'); if(!el) return; el.innerHTML = n>0 ? `<button type="button" class="flagbadge" id="flaggo">확인 필요 ${n}</button>` : '';
+  const b=$('#flaggo'); if(b) b.onclick=()=>{ const A=S.adm; A.tab='review'; A.view='one'; A.filter='flag'; A.sel=null; renderAdmin(); }; }
 async function renderAdmin(){
   const A=S.adm; const v=$('#view');
+  /* 슬랙 알림의 링크: #/admin/flags/<미션>/<기록id> → 그 미션의 «확인 필요»에서 그 기록을 연다 */
+  const fm=route().match(/^admin\/flags\/([a-z0-9]+)(?:\/([0-9a-f-]{36}))?$/);
+  if(fm && ED[fm[1]]){ A.ed=fm[1]; A.tab='review'; A.view='one'; A.filter='flag'; A.sel=fm[2]||null; A.memo=''; A.reasons=[]; history.replaceState(null, '', '#/admin'); }
   v.innerHTML=`<div class="row between"><div class="tabs">${Object.values(ED).map(e=>`<button class="chip" data-aed="${e.slug}" aria-pressed="${A.ed===e.slug}">${h(e.name)}</button>`).join('')}</div>
     <div class="tabs">${[['review','검수'],['stats','중간 점검'],['palette','팔레트'],['people',A.ed==='ulleung'?'참여자·링크':'참여자'],['export','내보내기']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${A.tab===k}">${t}</button>`).join('')}</div></div>
-    <h1 class="h2">${h(ED[A.ed].name)} 관리</h1>
+    <h1 class="h2">${h(ED[A.ed].name)} 관리<span id="flagbadge"></span></h1>
     <div id="admbody"><div class="card muted">불러오는 중…</div></div>`;
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ A.tab=b.dataset.tab; renderAdmin(); });
   document.querySelectorAll('[data-aed]').forEach(b=>b.onclick=()=>{ A.ed=b.dataset.aed; A.sel=null; A.filter='pending'; A.memo=''; A.reasons=[]; A.ik=''; A.pal=null; if(A.picks) A.picks.clear(); renderAdmin(); });
+  if(A.tab!=='review' && ED[A.ed].reports) sb.from('records').select('id', {count:'exact', head:true}).eq('edition', A.ed).neq('flags', '[]').then(({count})=>admFlagBadge(count||0), ()=>{});
   if(A.tab==='review') await admReview();
   else if(A.tab==='stats') await admStats();
   else if(A.tab==='palette') await admPalette();
@@ -4483,11 +4514,11 @@ async function admLoad(){
 const editedAfterOk = r => r.status==='approved' && [r.text_edited_at, r.fields_edited_at].some(t=>t && (!r.reviewed_at || t > r.reviewed_at));
 async function admReview(){
   const A=S.adm; if(!(await admLoad())) return;
-  const c={pending:0,held:0,approved:0,rejected:0,edited:0,picked:0}; A.list.forEach(r=>{ c[r.status]++; if(editedAfterOk(r)) c.edited++; if(r.public_pick) c.picked++; });
+  const c={pending:0,held:0,approved:0,rejected:0,edited:0,picked:0,flag:0}; A.list.forEach(r=>{ c[r.status]++; if(flagsOf(r).length) c.flag++; if(editedAfterOk(r)) c.edited++; if(r.public_pick) c.picked++; });
   const list=A.list.filter(admMatch);
   if(!A.sel || !list.find(r=>r.id===A.sel)) A.sel=list[0]?list[0].id:null;
   const many=A.view==='many', cur=many?null:A.list.find(r=>r.id===A.sel);
-  $('#admbody').innerHTML=`<div class="row between" style="margin-bottom:12px;gap:10px;align-items:flex-start"><div class="tabs">${[['pending','확인 중'],['held','보완 요청'],['approved','인정'],['edited','인정 후 고침'],['picked','공개 선정'],['rejected','반려'],['all','전체']].filter(([k])=>(k!=='edited'||c.edited)&&(k!=='picked'||picksByHand())).map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${A.filter===k}">${t} ${k==='all'?A.list.length:c[k]}</button>`).join('')}</div>
+  $('#admbody').innerHTML=`<div class="row between" style="margin-bottom:12px;gap:10px;align-items:flex-start"><div class="tabs">${[['flag','확인 필요'],['pending','확인 중'],['held','보완 요청'],['approved','인정'],['edited','인정 후 고침'],['picked','공개 선정'],['rejected','반려'],['all','전체']].filter(([k])=>(k!=='flag'||c.flag||A.filter==='flag')&&(k!=='edited'||c.edited)&&(k!=='picked'||picksByHand())).map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${A.filter===k}">${t} ${k==='all'?A.list.length:c[k]}</button>`).join('')}</div>
      <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-aview="one" aria-pressed="${!many}">한 건씩</button><button type="button" data-aview="many" aria-pressed="${many}">여러 건</button></div></div>
    ${ED[A.ed].tools && A.list.length ? (()=>{ const n=A.list.filter(noTool).length; return `<p class="small muted" style="margin:0 0 10px">사진만(색 잣대 없이) <b>${n}건</b> (전체 ${A.list.length}건의 ${Math.round(n/A.list.length*100)}%)${n/A.list.length>=0.3?' — 많아졌어요. 색 잣대를 함께 찍도록 다시 안내해 주세요.':''}</p>`; })() : ''}
    ${A.list.some(needsFill)?`<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span>미리보기나 색이 없는 기록이 <b>${A.list.filter(needsFill).length}건</b> 있어요. 예전 기록은 짚은 곳이 없어 사진 가운데에서 색을 뽑아요.</span><button class="btn light" id="fillall">미리보기·색 채우기</button></div>`:''}
@@ -4496,6 +4527,7 @@ async function admReview(){
    <div>${cur?admDetail(cur):''}</div></div>`;
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ A.filter=b.dataset.f; A.sel=null; admReview(); });
   document.querySelectorAll('[data-aview]').forEach(b=>b.onclick=()=>{ A.view=b.dataset.aview; admReview(); });
+  admFlagBadge(c.flag);
   if(many) admManyBind(list);
   const fa=$('#fillall'); if(fa) fa.onclick=async ()=>{
     const todo=A.list.filter(needsFill); if(!confirm(`기록 ${todo.length}건에 미리보기와 색을 채울까요?\n원래 사진과 글은 그대로 두고, 미리보기 파일과 색 값만 더해요.`)) return;
@@ -4509,7 +4541,7 @@ async function admReview(){
 }
 /* 초대형 미션(울릉)은 운영진이 바깥에 내보낼 기록을 손으로 고른다. 누구나 참여하는 미션은 인정 + 공개 동의면 자동 */
 const picksByHand = () => ED[S.adm.ed].mode==='invite';
-const admMatch = r => { const f=S.adm.filter; return f==='all' || (f==='edited' ? editedAfterOk(r) : f==='picked' ? !!r.public_pick : r.status===f); };
+const admMatch = r => { const f=S.adm.filter; return f==='all' || (f==='flag' ? flagsOf(r).length>0 : (f==='edited' ? editedAfterOk(r) : f==='picked' ? !!r.public_pick : r.status===f)); };
 /* 미리보기·색 채우기 — 미리보기와 색이 생기기 전에 올라온 기록을 운영진이 채운다.
    짚은 곳이 있으면 ① 사진의 그 자리, 없으면(예전 기록) 키링이 없는 ② 사진의 가운데에서 색을 뽑는다.
    미리보기 파일은 운영진 자기 폴더에 올린다(다른 사람 폴더에는 올릴 수 없음). 원래 사진·글은 건드리지 않는다. */
@@ -4713,7 +4745,10 @@ function admDetail(r){
   const ex=r.exif1||{};
   return `<div class="card stack" style="gap:14px">
     <div class="row between"><div><h2 class="h2">${h(r.local_name||r.color_name)}</h2><p class="small muted">${h(A.authors[r.author]||'?')} · ${fmt(r.created_at)}${r.resubmitted_at?' · 보완 후 다시 냄':''}${r.text_edited_at?' · 글 고침 '+fmt(r.text_edited_at):''}${r.fields_edited_at?' · 분류·동네 등 고침 '+fmt(r.fields_edited_at):''}${isHidden(r)?' · <b style="color:var(--warn-ink)">숨김</b>':''}${editedAfterOk(r)?' · <b style="color:var(--warn-ink)">인정 후 고침 — 한 번 더 봐 주세요</b>':''}</p></div>${tag(r.status)}</div>
-    ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note, ED[A.ed])||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
+    ${flagsOf(r).length?`<div class="flagbox"><div><b>확인 필요</b> ${flagsOf(r).map(f=>`<span class="tag warn">${h(flagText(f))}</span>`).join(' ')}</div>
+      <p class="xs muted" style="margin:0" id="rptlist"></p>
+      <div class="row"><button class="btn main" data-flagok>괜찮음 — flag 지우기</button>${isHidden(r)?'<button class="btn light" data-hide="0">되살리기</button>':'<button class="btn light" data-hide="1">숨김</button>'}<button class="btn light" data-set="rejected">반려</button></div></div>`:''}
+    ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big=""${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':'키링 사진 없음'}</div><figcaption class="xs muted">${h(badge1(r, ED[A.ed]))} · ${h(toolName(r.keyring, r.tool_note, ED[A.ed])||NO_TOOL)} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${h(badge2(r, ED[A.ed]))} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
     ${extrasOf(r).length?`<div><p class="xs muted" style="margin:0 0 6px">더 올린 사진 ${extrasOf(r).length}장</p><div class="xgrid">${extrasOf(r).map(e=>`<div class="xth" data-big="${h(e.path)}"></div>`).join('')}</div></div>`:''}
     ${gap!=null&&gap>GAP_WARN_MIN?`<div class="notice small">두 사진 촬영 간격 ${gap}분</div>`:''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
@@ -4738,6 +4773,12 @@ function bindDetail(r){
   const A=S.adm;
   if($('#admcmt')) cmtMount($('#admcmt'), {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:A.authors[r.author], staff:true});
   document.querySelectorAll('[data-big]').forEach(async el=>{ const p=el.dataset.big; if(!p) return; const u=await admUrl(p); if(u) el.innerHTML=`<a href="${h(u)}" target="_blank" rel="noopener" style="display:block;width:100%;height:100%"><img src="${h(u)}" alt=""></a>`; });
+  /* 확인 필요: 신고 내역(사유·몇 번째 사진·때)을 보여 주고, «괜찮음»이면 flag만 지운다(기록 상태는 그대로) */
+  const rl=$('#rptlist'); if(rl) sb.from('record_reports').select('reason,photo,created_at').eq('record_id', r.id).order('created_at').then(({data})=>{ if(data && data.length && rl.isConnected) rl.textContent='신고 '+data.length+'건 — '+data.map(x=>`${flagText('report:'+x.reason).slice(4)}${x.photo?` (${x.photo}번째 사진)`:''} ${fmt(x.created_at)}`).join(' · '); }, ()=>{});
+  document.querySelectorAll('[data-flagok]').forEach(b=>b.onclick=async ()=>{ b.disabled=true;
+    const {error}=await sb.from('records').update({flags:[]}).eq('id', r.id);
+    if(error){ toast('저장 실패: '+error.message); b.disabled=false; return; }
+    toast('flag를 지웠어요'); admReview(); });
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ const x=b.dataset.rs; A.memo=$('#memo').value; A.reasons=A.reasons.includes(x)?A.reasons.filter(y=>y!==x):[...A.reasons,x]; b.setAttribute('aria-pressed', A.reasons.includes(x)); });
   $('#memo').oninput=e=>{ A.memo=e.target.value; };
   const ac=$('#acat'); if(ac) ac.onchange=async e=>{
