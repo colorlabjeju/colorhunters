@@ -224,8 +224,6 @@ body.recp #view{display:none}
 .cq2 .st i{display:block;min-width:0}
 .gimg>.cq2{position:absolute;inset:0;aspect-ratio:auto;height:100%}
 .cband.cb2{gap:0;flex:none}
-.ph2{position:absolute;right:6px;top:6px;z-index:1;display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:4px 6px;border-radius:4px}
-.gimg:has(.mgask) .ph2{top:33px}
 .mgph{display:flex;flex-direction:column;gap:6px;flex:none;min-width:0}
 .mgph .swipe figure{display:block}
 .mgph figcaption{display:none;font-size:13px;color:var(--ink3);margin-top:6px}
@@ -2041,8 +2039,6 @@ function compBand(c, ht){
   return `<div class="cband cb2" style="height:${ht||22}px" role="img" aria-label="이 기록의 색 ${compHexes(p).join(', ')}">${p.parts.length ? compStrip(p, 0.2) : `<i style="flex:1 1 0;background:${h(p.main.hex)}"></i>`}${p.acc?`<i style="flex:0 0 7%;background:${h(p.acc.hex)}"></i>`:''}</div><p class="xs muted" style="margin:0">${cap}</p>`;
 }
 /* 사진이 두 장인 카드의 표시: 겹친 사각 + «2» */
-const ICON_2PH = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.75" y="4.75" width="9.5" height="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.75 4.5V1.75h9.5v9.5H11.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
-const ph2Badge = on => on ? `<span class="ph2" aria-label="사진 2장">${ICON_2PH}2</span>` : '';
 const okXY = o => (o && o.x>=0 && o.x<=1 && o.y>=0 && o.y<=1) ? {x:+o.x, y:+o.y} : null;
 function colorBand(c, ht){ c=okColors(c); const cs=(c&&c.colors)||[]; return cs.length ? `<div class="cband" style="height:${ht||12}px" role="img" aria-label="이 기록의 색 ${cs.map(x=>x.hex).join(', ')}">${cs.map((x,i)=>`<i style="flex:${i?1:2};background:${h(x.hex)}"></i>`).join('')}</div>` : ''; }
 const ROLE_KO = {main:'내가 본 색', accent:'포인트 색', sub:'함께 보인 색', comp:'사진 속 색'};
@@ -2542,7 +2538,7 @@ function recGo(key, kind, r){ if(kind==='p') REC.objs[String(r.id)]=r; location.
 function recDrop(){
   if(REC.row && REC.before!==`${REC.row.comment_count}|${REC.row.last_comment_at}`) REC.dirty=true;
   REC.row=null;
-  document.querySelectorAll('.sheet[data-rec]').forEach(el=>el._close ? el._close() : el.remove());
+  document.querySelectorAll('.sheet[data-recsheet]').forEach(el=>el._close ? el._close() : el.remove());
   const pg=$('#recpage'); if(pg) pg.remove();
   document.body.classList.remove('recp');
 }
@@ -2560,13 +2556,13 @@ function recShow(q){
   if(!r){   /* 볼 수 없는 기록 */
     const html=`<p style="margin:0"><b>${bil?'이 기록은 볼 수 없어요 / This record isn’t available':'이 기록은 볼 수 없어요'}</b></p><button type="button" class="btn light" data-recback style="align-self:flex-start">${backL}</button>`;
     if(mob) host.innerHTML=`<div class="recnone">${html}</div>`;
-    else{ const d=document.createElement('div'); d.className='sheet'; d.dataset.rec='1'; d.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', e=>{ if(e.target===d) recClose(); }); document.body.appendChild(d); }
+    else{ const d=document.createElement('div'); d.className='sheet'; d.dataset.recsheet='1'; d.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', e=>{ if(e.target===d) recClose(); }); document.body.appendChild(d); }
     document.title=REC.title; if(mob) window.scrollTo(0,0); return;
   }
   if(q.kind==='r') S.mg=S.uw.G;
   const d = q.kind==='r' ? mgOpen(q.id, {route:true, mount:host}) : openRecord(r, {route:true, mount:host});
   if(!d){ REC.cur=q; return; }
-  d.dataset.rec='1'; REC.row=r; REC.before=`${r.comment_count}|${r.last_comment_at}`;
+  d.dataset.recsheet='1'; REC.row=r; REC.before=`${r.comment_count}|${r.last_comment_at}`;
   const pos=i>=0 ? `${i+1} / ${list.length}` : '', prev=i>0, next=i>=0 && i<list.length-1;
   if(mob){
     const cat = catHid(cfg, r.category) ? '' : (catOf(r)||'');
@@ -2618,7 +2614,7 @@ document.addEventListener('click', e=>{
   const s=e.target.closest('[data-recstep]'); if(s){ e.preventDefault(); recStep(+s.dataset.recstep); }
 });
 document.addEventListener('keydown', e=>{ const c=REC.cur; if(!c || e.target.closest('input,textarea,select,[contenteditable]')) return;
-  if(document.querySelector('.sheet:not([data-rec])')) return;   /* 그 위에 다른 창이 떠 있으면 그 창의 일 */
+  if(document.querySelector('.sheet:not([data-recsheet])')) return;   /* 그 위에 다른 창이 떠 있으면 그 창의 일 */
   if(e.key==='Escape'){ e.preventDefault(); recClose(); }
   else if(c.kind==='r' && !recMobile() && (e.key==='ArrowLeft' || e.key==='ArrowRight')){ e.preventDefault(); recStep(e.key==='ArrowRight' ? 1 : -1); } });
 
@@ -3148,7 +3144,7 @@ function uwNews(){
   el.innerHTML = `${ICON_TALK}<span>${[nw?`새 이야기 <b>${nw}</b>`:'', asks?`이야기를 기다리는 기록 <b>${asks}</b>`:''].filter(Boolean).join(' · ')}</span><b>보기 →</b>`;
 }
 const uwCard = (U, r) => { const m = uwM(U), color = U.view==='color', hex = admPoint(r), u = m ? U.G.urls[r.photo_preview] : r.photo, nm = uwNm(U, r);
-  return `<button type="button" class="gcard abU-c" data-uw="${h(r.id)}"><div class="gimg"${m && !color ? ` data-mgi="${h(r.id)}"` : ''}${color ? ` style="background:${hex||'#DCE2E5'}"` : ''}>${!color && u ? `<img src="${h(u)}" alt="${h(nm)}" loading="lazy"${m?'':focusStyle(r.focus)}>` : ''}${color && compParts(r.colors) ? compTile(r.colors) : ''}${color ? '' : ph2Badge(m ? !!(r.photo1_preview && r.photo2_preview) : (r.photos||[]).filter(x=>x.kind==='scene'||x.kind==='keyring').length>1)}${m && r.ask_open ? '<span class="mgask">이야기를 기다려요</span>' : ''}${m && r.comment_count>0 ? `<span class="abU-tn" aria-label="이야기 ${r.comment_count}건">${ICON_TALK}${r.comment_count}</span>` : ''}${m && r.is_mine ? '<span class="mgmine">내 기록</span>' : ''}</div>
+  return `<button type="button" class="gcard abU-c" data-uw="${h(r.id)}"><div class="gimg"${m && !color ? ` data-mgi="${h(r.id)}"` : ''}${color ? ` style="background:${hex||'#DCE2E5'}"` : ''}>${!color && u ? `<img src="${h(u)}" alt="${h(nm)}" loading="lazy"${m?'':focusStyle(r.focus)}>` : ''}${color && compParts(r.colors) ? compTile(r.colors) : ''}${m && r.ask_open ? '<span class="mgask">이야기를 기다려요</span>' : ''}${m && r.comment_count>0 ? `<span class="abU-tn" aria-label="이야기 ${r.comment_count}건">${ICON_TALK}${r.comment_count}</span>` : ''}${m && r.is_mine ? '<span class="mgmine">내 기록</span>' : ''}</div>
     ${color ? '' : colorBand(r.colors, 10)}<div class="gtxt"><b>${h(nm)}</b><span>${h((m ? [r.area, mgNick(r.nickname), mgDay(r.created_at)] : [catOf(r), r.area]).filter(Boolean).join(' · '))}</span>${color && hex ? `<span class="abU-hex">${hex}</span>` : ''}${m && r.last_talk_body ? `<span class="abU-prev" data-prev="${h(r.id)}"></span>` : ''}</div></button>`; };
 function uwDraw(){
   const U = S.uw, box = $('#uwgal'), root = document.querySelector('.abU'); if(!U || !box || !root || root.dataset.key!==U.key) return;
@@ -3498,8 +3494,10 @@ function infoSheet(title, body){
   document.body.appendChild(d);
 }
 document.addEventListener('click', e=>{
-  const b=e.target.closest('[data-rec]'); if(!b) return;
+  /* 단추에만 — 기록 상세 창(data-recsheet)이나 다른 요소는 잡지 않는다. 아는 미션·안내 키일 때만 처리 */
+  const b=e.target.closest('button[data-rec], a[data-rec]'); if(!b) return;
   const key=b.dataset.rec;
+  if(!Object.prototype.hasOwnProperty.call(ED, key) && !Object.prototype.hasOwnProperty.call(REC_NOTE, key)) return;
   if(key==='jejublues' || key==='camellia'){ const e=ED[key]; S.draft=null; location.hash = '#/'+e.base+(S.part[key]?'new':''); return; }
   if(key==='ulleung' && S.me){
     if(isAnonUser() || (!S.me.consent_at && S.me.role!=='admin')){ go(''); return; }
@@ -3968,7 +3966,7 @@ async function mgLoad(){
 const mgFiltered = G => { const f = G.f;
   return G.list.filter(r=>(!f.cat || catOf(r)===f.cat) && (!f.area || (r.area||'')===f.area) && (!f.who || mgNick(r.nickname)===f.who) && !(f.noMine && r.is_mine) && (!f.ask || r.ask_open) && (!f.talk || r.comment_count>0))
     .sort((a,b)=> f.sort==='talk' ? (mgT(b.last_comment_at)-mgT(a.last_comment_at) || mgT(b.created_at)-mgT(a.created_at)) : f.sort==='taken' ? (mgT(b.taken_at)-mgT(a.taken_at) || mgT(b.created_at)-mgT(a.created_at)) : mgT(b.created_at)-mgT(a.created_at)); };
-const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${ph2Badge(!!(r.photo1_preview && r.photo2_preview))}${r.is_mine?'<span class="mgmine">내 기록</span>':''}${r.ask_open?'<span class="mgask">이야기를 기다려요</span>':''}</div>
+const mgCard = (r, G) => `<button class="gcard mgc" data-mg="${h(r.id)}"><div class="gimg" data-mgi="${h(r.id)}">${G.urls[r.photo_preview]?`<img src="${h(G.urls[r.photo_preview])}" alt="${h(mgName(r))}" loading="lazy">`:''}${r.is_mine?'<span class="mgmine">내 기록</span>':''}${r.ask_open?'<span class="mgask">이야기를 기다려요</span>':''}</div>
     ${colorBand(r.colors, 10)}<div class="gtxt"><b>${h(mgName(r))}</b><span>${h([r.area, mgNick(r.nickname), mgDay(r.created_at)].filter(Boolean).join(' · '))}</span>${r.comment_count>0?`<span class="mgtalk">이야기 ${r.comment_count}</span>`:''}</div></button>`;
 /* 경로 여러 개의 서명 주소를 G.urls에 채운다(상세의 사진 두 장) */
 async function mgSignP(G, paths){
