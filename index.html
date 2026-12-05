@@ -579,7 +579,14 @@ body.ed{--e-bg:#F6F3EC;--e-ink:#242A26;--e-ink2:#3B403A;--e-mute:#5E6250;--e-lin
 body.ed a{color:var(--e-ink)}
 body.ed a:hover{color:var(--e-clay)}
 body.ed :focus-visible{outline-color:var(--e-clay)}
-body.ed .top{background:var(--e-bg);border-bottom:1px solid var(--e-line);padding-left:var(--e-pad);padding-right:var(--e-pad);gap:12px 28px}
+body.ed .top{background:var(--e-bg);border-bottom:1px solid var(--e-line);gap:12px 28px}
+/* 머리줄 안쪽(로고·메뉴·오른쪽 단추)을 본문 폭 안에 모은다 — 바탕과 아래 선은 화면 전체 폭 그대로.
+   --page-w: 그 화면의 본문 폭(기본 1200px, 랜딩은 본문 .wrap의 안쪽 폭). --top-pad: 화면이 좁을 때의 바깥 여백(지금까지의 값) */
+:root{--page-w:1200px;--top-pad:20px}
+@media(max-width:420px){:root{--top-pad:14px}}
+body.ed{--top-pad:var(--e-pad)}
+body.land{--page-w:calc(1180px - 2*var(--e-pad))}
+.top{padding-left:max(var(--top-pad),calc((100% - var(--page-w))/2));padding-right:max(var(--top-pad),calc((100% - var(--page-w))/2))}
 body.ed .top .logo{display:flex;align-items:center;gap:10px;font-family:var(--e-latin);font-weight:600;font-size:clamp(19px,2vw,25px);letter-spacing:.2em;line-height:1;color:var(--e-ink)}
 body.ed .top .logo img{display:block;width:30px;height:30px}
 body.ed .top #topright{display:flex;align-items:center;gap:8px 18px}
