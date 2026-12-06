@@ -1018,20 +1018,26 @@ button.pcard{cursor:pointer}
 .cd-map{width:92%;height:auto;display:block}
 .cd-any{margin:0;padding:14px 16px;background:#111;color:#fff;font-size:15.5px;line-height:1.55;word-break:keep-all}
 .cd-any .en{color:rgba(255,255,255,.82)}
-.cd-c{border:2px solid #111;padding:18px 16px}
-.cd-c3{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-.cd-how ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:cd;display:flex;flex-direction:column;gap:10px}
-.cd-how li{counter-increment:cd;position:relative;padding-left:34px;font-size:15px;line-height:1.5;color:#222;word-break:keep-all}
-.cd-how li::before{content:counter(cd);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#111;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
-.cd-rwin{margin-top:8px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
-.cd-rwin img{width:96px;height:96px;object-fit:cover;display:block}
-.cd-rwin p{margin:0;font-size:15px;line-height:1.5;color:#222}
-.cd-rwin .nt{display:block;margin-top:6px;font-size:13.5px;color:#444}
-.cd-more{margin:10px 0 0;font-size:14px;line-height:1.5;color:#222}
-.cd-btn{display:flex;align-items:center;justify-content:center;min-height:50px;background:#111;color:#fff;font-size:16px;font-weight:700;text-decoration:none;border-radius:2px}
-body.ed a.cd-btn,body.ed a.cd-btn:hover{color:#fff}
-.cd-foot{margin:0;font-size:13.5px;line-height:1.5;color:var(--e-mute,var(--ink3));text-align:center}
-.cd-foot .en{display:inline;margin-left:6px}
+.cd-c{border-radius:20px;padding:26px 20px 22px;background:radial-gradient(circle at 78% 120%,rgba(255,255,255,.09) 0 46%,transparent 46.3%),linear-gradient(135deg,#F9486A 0%,#F03459 60%,#F73C5F 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.cd-c .en{color:rgba(255,255,255,.86)}
+.cd-ck{margin:0;font-size:14px;font-weight:600;color:#fff;letter-spacing:.01em}
+.cd.cd-c h2{margin:10px 0 0;font-size:25px;font-weight:800;line-height:1.3;color:#fff;word-break:keep-all}
+.cd.cd-c h2 .en{font-size:13.5px;font-weight:500;margin-top:8px}
+.cd-cl{margin:14px 0 0;font-size:15.5px;line-height:1.7;color:#fff;word-break:keep-all}
+.cd-cs{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cd-cs li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.2);font-size:13.5px;font-weight:600;line-height:1.2;color:#fff;word-break:keep-all}
+.cd-cs li>i{flex:none;width:26px;height:26px;border-radius:50%;background:#FFF6E6;color:#C4183F;font-style:normal;font-size:13.5px;font-weight:800;display:grid;place-items:center}
+.cd-cs li small{display:block;font-size:11px;font-weight:400;opacity:.9;margin-top:1px}
+.cd-cs li+li::before{content:'→';position:absolute;left:-18px;top:50%;transform:translateY(-50%);font-size:15px;color:#fff}
+.cd-cn{margin:16px 0 0;font-size:13.5px;line-height:1.5;color:#fff}
+.cd-cr{display:flex;flex-direction:column;align-items:center;gap:20px;min-width:0}
+.cd-bdg{position:relative;width:150px;padding-bottom:18px}
+.cd-bdg>span{display:block;aspect-ratio:5/6;border-radius:50% 50% 16px 16px/42% 42% 16px 16px;border:5px solid #CDBB93;background:#F6EFDD;overflow:hidden;box-shadow:0 8px 22px rgba(120,10,40,.28)}
+.cd-bdg img{width:100%;height:100%;object-fit:cover;object-position:0% 50%;display:block}
+.cd-bdg b{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:8px 16px;border-radius:14px;border:3px solid #CDBB93;background:#2F6B3A;color:#fff;font-size:16px;font-weight:800;letter-spacing:.03em;line-height:1}
+.cd-bdg b em{font-style:normal;color:#FFE04A}
+.cd-btn{display:flex;align-items:center;justify-content:center;gap:8px;align-self:stretch;min-height:54px;padding:0 22px;background:#fff;color:#B5173D;font-size:17px;font-weight:800;text-decoration:none;border-radius:14px}
+body.ed a.cd-btn,body.ed a.cd-btn:hover{color:#B5173D}
 @media(min-width:800px){
   .cd h2{font-size:26px}
   .cd-two{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:28px;align-items:center}
@@ -1043,8 +1049,14 @@ body.ed a.cd-btn,body.ed a.cd-btn:hover{color:#fff}
   .cd-steps li{grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
   .cd-steps .cd-pic{grid-row:auto;width:min(100%,170px);margin-bottom:10px}
   .cd-steps li+li::before{content:'→';left:-31px;top:min(85px,25%);font-size:20px}
-  .cd-c{padding:24px}
-  .cd-c3{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr);gap:28px}
+  .cd-c{padding:44px 48px 40px;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:stretch}
+  .cd.cd-c h2{font-size:32px}
+  .cd-cl{font-size:16.5px;max-width:34em}
+  .cd-cr{justify-content:space-between}
+  .cd-bdg{width:230px;padding-bottom:20px}
+  .cd-cs{display:flex;flex-wrap:wrap;gap:8px 28px}
+  .cd-cs li{flex-direction:row;text-align:left;gap:8px;padding:6px 16px 6px 6px;border-radius:999px;font-size:14.5px}
+  .cd-cs li+li::before{left:-21px}
 }
 /* 기록하기 첫 화면: 사진만 / 톤파인더와 함께 */
 .startpick .choice b{font-size:20px}
@@ -3236,21 +3248,15 @@ async function vAbout(path){
 }
 /* ===== 동백 상세 안내 세 칸 (ED.*.detail) — A 동백 이야기 · B 컬러헌팅이란 · C 나우다 미션챌린지 =====
    나우다 미션 내용은 NOWDA_MISSION 한 곳에([한국어, 영어]). 리워드 품목·수량·금액은 적지 않는다 — 나우다 쪽 페이지에서만.
-   NOWDA_MISSION_URL이 비어 있으면 «Mission details» 단추를 숨긴다. 신청서는 나우다 쪽 주소만 잇는다(우리 사이트에 신청서를 만들지 않는다) */
-const NOWDA_MISSION_URL = '';
+   NOWDA_MISSION_URL이 비어 있으면 나우다로 가는 단추를 숨긴다. 신청서는 나우다 쪽 주소만 잇는다(우리 사이트에 신청서를 만들지 않는다) */
+const NOWDA_MISSION_URL = 'https://www.visitjeju.net/kr/nowda/event?menuId=DOM_200000000011236';
 const NOWDA_MISSION = {
   title:['나우다 미션챌린지','nowda Mission Challenge'],
-  lead:['제주의 동백을 더 깊이 경험하는 방문 인증 미션이에요. 조건을 채우고 신청하면 리워드에 도전할 수 있어요.','A check-in mission to experience Jeju camellias more deeply. Meet the conditions and apply to try for a reward.'],
-  steps:[
-    ['나우다 회원 로그인','Log in as a nowda member'],
-    ['기간 내 동백 스팟 3곳 나우다 인증 (지정 장소 또는 나우다 스팟, 횟수 합산)','Check in on nowda at 3 camellia spots during the period (designated places or nowda spots, counted together)'],
-    ['컬러헌터스에 동백 사진 올리기 — 톤파인더 없이도 인정','Upload a camellia photo on Color Hunters (no Tone Finder needed)'],
-    ['3곳 인증 후 나우다가 안내하는 신청서에 컬러헌터스 기록 링크를 붙여 제출','After 3 check-ins, paste your Color Hunters record link into the application form nowda provides']
-  ],
-  rewardName:['톤파인더 (동백 컬러 키링)','Tone Finder (camellia color keyring)'],
-  rewardNote:['뚜띠콜로리 배포 · 신청 승인자','Handed out at Tutti Colori to approved applicants'],
-  rewardMore:['동백 리워드는 나우다 이벤트 페이지에서 확인하세요','See nowda for reward details'],
-  foot:['컬러헌팅 기록은 장소와 관계없이 누구나 할 수 있어요','Anyone can record colors anywhere']
+  head:['동백 나우다 스팟 3곳 이상 인증하면 JEJU CAMELLIA 배지가 활성화돼요','Check in at 3 or more nowda camellia spots to activate the JEJU CAMELLIA badge'],
+  lead:['제주 동백 스팟을 여행하며 나우다 인증을 3곳 이상 완료하면 동백 미션 배지가 활성화됩니다. 인증 후 신청서를 제출하면 동백 리워드 신청까지 이어갈 수 있어요.','Travel Jeju’s camellia spots and complete 3 or more nowda check-ins to activate the camellia mission badge. Submit the application afterwards to go on to the camellia reward.'],
+  steps:[['회원가입','Sign up'],['스팟 3곳 인증','3 check-ins'],['배지 활성화','Badge activated']],
+  note:['나우다 인증 3회 이상 + 신청서 제출 필수','3 or more nowda check-ins and an application are required'],
+  btn:'Join on nowda'
 };
 /* 나우다 QR로 들어왔나: 주소에 ?from=nowda (# 앞이든 뒤든). 이 탭에서는 계속 기억한다 */
 function fromNowda(){
@@ -3281,17 +3287,19 @@ function camBlocks(){
       ${st('03', `<svg class="cd-map" viewBox="0 0 120 120" aria-hidden="true"><path d="M14 70c2-9 12-15 24-19 10-4 19-9 31-9 13 0 24 3 32 9 6 4 8 10 5 15-4 7-14 9-25 12-12 3-22 8-35 8-12 0-22-3-28-8-4-3-5-5-4-8z" fill="#D4D4D4"/><path d="M72 62s-13-13.500-13-23.500a13 13 0 0 1 26 0C85 48.500 72 62 72 62z" fill="#E0314B"/><circle cx="72" cy="38.500" r="5" fill="#fff"/></svg>`, '기록하기', 'Record it', '색에 이름을 붙여 제주 동백 지도에 남겨요', 'Name it and pin it on the map')}
     </ol>
     <p class="cd-any"><b>동백 장소가 아니어도 괜찮아요.</b> 길가·마을·학교에서 만난 동백도 기록해 주세요${en('Record camellias anywhere — streets, villages, schools')}</p></section>`;
+  /* 랜딩 대표 그림과 같은 분위기의 분홍 칸. 오른쪽 배지는 대표 그림(ED.camellia.heroImg)의 동박새 쪽을 아치로 잘라 쓴다 — 나우다 배지 원본 그림이 생기면 바꾼다 */
   const C = `<section class="cd cd-c" aria-labelledby="cdc-h">
-    <div class="cd-c3">
-      <div class="cd-txt"><h2 id="cdc-h" translate="no">${two(M.title)}</h2><p>${two(M.lead)}</p></div>
-      <div class="cd-how"><h3>참여 조건${en('How to join')}</h3><ol>${M.steps.map(x=>`<li>${two(x)}</li>`).join('')}</ol></div>
-      <div class="cd-rw"><h3>미션 리워드${en('Reward')}</h3>
-        <div class="cd-rwin"><img src="assets/tonefinder-close.webp" alt="${h(M.rewardName[0])}" width="700" height="700" loading="lazy">
-          <p><b>${two(M.rewardName)}</b><span class="nt">${two(M.rewardNote)}</span></p></div>
-        <p class="cd-more">${two(M.rewardMore)}</p></div>
+    <div class="cd-cx">
+      <p class="cd-ck" translate="no">${h(M.title[0])} / ${h(M.title[1])}</p>
+      <h2 id="cdc-h">${two(M.head)}</h2>
+      <p class="cd-cl">${two(M.lead)}</p>
+      <ol class="cd-cs">${M.steps.map(([ko,e],i)=>`<li><i aria-hidden="true">${i+1}</i><span>${h(ko)}<small>${h(e)}</small></span></li>`).join('')}</ol>
+      <p class="cd-cn">* ${two(M.note)}</p>
     </div>
-    ${NOWDA_MISSION_URL?`<a class="cd-btn" href="${h(NOWDA_MISSION_URL)}" target="_blank" rel="noopener">Mission details ↗</a>`:''}
-    <p class="cd-foot">${two(M.foot)}</p></section>`;
+    <div class="cd-cr">
+      <div class="cd-bdg" aria-hidden="true"><span><img src="${h(ED.camellia.heroImg)}" alt="" loading="lazy"></span><b translate="no">JEJU <em>CAMELLIA</em></b></div>
+      ${NOWDA_MISSION_URL?`<a class="cd-btn" href="${h(NOWDA_MISSION_URL)}" target="_blank" rel="noopener">${h(M.btn)} <span aria-hidden="true">→</span></a>`:''}
+    </div></section>`;
   return {A, B, C};
 }
 /* 소개 페이지 B안: 회색 띠(왼쪽 사진 + 오른쪽 미션 색 «소개» 칸) → (색 지도가 있으면 최근 기록 · 색 지도 · 모아 보기) → 숫자 줄 → 왼쪽 둘러보기 + 오른쪽 기록 격자.
