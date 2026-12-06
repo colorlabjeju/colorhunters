@@ -853,6 +853,12 @@ body:has(.ab.abB){background:#fff}
 }
 .abB-big{margin:0;font-family:inherit;font-size:clamp(28px,3.6vw,40px);font-weight:700;line-height:1.25;letter-spacing:-.01em;color:#fff}
 .abB-big span{display:block;margin-top:4px;font-size:14px;font-weight:400;opacity:.9;letter-spacing:0}
+.abB-how{list-style:none;margin:2px 0;padding:12px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(255,255,255,.9);border-radius:12px;color:#111}
+.abB-how li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
+.abB-how .ic{font-size:30px;line-height:1.2}
+.abB-how b{font-size:14.5px;font-weight:700;line-height:1.3;word-break:keep-all}
+.abB-how small{font-size:11.5px;color:#555;line-height:1.3}
+.abB-how li+li::before{content:'→';position:absolute;left:0;top:10px;transform:translateX(-50%);font-size:17px;color:#111}
 .abB-per{margin:0;font-size:15px;color:#fff;letter-spacing:.02em}
 .abB-ko{margin:0;font-size:16.5px;line-height:1.6;color:#fff}
 .abB-en{margin:0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.9)}
@@ -1435,6 +1441,7 @@ const ED = {
     titleEn:'Colors of Jeju Camellia', whereKo:'제주 동백 여행지', whereEn:'Camellia spots in Jeju', joinTitleEn:'What color are the camellias today?', homeTitleEn:'Your camellia records',
     /* 소개 페이지 머리 오른쪽 칸: 나우다 × COLOR HUNTING 한 줄 · 큰 제목 · 소개 글 · 기간 · 단추 (heroTitle이 있으면 이 모양, 사진 위 제목 띠는 없앤다) */
     heroKicker:'COLOR HUNTING', heroTitle:'제주 동백꽃을 찾아라', heroTitleEn:'Find the camellias of Jeju',
+    heroSteps:[['📷','동백꽃 찍기','Take a photo'],['🎨','색 고르기','Pick the color'],['📍','기록하기','Record it']],   /* 머리 칸의 방법 한 줄(그림 글자 · 화살표) */
     introEn:'Photograph a camellia, pick the color closest to what you actually saw and record it under a name of your own. The colors we find together tint Jeju’s winter.',
     introKo:'동백꽃을 찍고, 실제로 본 것과 가장 비슷한 색을 골라 나만의 이름으로 기록해 보세요. 우리가 발견한 색이 모여 제주의 겨울을 물들입니다.',
     /* detail: 소개 페이지에 상세 안내 세 칸(동백 이야기 · 컬러헌팅이란 · 나우다 미션챌린지 — camBlocks).
@@ -3294,7 +3301,7 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
   const mineN = (member && ed.slug===CUR.slug) ? S.records.length : null;
   const cmode = cmapMode(key), W = !!ed.galleryWide;
-  /* 상세 안내 세 칸: 보통은 숫자 줄 아래 A → B → C. 나우다 QR(?from=nowda)로 오면 C를 머리 바로 아래로 */
+  /* 순서: 머리 → 모인 기록(숫자 줄) → 최근 기록 → 지도·모아 보기 → 상세 안내 세 칸(A → B → C) → 모든 기록. 나우다 QR(?from=nowda)로 오면 C만 머리 바로 아래로 */
   const cb = ed.detail ? camBlocks() : null, nowda = !!cb && fromNowda();
   const nums = `<div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>`;
   setTimeout(()=>{ fillGallery(key); if(cmode) cmapInit(key); if(t0==='records'){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({block:'start'}); } }, 0);
@@ -3310,14 +3317,15 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
       :`<div class="row between" style="gap:10px;align-items:center"><h1 class="abB-h">소개${BIL?' <span>/ About</span>':''}</h1><span class="abB-badge" data-ghunters hidden></span></div>`}
       <p class="abB-ko">${tnW(h(ed.introKo||e.intro||x.text), ed)}</p>
       ${BIL&&ed.introEn?`<p class="abB-en">${tnW(h(ed.introEn), ed)}</p>`:''}
+      ${ed.heroSteps?`<ol class="abB-how" aria-label="${h(biT('참여 방법','How it works'))}">${ed.heroSteps.map(([ic,ko,en])=>`<li><span class="ic" aria-hidden="true">${ic}</span><b>${h(ko)}</b>${BIL?`<small>${h(en)}</small>`:''}</li>`).join('')}</ol>`:''}
       ${ed.heroTitle&&period?`<p class="abB-per">${h(period.replace(/\s*~\s*/,' — '))}</p>`:''}
       <div class="abB-btns"><button class="btn w" data-rec="${h(key)}">${btnL('＋ 기록하기','＋ Record')}</button><a class="btn" href="#/about/${h(key)}/records" data-toresults>${btnL('모인 기록 보기','View Results')}</a></div>
     </div>
   </div></section>
   ${nowda?cb.C:''}
   ${W?nums:''}
-  ${cb?cb.A+cb.B+(nowda?'':cb.C):''}
   ${cmode?cmapHtml(key, cmode, period):''}
+  ${cb?cb.A+cb.B+(nowda?'':cb.C):''}
   ${W?'':nums}
   ${W?`<section class="abW" id="abw"${ed.aboutColor?` style="--mc:${h(ed.aboutColor)}"`:''} hidden>
     <div class="abW-bar">
