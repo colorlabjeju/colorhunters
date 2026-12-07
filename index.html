@@ -926,6 +926,7 @@ html.cmfull{overflow:hidden}
 .cmap-legend{margin:0;font-size:13px;color:var(--e-mute,var(--ink3));display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .cmap-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:conic-gradient(#C8283C 0 33%,#EE9FAC 0 66%,#F7EDEE 0);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .cmap-legend i.pl{background:#fff;box-shadow:0 0 0 3px #C9C9C9 inset,0 0 0 1px rgba(0,0,0,.25)}
+.cmap-legend i.pl.wd{box-shadow:0 0 0 3px #C9C9C9 inset,0 0 0 2px #2E5A3C}
 .cml{margin-top:20px;display:flex;flex-direction:column;gap:10px}
 .cml[hidden]{display:none}
 .cml-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -955,12 +956,16 @@ button.pcard{cursor:pointer}
 .cm-pl{display:block;width:30px;height:30px;border-radius:50%;position:relative;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .cm-pl b{position:absolute;inset:6px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;line-height:1;color:#111;font-weight:700}
 .cm-pl.pick{box-shadow:0 0 0 3px #111,0 1px 4px rgba(0,0,0,.35)}
+.cm-pl.wild:not(.pick),.cmap-box.wc .cm-pl.wild:not(.pick){box-shadow:0 0 0 2.5px #2E5A3C,0 1px 4px rgba(0,0,0,.35)}
 .cm-cell{display:block;border-radius:50%;position:relative;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.28),0 1px 4px rgba(0,0,0,.3)}
 .cm-cell.multi b{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:9.5px;line-height:1;color:#111;font-weight:700}
 .cm-pt{display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.3)}
 .cmap-el .leaflet-popup-content-wrapper{border-radius:2px}
 .cmap-el .leaflet-popup-content{margin:10px 12px;font-size:13.5px;line-height:1.4;min-width:170px}
 .cmp-h{margin:0 0 6px;font-weight:700;font-size:14px}.cmp-h small{display:block;font-weight:400;font-size:12.5px;color:#555}
+.cmp-d,.cmp-w,.cmp-n{margin:0 0 6px;font-size:13px;line-height:1.45;color:#222}.cmp-d small,.cmp-w small{display:block;font-size:12px;color:#555}
+.cmp-w{padding:5px 8px;background:#EEF3EE;color:#2E5A3C;border-radius:4px}.cmp-w small{color:#2E5A3C}
+.cmp-n{color:#555;font-size:12.5px}.cmp-n a{color:#B5173D;font-weight:700;text-decoration:none;margin-left:4px}
 .cmp-row{display:flex;align-items:center;gap:8px;padding:4px 0}
 .cmp-row+.cmp-row{border-top:1px solid #E5E5E5}
 .cmp-row i{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
@@ -1483,7 +1488,28 @@ const ED = {
     mapLegend:['색 = 그곳에서 찍힌 동백의 색','Color = camellia color recorded there'],
     spotAt:{'뚜띠콜로리':[33.4519201,126.3898006], '카멜리아힐':[33.2901401,126.3683651], '상효원':[33.3060089,126.5846818],
       '휴애리':[33.308545,126.634409], '루브린라운지':[33.2722843,126.6839449], '일출랜드':[33.3832875,126.8415363],
-      '생각하는정원':[33.325318,126.2548492], '파더스가든':[33.2801485,126.3657648], '삼달리 꽃밭에서':[33.368865,126.8659698], '스누피가든':[33.4441306,126.7781683]},
+      '생각하는정원':[33.325318,126.2548492], '파더스가든':[33.2801485,126.3657648], '삼달리 꽃밭에서':[33.368865,126.8659698], '스누피가든':[33.4441306,126.7781683],
+      '붉은오름자연휴양림':[33.4017938,126.6753474], '교래자연휴양림':[33.4415727,126.6605408], '서귀포 치유의 숲':[33.2919692,126.5279216], '천지연폭포':[33.2469679,126.5544249],
+      '비자림':[33.4843445,126.8066615], '제주돌문화공원':[33.4488381,126.6610153], '이중섭미술관':[33.245156,126.5644857], '회수다옥':[33.2862605,126.4508562]},
+    /* 장소 정보(이름으로 맞춘다): t = 'garden'(정원·시설) | 'wild'(자생·야생 동백), r = spotRegions의 순번(목록·고르기 순서), en = 영문 이름, d = 한 줄 소개 [ko, en].
+       장소 자체(id·이름)는 editions.places에 있다 — 여기 없는 이름은 맨 뒤에 나온다. 모든 장소는 나우다 혜택 장소(혜택 내용은 적지 않고 나우다로 잇는다) */
+    spotRegions:[['제주시 서부','West Jeju City'],['서귀포 서부','West Seogwipo'],['서귀포 시내','Central Seogwipo'],['서귀포 동부','East Seogwipo'],['제주시 동부','East Jeju City']],
+    spotInfo:{
+      '뚜띠콜로리':{t:'garden',r:0}, '생각하는정원':{t:'garden',r:0},
+      '카멜리아힐':{t:'garden',r:1}, '파더스가든':{t:'garden',r:1},
+      '회수다옥':{t:'garden',r:1, en:'Hoesu Daok', d:['정원 산책과 동백기름 다과','Garden walk and camellia-oil tea snacks']},
+      '서귀포 치유의 숲':{t:'wild',r:2, en:'Seogwipo Healing Forest', d:['편백·삼나무 숲 사이 야생 동백','Wild camellias among cypress and cedar']},
+      '천지연폭포':{t:'wild',r:2, en:'Cheonjiyeon Waterfall', d:['산책로 상록수림 속 야생 동백','Wild camellias in the evergreen forest trail']},
+      '이중섭미술관':{t:'garden',r:2, en:'Lee Jung-seop Art Museum', d:['이중섭거리 동백 가로수와 정원','Camellia-lined Lee Jung-seop Street and garden']},
+      '상효원':{t:'garden',r:2},
+      '휴애리':{t:'garden',r:3}, '루브린라운지':{t:'garden',r:3},
+      '붉은오름자연휴양림':{t:'wild',r:3, en:'Bulgeun Oreum Natural Recreation Forest', d:['연못 주변과 탐방로를 따라 자생 동백 군락','Native camellias along the pond and trails']},
+      '일출랜드':{t:'garden',r:3}, '삼달리 꽃밭에서':{t:'garden',r:3},
+      '교래자연휴양림':{t:'wild',r:4, en:'Gyorae Natural Recreation Forest', d:['곶자왈 돌무더기 위로 자라는 토종 동백','Native camellias growing over Gotjawal rocks']},
+      '제주돌문화공원':{t:'garden',r:4, en:'Jeju Stone Culture Park', d:['돌문화 공원 속 동백','Camellias in the stone culture park']},
+      '스누피가든':{t:'garden',r:4},
+      '비자림':{t:'wild',r:4, en:'Bijarim Forest', d:['비자나무 숲길 곳곳의 자생 동백','Native camellias along the nutmeg-yew forest path']}
+    },
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'꽃잎, 꽃술, 떨어진 꽃처럼 찍은 부분이나 그날의 느낌을 적어 주세요 / e.g. petals, stamens, a fallen flower, or how it felt',
@@ -1507,9 +1533,16 @@ const btnL = (ko, en) => BIL ? en : ko;
 const biT = (ko, en) => BIL ? `${ko} / ${en}` : ko;   /* 꾸밈 없는 글(고르기 칸·알림·placeholder) */
 const nt = s => `<span translate="no">${s}</span>`;   /* 고유 이름은 자동 번역하지 않게 */
 /* 참여 장소를 보여 줄 때만: 키링을 받는 곳(ED.*.pickup)을 맨 앞에. 저장 값과 DB의 순서는 그대로 */
-const pickFirst = (list, ed) => { const pk=(ed&&ed.pickup)||[]; if(!pk.length) return list||[];
-  const ix=p=>{ const i=pk.indexOf(p.name); return i<0 ? pk.length : i; };
-  return (list||[]).map((p,i)=>[p,i]).sort((a,b)=>ix(a[0])-ix(b[0]) || a[1]-b[1]).map(x=>x[0]); };
+const pickFirst = (list, ed) => { const pk=(ed&&ed.pickup)||[], info=(ed&&ed.spotInfo)||null; if(!pk.length && !info) return list||[];
+  const ix=p=>{ const i=pk.indexOf(p.name); return i<0 ? pk.length : i; }, rg=p=>{ const x=info && info[p.name]; return info ? (x && x.r!=null ? x.r : 99) : 0; };
+  /* 지역(spotInfo.r) 순 → 그 안에서 키링 받는 곳 먼저 → 원래 순서 */
+  return (list||[]).map((p,i)=>[p,i]).sort((a,b)=>rg(a[0])-rg(b[0]) || ix(a[0])-ix(b[0]) || a[1]-b[1]).map(x=>x[0]); };
+/* 지역별 묶음 [[지역 이름, [장소…]], …] — spotInfo가 없는 미션은 이름 없는 묶음 하나 */
+const spotGroups = (list, ed) => { const info=(ed&&ed.spotInfo)||null, R=(ed&&ed.spotRegions)||[], out=[];
+  pickFirst(list, ed).forEach(p=>{ const x=info && info[p.name], g=x && R[x.r] ? biT(R[x.r][0], R[x.r][1]) : '', last=out[out.length-1];
+    if(last && last[0]===g) last[1].push(p); else out.push([g,[p]]); });
+  return out; };
+const spotOpts = (list, ed, fn) => spotGroups(list, ed).map(([g,ps])=>g ? `<optgroup label="${h(g)}">${ps.map(fn).join('')}</optgroup>` : ps.map(fn).join('')).join('');
 /* 영어 문구 — 혜택 문구는 나우다 포인트·응모 대상이 외국인에게도 해당되는지 확인 전이라 한 줄로만 둔다(바꿀 때 여기만) */
 const EN = {
   reward:'Rewards are for nowda members. See details at the venue.',
@@ -3167,6 +3200,7 @@ function aboutInner(key, eds){
   if(key==='camellia'){
     const e = eds.camellia || {};
     const places = pickFirst(e.places, ED.camellia).map(p=>p.name).filter(Boolean);
+    const placeLine = spotGroups((e.places||[]).filter(p=>p && p.name), ED.camellia).map(([g,ps])=>(g?`<b>${h(g)}</b> `:'')+ps.map(p=>h(p.name)).join(' · ')).join('<br>');
     const need = e.mission_need || 5, pen = periodEn(e.period||'2026. 12. 10 ~ 2027. 2. 28'), np = places.length||10;
     const T = en => BIL ? ` data-en="${en}"` : '';
     return `
@@ -3174,7 +3208,7 @@ function aboutInner(key, eds){
       <dl><dt>${bi('질문','Question')}</dt><dd>${h(e.question||'오늘 동백은 무슨 색인가요?')}${enLine('What color are the camellias today?')}</dd>
       <dt>${bi('기간','Dates')}</dt><dd>${h(e.period||'2026. 12. 10 ~ 2027. 2. 28')}${pen?enLine(pen):''}</dd>
       <dt>${bi('준비물','What to bring')}</dt><dd>${tnH(ED.camellia)}(동백 컬러 키링)${enLine(`${tnEnH(ED.camellia)} (camellia color keyring)`)}<span class="small muted">없어도 사진만으로 참여할 수 있어요. ${tnH(ED.camellia,'은','는')} 뚜띠콜로리에서 나우다 가입 확인 후 받을 수 있어요${enLine(`Optional. Nowda approved participants receive a ${tnEnH(ED.camellia)} at ${nt('Tutti Colori')}.`)}</span></dd>
-      ${places.length?`<dt>${bi('장소','Where')}</dt><dd>제주 어디서든 — 길가·마을·학교의 동백도 좋아요${enLine('Anywhere in Jeju — streets, villages, schools')}<span class="small muted">동백 장소 ${places.length}곳: <span translate="no">${places.map(h).join(' · ')}</span></span></dd>`:''}
+      ${places.length?`<dt>${bi('장소','Where')}</dt><dd>제주 어디서든 — 길가·마을·학교의 동백도 좋아요${enLine('Anywhere in Jeju — streets, villages, schools')}<span class="small muted">동백 장소 ${places.length}곳${BIL?` / ${places.length} camellia spots`:''}<br><span translate="no">${placeLine}</span></span></dd>`:''}
       <dt>${bi('참여','Who can join')}</dt><dd>별칭만 정하면 누구나 (회원가입 없음)${enLine('Anyone. Just pick a nickname, no sign-up.')}</dd>
       ${e.reward?`<dt>${bi('스탬프','Stamps')}</dt><dd>참여 장소 ${np}곳 중 <b>${need}곳</b>에서 기록하면 ${h(rewardShort(e.reward))}에 응모할 수 있어요${enLine(`Record at ${need} of the ${np} spots to enter the draw. ${EN.reward}`)}</dd>`:''}</dl></div>
     <div class="card stack" style="gap:6px"><p class="h3"${T('Partners')}>함께하는 곳</p><p class="small" translate="no">${h(e.partner||'나우다 × 카멜리아힐')} · 컬러랩제주</p>
@@ -3557,7 +3591,7 @@ function cmRange(st){
 function cmPlaces(key, list){
   const at = (ED[key]||{}).spotAt || {}, num = v => typeof v==='number' && isFinite(v);
   return (list||[]).filter(p=>p && p.id && p.name).map(p=>{ const f=at[p.name], ok=num(p.lat)&&num(p.lng);
-    return {id:p.id, name:p.name, lat: f ? f[0] : ok ? p.lat : null, lng: f ? f[1] : ok ? p.lng : null, count:0, colors:[], last_at:null}; });
+    return {id:p.id, name:p.name, lat: f ? f[0] : ok ? p.lat : null, lng: f ? f[1] : ok ? p.lng : null, count:0, colors:[], last_at:null, info:((ED[key]||{}).spotInfo||{})[p.name]||null}; });
 }
 /* 좌표가 없는 기록: 참여 장소 좌표 둘레(반지름 60m 안)에, 기록 id로 정해지는 늘 같은 자리에 놓는다 */
 function cmNear(pl, id){
@@ -3636,7 +3670,7 @@ function cmapHtml(key, mode, period){
       <div class="cmap-tip">${h(biT('지도를 누르면 움직일 수 있어요','Tap the map to move it'))}</div>
       ${mode==='demo'?`<div class="cmap-demo">예시 데이터 / Demo data</div>`:''}
     </div>
-    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`)}</span>${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
+    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`)}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
     <div id="cmgather"></div>
   </section>`;
 }
@@ -3691,11 +3725,23 @@ async function cmapInit(key){
   el.addEventListener('mouseleave', ()=>{ if(!touch && st.on && !box.classList.contains('full')) st.act(false); });
   /* 참여 장소: 지름 30px 고정, 둘레는 그 장소 최근 색 고리(없으면 회색), 키링 받는 곳은 ★ */
   const pk = cfg.pickup||[];
-  D.places.filter(p=>p.lat!=null && p.lng!=null).forEach(p=>{ const pick=pk.includes(p.name), cs=p.colors.slice(0,6);
-    const icon = L.divIcon({className:'cmk', iconSize:[30,30], iconAnchor:[15,15], html:`<span class="cm-pl${pick?' pick':''}" style="background:${cs.length?landRing(cs,30):'#C9C9C9'}"><b>${pick?'★':''}</b></span>`});
-    L.marker([p.lat,p.lng], {icon, alt:p.name, zIndexOffset:pick?900:700}).addTo(map)
+  const pm = [];   /* 장소 핀 {m, lat, lng} — 멀리 볼 때 겹치는 핀은 화면에서만 조금씩 벌려 놓는다(실제 좌표는 그대로) */
+  D.places.filter(p=>p.lat!=null && p.lng!=null).forEach(p=>{ const pick=pk.includes(p.name), cs=p.colors.slice(0,6), inf=p.info||{}, wild=inf.t==='wild';
+    const icon = L.divIcon({className:'cmk', iconSize:[30,30], iconAnchor:[15,15], html:`<span class="cm-pl${pick?' pick':''}${wild?' wild':''}" style="background:${cs.length?landRing(cs,30):'#C9C9C9'}"><b>${pick?'★':''}</b></span>`});
+    const m = L.marker([p.lat,p.lng], {icon, alt:p.name, zIndexOffset:pick?900:700}).addTo(map)
       .bindTooltip(`<span translate="no">${h(p.name)}</span>`, {direction:'top', offset:[0,-16]})
-      .bindPopup(`<p class="cmp-h"><span translate="no">${h(p.name)}</span>${pick?' ★':''}<small>${pick?`${tnH(cfg)} 받는 곳${BIL?` / ${TN(cfg)?tnEnH(cfg):'Keyring'} pickup`:''} · `:''}${p.count?h(biT(`기록 ${p.count}건`, `${p.count} record${p.count>1?'s':''}`))+(p.last_at?' · '+h(ago(p.last_at)):''):h(biT('아직 기록이 없어요','No records yet'))}</small></p>`, Object.assign({offset:[0,-10]}, CM_POP)); });
+      .bindPopup(`<p class="cmp-h"><span translate="no">${h(p.name)}</span>${pick?' ★':''}${BIL&&inf.en?`<small translate="no">${h(inf.en)}</small>`:''}<small>${pick?`${tnH(cfg)} 받는 곳${BIL?` / ${TN(cfg)?tnEnH(cfg):'Keyring'} pickup`:''} · `:''}${p.count?h(biT(`기록 ${p.count}건`, `${p.count} record${p.count>1?'s':''}`))+(p.last_at?' · '+h(ago(p.last_at)):''):h(biT('아직 기록이 없어요','No records yet'))}</small></p>`
+        +(inf.d?`<p class="cmp-d">${h(inf.d[0])}${BIL?`<small>${h(inf.d[1])}</small>`:''}</p>`:'')
+        +(wild?`<p class="cmp-w">토종 동백은 1~3월에 많이 피어요${BIL?`<small>Native camellias bloom mostly Jan–Mar</small>`:''}</p>`:'')
+        +(cfg.spotInfo?`<p class="cmp-n">나우다 혜택 장소${BIL?' / nowda partner':''}${NOWDA_MISSION_URL?` <a href="${h(NOWDA_MISSION_URL)}" target="_blank" rel="noopener" translate="no">nowda ↗</a>`:''}</p>`:''), Object.assign({offset:[0,-10]}, CM_POP));
+    pm.push({m, lat:p.lat, lng:p.lng}); });
+  const spread = () => { const P = pm.map(o=>map.latLngToLayerPoint([o.lat, o.lng])), need = 33;
+    for(let it=0; it<40; it++){ let moved = false;
+      for(let i=0; i<P.length; i++) for(let j=i+1; j<P.length; j++){ const dx=P[j].x-P[i].x, dy=P[j].y-P[i].y, d=Math.hypot(dx,dy);
+        if(d<need){ const k=(need-d)/2+0.5, ux=d?dx/d:1, uy=d?dy/d:0; P[i].x-=ux*k; P[i].y-=uy*k; P[j].x+=ux*k; P[j].y+=uy*k; moved = true; } }
+      if(!moved) break; }
+    pm.forEach((o,i)=>o.m.setLatLng(map.layerPointToLatLng(P[i]))); };
+  spread(); map.on('zoomend', spread);
   st.gPts = L.layerGroup().addTo(map);
   map.on('zoomend', ()=>cmapDraw(key));
   map.on('popupopen', ev=>{ const n=ev.popup.getElement(); if(n) n.querySelectorAll('[data-cmview]').forEach(b=>{ b.onclick=()=>cmOpen(key, b.dataset.cmview); }); });
@@ -3927,7 +3973,7 @@ function drawWide(key, g){
   const ch = $('#gwchips'); if(ch){ ch.hidden = noCat(cfg); } if(ch && !noCat(cfg)) ch.innerHTML = [`<button type="button" data-gcat="" aria-pressed="${!g.cat}">${btnL('전체','All')}<i>${g.total}</i></button>`]
     .concat(cats.map(v=>`<button type="button" data-gcat="${h(v)}" aria-pressed="${g.cat===v}" class="${g.counts[v]?'':'dim'}">${lab(v)}<i>${g.counts[v]||0}</i></button>`)).join('');
   const sel = $('#gplace'), places = pickFirst(((S.allEd||{})[key]||{}).places||[], cfg).filter(p=>p.id && p.name), pc = g.pcounts||{};
-  if(sel){ sel.hidden = !places.length; sel.innerHTML = `<option value="">${h(biT('모든 장소','All spots'))}</option>`+places.map(p=>`<option value="${h(p.name)}">${h(p.name)} ${pc[p.id]||0}</option>`).join(''); sel.value = g.place||''; sel.disabled = !!g.busy; }
+  if(sel){ sel.hidden = !places.length; sel.innerHTML = `<option value="">${h(biT('모든 장소','All spots'))}</option>`+spotOpts(places, cfg, p=>`<option value="${h(p.name)}">${h(p.name)} ${pc[p.id]||0}</option>`); sel.value = g.place||''; sel.disabled = !!g.busy; }
 }
 document.addEventListener('change', async e=>{
   if(e.target.id!=='gplace') return; const root = e.target.closest('.ab'); if(!root) return; const key = root.dataset.key, g = S.gallery[key]; if(!g) return;
@@ -4537,7 +4583,7 @@ function vEditFields(r){
   const other=t.areaOther || (!!t.area && !S.places.some(p=>p.name===t.area));
   return `${noCat(CUR)?'':`<div class="field"><label for="ecat">${biIn('분류','Category')}</label><select id="ecat" class="input">${cats.map(v=>`<option value="${h(v)}" ${v===t.cat?'selected':''}>${h(v)}${BIL&&EN.cats[v]?' / '+EN.cats[v]:''}</option>`).join('')}</select>
       ${subDef(CUR,t.cat)?subBox('esub', subDef(CUR,t.cat), !!t.sub):CUR.catHint?`<span class="hint">${h(CUR.catHint)}</span>`:''}</div>`}
-    <div class="field"><label for="earea">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="earea" class="input" ${BIL?'translate="no"':''}>${pickFirst(S.places, CUR).map(p=>`<option value="${h(p.name)}" ${!other&&t.area===p.name?'selected':''}>${h(p.name)}</option>`).join('')}<option value="${OTHER_AREA}" ${other?'selected':''}>${biT('기타 (직접 적기)','Other (type it in)')}</option></select>
+    <div class="field"><label for="earea">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="earea" class="input" ${BIL?'translate="no"':''}>${spotOpts(S.places, CUR, p=>`<option value="${h(p.name)}" ${!other&&t.area===p.name?'selected':''}>${h(p.name)}</option>`)}<option value="${OTHER_AREA}" ${other?'selected':''}>${biT('기타 (직접 적기)','Other (type it in)')}</option></select>
       ${other?`<input id="eareatxt" class="input" maxlength="30" style="margin-top:8px" value="${h(t.area)}" placeholder="${h(CUR.areaPh||'예: 내수전 약수터')}" aria-label="어디인가요?">`:''}</div>
     ${vWhen(t.when, r.lat, r.lng)}
     <div class="field"><span class="label" style="font-weight:600">${biIn('날씨','Weather')}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(x=>`<button type="button" class="chip" data-ewx="${h(x)}" aria-pressed="${t.wx===x}">${biIn(h(x), EN.wx[x]||'')}</button>`).join('')}</div></div>`;
@@ -5087,7 +5133,7 @@ function vDraft(){
     foot=`<button class="btn main block" id="next" ${(d.chip||d.noMatch)?'':'disabled'}>${btnL('다음','Next →')}</button>`;
   } else if(k==='where'){
     autoArea(d);
-    const opts=pickFirst(S.places, CUR).map(p=>`<option value="${h(p.name)}" ${d.area===p.name?'selected':''}>${h(p.name)}</option>`).join('');
+    const opts=spotOpts(S.places, CUR, p=>`<option value="${h(p.name)}" ${d.area===p.name?'selected':''}>${h(p.name)}</option>`);
     const other=areaIsOther(d);
     /* 찍은 때: 사진에 담긴 시각이 있으면 그대로(손으로 고친 값은 지킨다), 없으면 묻는다 */
     if(CUR.conditions && !isMemory(d)){ const w=d.when, iso=(d.p1&&d.p1.exif.taken)||(d.p2&&d.p2.exif.taken);
