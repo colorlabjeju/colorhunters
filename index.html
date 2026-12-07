@@ -1472,6 +1472,7 @@ const ED = {
        spotAt: editions.places에 좌표가 없는 장소만 이름으로 맞춘다 */
     /* 소개 페이지 머리: 왼쪽 그림(heroPos = 좁은 화면에서 잘릴 때 보일 자리)과 오른쪽 «소개» 칸 색 */
     heroImg:'img/camellia-hero.webp', heroPos:'33% 50%', aboutColor:'#F73C5F',
+    shortUrl:'colorhunters.app/camellia',   /* 밖으로 나가는 주소(공유·인쇄물): /camellia/index.html이 #/about/camellia로 보낸다. 예전 주소도 그대로 작동 */
     colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[33.38,126.55], zoom:10, wide:[[33.1,125.9],[35.6,129.6]]},
     /* 색 지도 바탕: 'watercolor'면 멀리 볼 때(줌 12 미만) 수채화 그림, 가까이·전체 지역은 실제 지도. mapBaseFade = 그림 위 흰 덧칠(0~0.2).
@@ -6240,7 +6241,7 @@ async function cardDraw(cv, per){
   if(zero.length){ x.fillStyle = '#5E6250'; f(500, 32); x.fillText('아직 기록이 없는 곳', 80, zeroY-52); x.fillStyle = '#242A26'; f(700, 38); x.fillText(zero.join(' · '), 80, zeroY); }
   if(asks.length){ x.fillStyle = '#242A26'; f(600, 34); x.fillText('이야기를 기다려요: '+asks.join(' · '), 80, askY, W-160); }
   x.fillStyle = '#242A26'; x.fillRect(80, 1252, W-160, 2);
-  x.fillStyle = '#5E6250'; f(500, 28); x.fillText(`colorhunters.app/#/about/${cfg.about||cfg.slug} · 컬러랩제주`, 80, 1300);
+  x.fillStyle = '#5E6250'; f(500, 28); x.fillText(`${cfg.shortUrl || 'colorhunters.app/#/about/'+(cfg.about||cfg.slug)} · 컬러랩제주`, 80, 1300);   /* 짧은 주소가 있는 미션(shortUrl)은 그 주소로 */
 }
 function cardSheet(){
   const A = S.adm, d = document.createElement('div'); d.className = 'sheet'; let per = 'this';
