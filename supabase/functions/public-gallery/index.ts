@@ -18,6 +18,14 @@ const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 �
 //  · 숨김 = 운영진이 review_reasons에 «숨김»을 넣은 기록. 올린 사람이 고쳐 다시 내 상태가 바뀌어도 사유가 남아 있는 동안은 계속 빠진다.
 //  · 올린 사람이 스스로 내리는 것은 공개 동의(share)를 끄는 것.
 const OPEN_EDITIONS = new Set(["camellia"]);
+// 어디서든 기록하는 미션: 숫자 줄의 «장소»를 참여 장소 밖 기록까지 반경 500m 단위로 센다
+const ANYWHERE_EDITIONS = new Set(["camellia"]);
+const PLACE_M = 500;
+const distM = (la1: number, ln1: number, la2: number, ln2: number) => {
+  const R = 6371000, rad = Math.PI / 180, dLa = (la2 - la1) * rad, dLn = (ln2 - ln1) * rad;
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+};
 const HIDE_REASON = "숨김";
 const openScope = (q: any) => q.eq("share", true).in("status", ["approved", "pending", "held"]).not("review_reasons", "cs", `{${HIDE_REASON}}`);
 
@@ -239,25 +247,41 @@ Deno.serve(async (req: Request) => {
     return group ? q.in("status", ["pending", "held", "approved"]) : q.eq("status", "approved").eq("public_pick", true);
   };
   // 전체 건수와 분류별 건수 — 분류 칩에 쓴다 (사진 서명 없이 분류 칸만 읽는다)
-  const { data: cats, error: cErr } = await scoped(sb.from("records").select("category,author,place_id,status,cs:colors->colors")).limit(5000);
+  const { data: cats, error: cErr } = await scoped(sb.from("records").select("category,author,place_id,status,lat,lng,cs:colors->colors")).limit(5000);
   if (cErr) return json({ error: "load failed" }, 500);
   const counts: Record<string, number> = {};
   (cats ?? []).forEach((c: any) => { counts[c.category] = (counts[c.category] ?? 0) + 1; });
   const total = (cats ?? []).length;
   // 소개 페이지의 숫자 줄 — 위와 같은 범위(보는 사람에게 보이는 기록)에서만 센다. 사람·장소는 «몇»인지만 내보낸다.
   //  · colors: 기록에 남은 색의 수(기록마다 내가 본 색 + 강조색 등, 최대 3) · places: 기록이 있는 참여 장소 수 · verified: 인정된 기록 수
+  //  · 어디서든 기록하는 미션(ANYWHERE_EDITIONS)의 places: 참여 장소가 아닌 곳의 기록도 센다 — 위치가 있는 기록을 반경 500m 단위로 묶어 한 곳으로.
+  //    참여 장소에서 500m 안이면 그 장소로 치고, 아니면 먼저 나온 기록을 중심으로 500m 안의 기록을 한 곳으로 묶는다. 위치도 참여 장소도 없는 기록은 세지 않는다. 좌표는 내보내지 않는다.
   //  · hunters: 공개 미션은 참여(별칭)한 사람 수, 참여 목록이 없는 미션은 보이는 기록을 올린 사람 수
   const place_counts: Record<string, number> = {};
+  const anywhere = ANYWHERE_EDITIONS.has(edition);
+  const isNum = (v: unknown) => typeof v === "number" && isFinite(v);
+  let spots: { id: string; lat: number; lng: number }[] = [];
+  if (anywhere) {
+    const { data: edp } = await sb.from("editions").select("places").eq("slug", edition).maybeSingle();
+    spots = (Array.isArray(edp?.places) ? edp!.places : []).filter((p: any) => p?.id && isNum(p.lat) && isNum(p.lng));
+  }
+  const nearHit = new Set<string>();
+  const others: [number, number][] = [];   // 참여 장소 밖 기록 묶음의 중심(먼저 나온 기록의 좌표)
   const who = new Set<string>();
   let nColors = 0, verified = 0;
   (cats ?? []).forEach((c: any) => {
     if (c.place_id) place_counts[c.place_id] = (place_counts[c.place_id] ?? 0) + 1;
+    else if (anywhere && isNum(c.lat) && isNum(c.lng)) {
+      const near = spots.find((p) => distM(p.lat, p.lng, c.lat, c.lng) <= PLACE_M);
+      if (near) nearHit.add(near.id);   // 장소별 건수(place_counts)는 바꾸지 않는다 — 숫자 줄의 «장소»에만 쓴다
+      else if (!others.some((o) => distM(o[0], o[1], c.lat, c.lng) <= PLACE_M)) others.push([c.lat, c.lng]);
+    }
     if (c.author) who.add(c.author);
     if (c.status === "approved") verified++;
     if (Array.isArray(c.cs)) nColors += c.cs.filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 3).length;
   });
   const { count: joined } = await sb.from("participations").select("user_id", { count: "exact", head: true }).eq("edition", edition);
-  const stats = { records: total, colors: nColors, hunters: joined || who.size, places: Object.keys(place_counts).length, verified };
+  const stats = { records: total, colors: nColors, hunters: joined || who.size, places: new Set([...Object.keys(place_counts), ...nearHit]).size + others.length, verified };
 
   let q = scoped(sb
     .from("records")
