@@ -374,6 +374,7 @@ body.recp #view{display:none}
 .rp-wrap img{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;pointer-events:none}
 .rp-roi{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:2px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .rp-roi::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.cd-frame{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#EFEAE0}.cd-frame svg{height:86%;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
 .rp-lens.fgl{width:110px;height:110px;margin:-55px 0 0 -55px}
 .rp-lens.fgl::before,.rp-lens.fgl::after{content:"";position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
 .rp-lens.fgl::before{width:22px;height:2px;margin:-1px 0 0 -11px}.rp-lens.fgl::after{width:2px;height:22px;margin:-11px 0 0 -1px}
@@ -1420,6 +1421,20 @@ const CAM_CATS = [
 ];
 const CAM_REASONS = ['키링이 안 보이거나 작음','키링과 대상의 빛이 다름','흔들리거나 흐린 사진','고른 칸이 사진과 많이 다름','필터·보정이 들어간 사진','장소가 맞지 않음','사람 얼굴이 크게 나옴'];
 const CAM_CONSENT = 'cm-2026-11';
+/* 안동 한옥의 색: 분류(저장 값은 한국어, 영어는 EN.cats) · 색 잣대 이름 · 검수 사유(동백 사유에서 «키링»만 «관찰 프레임»으로) */
+const AND_TOOL = {ko:'관찰 프레임', en:'Observation Frame'};
+const AND_CATS = [
+  {v:'지붕·기와', ex:'기와, 처마, 서까래'},
+  {v:'나무(기둥·마루·문)', ex:'기둥, 마루, 대문, 나뭇결'},
+  {v:'벽·담장', ex:'흙벽, 회벽, 돌담'},
+  {v:'창호', ex:'창호지, 문살'},
+  {v:'단청·문양', ex:'단청, 장석, 무늬'},
+  {v:'돌(기단·주춧돌)', ex:'기단, 주춧돌, 디딤돌'},
+  {v:'마당·나무·꽃', ex:'마당과 뜰의 나무·꽃'},
+  {v:'생활·공예', ex:'생활 도구, 공예품'},
+  {v:'기타', ex:'그 밖에 눈에 들어온 색'}
+];
+const AND_REASONS = CAM_REASONS.map(t=>t.replace('키링이','관찰 프레임이').replace('키링과','관찰 프레임과'));
 
 const STATUS = {pending:['확인 중',''], approved:['인정','ok'], held:['보완 요청','warn'], rejected:['반려','bad']};
 /* 같은 대상이라도 때(계절·날·말리기 전후)나 자리가 다르면 각각 한 건 — 같은 날 같은 자리에서 두 번 올린 것만 중복으로 본다 */
@@ -1533,11 +1548,40 @@ const ED = {
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'꽃잎, 꽃술, 떨어진 꽃처럼 찍은 부분이나 그날의 느낌을 적어 주세요 / e.g. petals, stamens, a fallen flower, or how it felt',
     adminRecolor:true,   /* 검수 상세에서 관리자가 대표색·구성 색을 고치고 빛을 맞춘다(openRecolor). 다른 미션의 검수 화면은 그대로 */
+    arHue:true,   /* 색 고치기에서 «동백색 범위 밖» 표시와 노란색 물음(꽃술)을 쓴다 — 동백만 */
     tapMode:'swatch-lock',   /* ① 화면: 칸(스와치)은 한 번 고르면 고정, 그 뒤 탭은 대상만 옮긴다(vP1Lock). 다른 미션은 이 값이 없으면 예전 그대로 */
     askCategory:false, defaultCat:'꽃',   /* 기록하기에서 «무엇을 기록하나요?»를 묻지 않고 분류를 '꽃'으로 저장한다. 분류 칩·목록·카드의 분류 글도 숨긴다(예전 기록의 다른 분류는 상세에서만) */
     homeTitle:'님의 동백 기록', homeNote:'참여 장소마다 한 건 이상 남기면 스탬프가 찍혀요. 같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
     foot:'문의: 컬러랩제주 · colorhunting.org', reasons:CAM_REASONS, about:'camellia',
-    joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'}
+    joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'},
+  /* 안동 한옥의 색 — 동백과 같은 틀(누구나·별칭·올리면 바로 공개·한영 병기)에서 나우다·스탬프·꽃 관련을 뺐다. 기간 없이 상시(ongoing).
+     색 잣대는 «관찰 프레임» 하나(keyring 저장 값 '컬러프레임') — ① 화면은 frame-gray(fgOn). 측색 도구 표(tool)는 쓰지 않는다(colors.ref.tool = 'frame').
+     startDefault:'ring' — 기록하기 첫 화면의 기본이 «관찰 프레임과 함께». 장소: 수졸당·도산서원(editions.places), 수졸당 좌표는 주소를 받으면 spotAt에 */
+  andong:{slug:'andong', base:'m/andong/', mode:'public', name:'안동 한옥의 색', cats:AND_CATS, rings:[], center:[36.62,128.78], zoom:11, consentVer:'andong-1',
+    keyring:'컬러프레임', toolName:AND_TOOL, ringFixed:true, chips:false, taps:true, conditions:true, stamps:false, bilingual:true, aboutB:true,
+    titleEn:'Colors of Andong Hanok', whereKo:'안동 한옥', whereEn:'Hanok in Andong', joinTitleEn:'What color is the hanok today?', homeTitleEn:'Your hanok records',
+    heroKicker:'COLOR HUNTING', heroTitle:'한옥의 색을 찾아라', heroTitleEn:'Find the colors of Hanok',
+    heroSteps:[['📷','프레임과 함께 찍기','Shoot with the frame'],['🎨','색 맞추기','Match the color'],['📍','기록하기','Record it']],
+    introKo:'기와, 나무, 흙벽, 창호지, 단청. 관찰 프레임을 대고 한옥의 색을 찍어, 그 색에 나만의 이름을 붙여 보세요. 우리가 찾은 색이 모여 안동 한옥의 색 지도가 됩니다.',
+    introEn:'Roof tiles, timber, earthen walls, paper windows, dancheong. Photograph the colors of hanok with the observation frame and give each one a name of your own. Together they become a color map of Andong hanok.',
+    ongoing:true, question:'한옥은 어떤 색으로 지어졌을까요?', questionEn:'What colors is hanok built in?',
+    detail:true, blocks:'andong', anywhere:true, startChoice:true, startDefault:'ring', bloom:false, nearSpot:false,
+    startPhoto:'사진만 — 한옥 사진 한 장으로 기록해요',
+    whereNote:['참여 장소가 아니어도 괜찮아요. 수졸당·도산서원에서 찍었다면 그 장소를, 아니면 «다른 곳»을 골라 주세요.','Anywhere is fine. Choose the spot if you were at one, or “Somewhere else”.',
+      '사람이 사는 집은 길에서 보이는 곳만 찍어 주세요','Only photograph what’s visible from the street'],
+    offTopic:'한옥과 관계없음', weekTitle:['이번 주 한옥색','This week’s hanok colors'], gatherTitle:'한옥 모아 보기',
+    heroImg:'img/tradition.jpg', aboutColor:'#4A3B2E', shortUrl:'colorhunters.app/andong',
+    colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
+    mapView:{center:[36.62,128.78], zoom:11},
+    mapLegend:['색 = 그곳에서 찍힌 한옥의 색','Color = hanok color recorded there'],
+    spotAt:{'도산서원':[36.7276,128.8456]},
+    noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 하회마을 골목, 봉정사 대웅전',
+    placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 수졸당 처마 그늘',
+    usage:false, storyPh:'찍은 부분(처마·기둥·창호…)과 그날의 느낌 / e.g. eaves, pillar, window paper, and how it felt',
+    adminRecolor:true, askCategory:true,
+    homeTitle:'님의 한옥 기록', homeNote:'같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
+    foot:'문의: 컬러랩제주 · colorhunting.org', reasons:AND_REASONS, about:'andong',
+    joinTitle:'오늘 한옥은 무슨 색인가요?', nickPh:'예: 한옥 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「안동 한옥의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'}
 };
 let CUR = ED.ulleung;
 
@@ -1565,7 +1609,7 @@ const spotOpts = (list, ed, fn) => spotGroups(list, ed).map(([g,ps])=>g ? `<optg
 /* 영어 문구 — 혜택 문구는 나우다 포인트·응모 대상이 외국인에게도 해당되는지 확인 전이라 한 줄로만 둔다(바꿀 때 여기만) */
 const EN = {
   reward:'Rewards are for nowda members. See details at the venue.',
-  cats:{'꽃':'Flower','잎':'Leaf','열매':'Fruit','나무·껍질':'Tree & Bark','흙·돌':'Soil & Stone','바다·물':'Sea & Water','하늘':'Sky','건축':'Architecture','음식':'Food','기타':'Other'},
+  cats:{'지붕·기와':'Roof & Tiles','나무(기둥·마루·문)':'Timber','벽·담장':'Walls & Fences','창호':'Windows & Doors','단청·문양':'Dancheong & Patterns','돌(기단·주춧돌)':'Stone','마당·나무·꽃':'Yard & Garden','생활·공예':'Daily Objects & Crafts','꽃':'Flower','잎':'Leaf','열매':'Fruit','나무·껍질':'Tree & Bark','흙·돌':'Soil & Stone','바다·물':'Sea & Water','하늘':'Sky','건축':'Architecture','음식':'Food','기타':'Other'},
   wx:{'맑음':'Sunny','구름 조금':'Partly cloudy','흐림':'Cloudy','비·눈':'Rain / Snow','안개':'Fog'},
   status:{pending:'In review', approved:'Verified', held:'Fix requested', rejected:'Declined'}
 };
@@ -2927,14 +2971,15 @@ const LANDING = [
    desc:'걸으며 만나는 제주 바다의 푸른 색을 모아요.',
    text:'제주 해안을 걸으며 오늘의 바다색을 기록합니다. 별칭만 정하면 누구나, 언제든 참여하는 상시 미션입니다. 제주블루스 키링이 있으면 색을 숫자로까지 남길 수 있어요.',
    sw:[['#173E5A',3],['#1F5F82',3],['#2F86A6',3],['#6FB3C8',2],['#A9D3DC',2],['#D8ECEF',2],['#4A5A55',2]]},
-  {key:'tradition', color:'', badge:'', meta:'준비 중', card:'오래된 집과 공예에 남은 색을 찾아 나섭니다.', title:'한국의 전통색', tag:'아카이브 프로젝트 · 준비 중', sub:'한옥 컬러헌팅', state:'준비 중', tone:'',
-   desc:'한옥과 옛 공간에 깃든 우리 색을 찾아요.',
-   text:'기와, 나무, 흙벽, 창호지, 단청. 한옥과 전통 공간을 천천히 걸으며 오래된 색을 찾아 기록합니다. 안동 수졸당에서 시작합니다.',
+  /* 안동 한옥의 색 — 예전 «한국의 전통색»(준비 중) 자리. 사진 파일은 img/tradition.jpg 그대로 */
+  {key:'andong', color:'#4A3B2E', badge:'진행 중', meta:'누구나 · 상시 · 관찰 프레임', card:'한옥과 전통건축에서 찾는 색', title:'안동 한옥의 색', tag:'상시 미션 · 누구나 참여', sub:'한옥 컬러헌팅', state:'참여 중', tone:'ok',
+   desc:'한옥과 전통건축에서 찾는 색',
+   text:'기와, 나무, 흙벽, 창호지, 단청. 관찰 프레임을 대고 한옥의 색을 찍어, 그 색에 나만의 이름을 붙여 보세요. 별칭만 정하면 누구나 참여할 수 있어요.',
    sw:[['#2C2B29',2],['#5B4A3A',3],['#8C6A4A',3],['#C7A27A',2],['#ECE4D3',3],['#B23A2E',2],['#1F5A7A',2],['#D9A62E',1]]}
 ];
 // 사진이 생기면 img/프로젝트키.jpg 로 넣고 여기에 경로를 적는다. 없으면 색띠 이미지를 보여 준다.
 /* 임시 사진(위키미디어 공용, 2026-11-23). 대표 사진이 오면 같은 파일 이름으로 바꾸고 LAND_CREDIT에서 해당 줄을 지운다. */
-const LANDING_IMG = {camellia:'img/camellia.jpg', ulleung:'img/ulleung.jpg', jejublues:'img/jejublues.jpg', tradition:'img/tradition.jpg'};
+const LANDING_IMG = {camellia:'img/camellia.jpg', ulleung:'img/ulleung.jpg', jejublues:'img/jejublues.jpg', andong:'img/tradition.jpg'};
 const LAND_CREDIT = '사진: 울릉 — Korea.net/KOCIS(CC BY-SA 2.0) · 제주 바다 — lumoplank(CC0) · 안동 — Robert(CC BY 3.0), 위키미디어 공용';
 /* 협력 기관 특별 미션 — 사진 위에 기관 로고를 올린다. (동백 = 제주관광공사 나우다) */
 const LAND_PARTNER = {camellia:{name:'나우다', cap:'제주관광공사 × 컬러헌터스', badge:'특별 미션'}};
@@ -2948,12 +2993,12 @@ function projImage(x){
 }
 /* 랜딩 (시안 2026-11-23) — 표지 · 지금 열린 미션 · 나만의 컬러저널 · 지도로 만나는 컬러아카이브 · 제주의 색 · 컬러헌터가 된다는 것 · 바닥.
    지어낸 숫자·없는 글은 넣지 않는다: 기록 건수는 공개 기록이 쌓이면, «이달의 색» 읽을거리는 글이 생기면 추가. 사진은 LANDING_IMG에 경로를 적으면 카드에 들어간다. */
-const LAND_ORDER = ['camellia','ulleung','jejublues','tradition'];
+const LAND_ORDER = ['camellia','andong','ulleung','jejublues'];
 const LAND_CARD = {
   camellia:{badge:'진행중', d:'제주관광공사 나우다와 함께 찾는 겨울 동백색', acc:'누구나 참여', icon:'user'},
   ulleung:{badge:'진행중', d:'울릉의 자연과 삶이 만든 고유한 색', acc:'참여 코드', note:'(주민 전용)', icon:'lock'},
   jejublues:{badge:'진행중', d:'제주의 바다를 걸으며 기록하는 색', acc:'누구나 참여', icon:'user'},
-  tradition:{badge:'곧 열림', soon:true, d:'안동의 전통과 일상에서 발견하는 색', acc:'오픈 예정', icon:'cal'}
+  andong:{badge:'진행중', d:'한옥과 전통건축에서 찾는 색', acc:'누구나 참여', icon:'user'}
 };
 const LAND_ICON = {
   user:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.7 3.6-5.2 7-5.2s6.100 1.500 7 5.200"/></svg>',
@@ -2975,7 +3020,7 @@ const LAND_SPOTS = [
   {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung'},
   {n:'태백', s:'(곧 열림)', at:[37.164,128.986], up:true},
   {n:'홍성', s:'(곧 열림)', at:[36.601,126.661]},
-  {n:'안동', s:'(곧 열림)', at:[36.568,128.729]},
+  {n:'안동', s:'기록 진행 중', at:[36.568,128.729], live:true, editions:['andong'], to:'andong'},
   {n:'덕유산', s:'(곧 열림)', at:[35.86,127.746]}
 ];
 /* korea-map.svg 와 같은 투영(메르카토르, 경도 124.4–132.1 · 위도 32.95–38.75) */
@@ -3047,7 +3092,7 @@ function vNoInvite(){
       <p class="note">확인을 거친 기록은 각 미션의 «모인 기록»에 차례로 쌓입니다.</p>
     </div>
     <div class="L-mapbox">
-      <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도. 곧 열리는 지역: 태백, 홍성, 안동, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
+      <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도, 안동. 곧 열리는 지역: 태백, 홍성, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
         return p.to ? `<a class="${cls}" data-spot="${i}" href="#/about/${h(p.to)}" style="${landSpotPos(p.at)}">${inner}</a>` : `<span class="${cls}" style="${landSpotPos(p.at)}">${inner}</span>`; }).join('')}</div></div>
       <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 공개된 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
       <div id="lrecent" hidden><p class="xs" style="margin:0 0 6px;color:var(--e-ink2)">최근 모인 색</p><div class="cband" style="height:14px"></div></div>
@@ -3238,12 +3283,20 @@ function aboutInner(key, eds){
     <div class="card stack" style="gap:6px"><p class="h3"${T('Partners')}>함께하는 곳</p><p class="small" translate="no">${h(e.partner||'나우다 × 카멜리아힐')} · 컬러랩제주</p>
       <p class="small muted">올린 기록은 바로 이 페이지와 지도에 공개됩니다. 미션과 맞지 않는 기록은 컬러랩제주가 내릴 수 있어요.${enLine('Records are public on this page and the map right away. ColorLab Jeju may take down records that don’t fit the mission.')}</p></div>`;
   }
-  if(key==='tradition') return `
-    <div class="card stack" style="gap:10px"><p class="h3">무엇을 찾나요</p>
-      <dl><dt>지붕</dt><dd>기와, 처마, 서까래</dd><dt>벽과 문</dt><dd>흙벽, 회벽, 창호지, 문살</dd><dt>나무</dt><dd>기둥, 마루, 오래된 나뭇결</dd><dt>장식</dt><dd>단청, 장석, 생활 도구</dd></dl></div>
-    ${STEPS}
-    <div class="card stack" style="gap:6px"><p class="h3">시작하는 곳</p><p class="small">안동 수졸당에서 시작해 한옥이 있는 지역으로 넓혀 갑니다.</p></div>
-    <div class="notice">곧 열려요. 한옥 컬러헌팅 프로그램과 함께 시작합니다.</div>`;
+  if(key==='andong'){
+    const e = eds.andong || {}, A = ED.andong, places = (e.places||[]).map(p=>p && p.name).filter(Boolean), T = en => BIL ? ` data-en="${en}"` : '';
+    return `
+    <div class="card stack" style="gap:10px"><p class="h3"${T('Mission')}>미션</p>
+      <dl><dt>${bi('질문','Question')}</dt><dd>${h(e.question||A.question)}${enLine(h(A.questionEn))}</dd>
+      <dt>${bi('기간','Dates')}</dt><dd>상시 진행${enLine('Ongoing')}</dd>
+      <dt>${bi('준비물','What to bring')}</dt><dd>${tnH(A)}${enLine(tnEnH(A))}<span class="small muted">없어도 사진만으로 참여할 수 있어요${enLine('Optional. You can join with photos only.')}</span></dd>
+      <dt>${bi('장소','Where')}</dt><dd>안동의 한옥 어디서든${enLine('Any hanok in Andong')}${places.length?`<span class="small muted">시작하는 곳${BIL?' / Starting at':''}: <span translate="no">${places.map(h).join(' · ')}</span></span>`:''}</dd>
+      <dt>${bi('참여','Who can join')}</dt><dd>별칭만 정하면 누구나 (회원가입 없음)${enLine('Anyone. Just pick a nickname, no sign-up.')}</dd></dl></div>
+    <div class="card stack" style="gap:10px"><p class="h3"${T('What to record')}>기록하는 것</p>
+      ${AND_CATS.map(c=>`<div><b>${catL(c.v)}</b> <span class="small muted">— ${h(c.ex)}</span></div>`).join('')}</div>
+    <div class="card stack" style="gap:6px"><p class="h3"${T('Good to know')}>알아 두기</p>
+      <p class="small muted">올린 기록은 바로 이 페이지와 지도에 공개됩니다. 미션과 맞지 않는 기록은 컬러랩제주가 내릴 수 있어요.${enLine('Records are public on this page and the map right away. ColorLab Jeju may take down records that don’t fit the mission.')}</p></div>`;
+  }
   return `
     <div class="card stack" style="gap:10px"><p class="h3">미션</p>
       <dl><dt>질문</dt><dd>오늘, 이 바다는 무슨 색인가요?</dd><dt>장소</dt><dd>제주 해안 어디서나</dd><dt>준비물</dt><dd>휴대폰<br><span class="small muted">제주블루스 키링이 있으면 더 좋아요 — 뚜띠콜로리·컬러헌팅 프로그램에서 받을 수 있어요</span></dd><dt>기간</dt><dd>상시</dd><dt>참여</dt><dd>별칭만 정하면 누구나 (회원가입 없음)</dd></dl></div>
@@ -3264,11 +3317,12 @@ function foldCards(html, shut){
 const GAL_PAGE = 24;
 /* 주소: about/<미션>[/intro|records|mine]. 탭이 없으면 로그인한 주민(참여자)은 «모인 기록», 그 밖에는 «소개» */
 async function vAbout(path){
-  const [key, t0] = path.split('/');
+  let [key, t0] = path.split('/');
+  if(key==='tradition'){ location.replace('#/about/andong'+(t0?'/'+t0:'')); return ''; }   /* 예전 «한국의 전통색» 주소 → 안동 한옥의 색 */
   const x = LANDING.find(l=>l.key===key); if(!x) return vNoInvite();
   const ed = ED[key], member = canSeeMine(key), mineHref = ed ? '#/'+ed.base+'mine' : '';
   if(t0==='mine' && member){ location.replace(mineHref); return ''; }
-  const eds = (key==='camellia') ? await loadAllEditions().catch(()=>({})) : {};
+  const eds = (key==='camellia' || key==='andong') ? await loadAllEditions().catch(()=>({})) : {};
   const inner = aboutInner(key, eds);
   const tab = (t0==='records' || t0==='intro') ? t0 : (member ? 'records' : 'intro');
   if(ed && ed.aboutB) return vAboutB(key, x, ed, eds, member, mineHref, t0, inner);
@@ -3324,6 +3378,27 @@ function fromNowda(){
   try{ if(on) sessionStorage.setItem('ch_from','nowda'); else on = sessionStorage.getItem('ch_from')==='nowda'; }catch(e){}
   return on;
 }
+/* ===== 안동 상세 안내 세 칸 (ED.andong.blocks) — A 한옥의 색 · B 관찰 프레임으로 맞추는 법 · C 시작하는 곳. 동백 세 칸(.cd)의 틀을 그대로 쓴다. 협력 기관 이름·로고는 넣지 않는다 */
+function andBlocks(){
+  const en = t => `<span class="en">${t}</span>`;
+  const st = (n, pic, t, tEn, ko, e) => `<li><div class="cd-pic">${pic}</div><p class="cd-st"><span>${n}</span>${t}${en(tEn)}</p><p class="cd-sd">${ko}${en(e)}</p></li>`;
+  const A = `<section class="cd cd-a" aria-labelledby="cda-h"><div class="cd-two">
+      <div class="cd-txt"><h2 id="cda-h">한옥의 색${en('Colors of Hanok')}</h2>
+        <p>한옥은 나무·흙·돌·종이처럼 가까운 재료로 짓습니다. 재료가 가진 색과 세월이 만든 색이 함께 남아 있습니다.${en('Hanok are built from nearby materials — wood, earth, stone and paper. Their own colors and the colors of time remain together.')}</p></div>
+    </div></section>`;
+  const B = `<section class="cd cd-b" aria-labelledby="cdb-h">
+    <div class="cd-txt"><h2 id="cdb-h">${nt('관찰 프레임')}으로 맞추는 법${en('How to match with the Observation Frame')}</h2></div>
+    <ol class="cd-steps">
+      ${st('01', `<span class="cd-frame">${frameGraySVG()}</span>`, '흰 면 짚기', 'Tap the white area', '프레임의 흰 면을 누르면 그날 빛의 색과 밝기를 맞춰요', 'Tap the white area to match the light and brightness')}
+      ${st('02', `<span class="cd-frame win">${frameGraySVG()}</span>`, '창 안의 대상 짚기', 'Tap the target', '창 안에 보이는 대상을 눌러 색을 읽어요', 'Tap what you see through the window')}
+      ${st('03', `<span class="cd-frame strip">${frameGraySVG()}</span>`, '회색 띠 두 칸 (선택)', 'Gray strip (optional)', '맨 아래 회색 띠의 가장 왼쪽 칸과 검정 칸을 누르면 밝기를 더 정확히 맞춰요', 'Tap the leftmost and the black cell for a finer brightness match')}
+    </ol></section>`;
+  const C = `<section class="cd cd-a" aria-labelledby="cdc-h"><div class="cd-two">
+      <div class="cd-txt"><h2 id="cdc-h">시작하는 곳${en('Where it starts')}</h2>
+        <p>안동 수졸당과 도산서원에서 시작해 한옥이 있는 곳으로 넓혀 갑니다.${en('Starting at Sujoldang and Dosan Seowon in Andong, then on to other hanok.')}</p></div>
+    </div></section>`;
+  return {A, B, C};
+}
 function camBlocks(){
   const M = NOWDA_MISSION, en = t => `<span class="en">${t}</span>`, two = ([ko, e]) => `${h(ko)}${en(h(e))}`;
   const A = `<section class="cd cd-a" aria-labelledby="cda-h">
@@ -3365,11 +3440,12 @@ function camBlocks(){
    미션 색은 «소개» 칸 한 곳에만 쓴다. 지금은 ED.camellia.aboutB만 켜 둔다 */
 function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   if(ed.galSource==='member') return vAboutU(key, x, ed, member, mineHref, t0, inner);   /* 울릉: 같은 틀, 갤러리 자료와 이야기 표시만 다르다 */
-  const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
+  /* 기간 없이 상시인 미션(ED.*.ongoing): 기간 자리에 «상시 진행 · Ongoing»만 — 끝나는 날·남은 날을 계산하지 않는다 */
+  const e = eds[key] || {}, period = ed.ongoing ? '상시 진행' : (e.period || ''), pen = ed.ongoing ? 'Ongoing' : periodEn(period);
   const mineN = (member && ed.slug===CUR.slug) ? S.records.length : null;
   const cmode = cmapMode(key), W = !!ed.galleryWide;
   /* 순서: 머리 → 모인 기록(숫자 줄) → 최근 기록 → 지도·모아 보기 → 상세 안내 세 칸(A → B → C) → 모든 기록. 나우다 QR(?from=nowda)로 오면 C만 머리 바로 아래로 */
-  const cb = ed.detail ? camBlocks() : null, nowda = !!cb && fromNowda();
+  const cb = ed.detail ? (ed.blocks==='andong' ? andBlocks() : camBlocks()) : null, nowda = !!cb && ed.blocks!=='andong' && fromNowda();
   const nums = `<div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>`;
   setTimeout(()=>{ fillGallery(key); if(cmode) cmapInit(key); if(t0==='records'){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({block:'start'}); } }, 0);
   const l2ko = [period, ed.whereKo].filter(Boolean).join(' · '), l2en = [pen, ed.whereEn].filter(Boolean).join(' · ');
@@ -3379,13 +3455,13 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
       ${ed.heroTitle?'':`<div class="abB-cap"><p class="c1"><b translate="no">${h(x.title)}</b>${BIL&&ed.titleEn?`<span translate="no">${h(ed.titleEn)}</span>`:''}</p>
         ${l2ko?`<p class="c2">${h(l2ko)}${BIL&&l2en?`<span>${h(l2en)}</span>`:''}</p>`:''}</div>`}</div>
     <div class="abB-about" style="--mc:${h(ed.aboutColor||x.color||'#242A26')}">
-      ${ed.heroTitle?`<div class="abB-kr"><p class="abB-kick" translate="no"><span class="plogo" role="img" aria-label="nowda"></span><span>X ${h(ed.heroKicker||'')}</span></p><span class="abB-badge" data-ghunters hidden></span></div>
+      ${ed.heroTitle?`<div class="abB-kr"><p class="abB-kick" translate="no">${LAND_PARTNER[key]?`<span class="plogo" role="img" aria-label="nowda"></span><span>X ${h(ed.heroKicker||'')}</span>`:`<span>${h(ed.heroKicker||'')}</span>`}</p><span class="abB-badge" data-ghunters hidden></span></div>
       <h1 class="abB-big">${h(ed.heroTitle)}${BIL&&ed.heroTitleEn?`<span>${h(ed.heroTitleEn)}</span>`:''}</h1>`
       :`<div class="row between" style="gap:10px;align-items:center"><h1 class="abB-h">소개${BIL?' <span>/ About</span>':''}</h1><span class="abB-badge" data-ghunters hidden></span></div>`}
       <p class="abB-ko">${tnW(h(ed.introKo||e.intro||x.text), ed)}</p>
       ${BIL&&ed.introEn?`<p class="abB-en">${tnW(h(ed.introEn), ed)}</p>`:''}
       ${ed.heroSteps?`<ol class="abB-how" aria-label="${h(biT('참여 방법','How it works'))}">${ed.heroSteps.map(([ic,ko,en])=>`<li><span class="ic" aria-hidden="true">${ic}</span><b>${h(ko)}</b>${BIL?`<small>${h(en)}</small>`:''}</li>`).join('')}</ol>`:''}
-      ${ed.heroTitle&&period?`<p class="abB-per">${h(period.replace(/\s*~\s*/,' — '))}</p>`:''}
+      ${ed.heroTitle&&period?`<p class="abB-per">${ed.ongoing?'상시 진행 · Ongoing':h(period.replace(/\s*~\s*/,' — '))}</p>`:''}
       <div class="abB-btns"><button class="btn w" data-rec="${h(key)}">${btnL('＋ 기록하기','＋ Record')}</button><a class="btn" href="#/about/${h(key)}/records" data-toresults>${btnL('모인 기록 보기','View Results')}</a></div>
     </div>
   </div></section>
@@ -3694,7 +3770,7 @@ function cmapHtml(key, mode, period){
       <div class="cmap-tip">${h(biT('지도를 누르면 움직일 수 있어요','Tap the map to move it'))}</div>
       ${mode==='demo'?`<div class="cmap-demo">예시 데이터 / Demo data</div>`:''}
     </div>
-    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`)}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
+    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${cfg.pickup?biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`):biIn('참여 장소','Spots')}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
     <div id="cmgather"></div>
   </section>`;
 }
@@ -3821,13 +3897,13 @@ function cmapBelow(key){
   const col = (ko, en, body) => `<div class="cmg-col"><h3>${ko}${BIL?` <span>/ ${en}</span>`:''}</h3>${body}</div>`;
   const cols = [
     col('기록이 많이 모인 장소', 'Top spots', top.length ? `<ol>${top.map(p=>`<li><span translate="no">${h(p.name)}</span><i>${p.count}</i></li>`).join('')}</ol>` : soon),
-    col('이번 주 동백색', 'This week’s camellias', wk.length ? `<div class="cmg-sw">${wk.map(p=>`<div><i style="background:${h(p.hex)}"></i>${h(p.hex)}</div>`).join('')}</div>` : soon)
+    col((cfg.weekTitle||['이번 주 동백색'])[0], (cfg.weekTitle||[0,'This week’s camellias'])[1], wk.length ? `<div class="cmg-sw">${wk.map(p=>`<div><i style="background:${h(p.hex)}"></i>${h(p.hex)}</div>`).join('')}</div>` : soon)
   ];
   /* 참여자 순위: ED.*.hunterRank를 켰을 때만 — 지금 받은 공개 기록의 별칭으로 센다 */
   if(cfg.hunterRank){ const by={}; ((g && g.list)||[]).forEach(r=>{ if(r.by) by[r.by]=(by[r.by]||0)+1; });
     const hs = Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,3);
     cols.push(col('참여자 순위', 'Top hunters', hs.length ? `<ol>${hs.map(([n,c])=>`<li><span translate="no">${h(n)}</span><i>${c}</i></li>`).join('')}</ol>` : soon)); }
-  ga.innerHTML = `<div class="cmg"><p>동백 모아 보기${BIL?' <span>/ Highlights</span>':''}</p><div class="cmg-cols" style="--n:${cols.length}">${cols.join('')}</div></div>`;
+  ga.innerHTML = `<div class="cmg"><p>${h(cfg.gatherTitle||'동백 모아 보기')}${BIL?' <span>/ Highlights</span>':''}</p><div class="cmg-cols" style="--n:${cols.length}">${cols.join('')}</div></div>`;
 }
 document.addEventListener('click', e=>{
   const sec = document.querySelector('[data-cmap]');
@@ -3849,8 +3925,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('#aboutback')) go(''
   /* «View Results»: 같은 주소에 있을 때도 기록 줄로 내려간다 */
   if(e.target.closest('[data-toresults]')){ const el=document.querySelector('#abw:not([hidden])')||document.querySelector('.abB-nums'); if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); } } });
 const REC_NOTE = {
-  ulleung:['울릉색채수집 프로젝트는 색채수집단이 기록해요','울릉 색채수집단으로 함께하는 주민·조사단이 아이디로 로그인해 기록합니다. 참여 문의는 컬러랩제주로 연락해 주세요.'],
-  tradition:['곧 열려요','한옥 컬러헌팅 프로그램과 함께 기록을 시작합니다.']
+  ulleung:['울릉색채수집 프로젝트는 색채수집단이 기록해요','울릉 색채수집단으로 함께하는 주민·조사단이 아이디로 로그인해 기록합니다. 참여 문의는 컬러랩제주로 연락해 주세요.']
 };
 function infoSheet(title, body){
   const d=document.createElement('div'); d.className='sheet';
@@ -3863,7 +3938,7 @@ document.addEventListener('click', e=>{
   const b=e.target.closest('button[data-rec], a[data-rec]'); if(!b) return;
   const key=b.dataset.rec;
   if(!Object.prototype.hasOwnProperty.call(ED, key) && !Object.prototype.hasOwnProperty.call(REC_NOTE, key)) return;
-  if(key==='jejublues' || key==='camellia'){ const e=ED[key]; S.draft=null; location.hash = '#/'+e.base+(S.part[key]?'new':''); return; }
+  if(ED[key] && ED[key].mode==='public'){ const e=ED[key]; S.draft=null; location.hash = '#/'+e.base+(S.part[key]?'new':''); return; }
   if(key==='ulleung' && S.me){
     if(isAnonUser() || (!S.me.consent_at && S.me.role!=='admin')){ go(''); return; }
     S.draft=newDraft(); go('new'); return;
@@ -4067,7 +4142,7 @@ function openRecord(r, opt){
   const rp=d.querySelector('[data-rpt]');
   if(rp){ const done=t=>{ rp.innerHTML=`<p class="small muted" style="margin:0">${t}</p>`; };
     rp.addEventListener('click', async e=>{
-      if(e.target.closest('[data-rptopen]')){ rp.innerHTML=`<p class="small" style="margin:0 0 8px"><b>신고 사유 / Reason</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${REPORT_REASONS.map(x=>`<button type="button" class="chip" data-rreason="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}<button type="button" class="link small" data-rptno>취소 / Cancel</button></div>`; return; }
+      if(e.target.closest('[data-rptopen]')){ rp.innerHTML=`<p class="small" style="margin:0 0 8px"><b>신고 사유 / Reason</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${REPORT_REASONS.map(x=>x[0]==='offtopic' && (ED[REC.cur&&REC.cur.key]||CUR).offTopic ? [x[0], (ED[REC.cur&&REC.cur.key]||CUR).offTopic, x[2]] : x).map(x=>`<button type="button" class="chip" data-rreason="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}<button type="button" class="link small" data-rptno>취소 / Cancel</button></div>`; return; }
       if(e.target.closest('[data-rptno]')){ rp.innerHTML='<button type="button" class="link small" data-rptopen>신고 / Report</button>'; return; }
       const b=e.target.closest('[data-rreason]'); if(!b) return;
       rp.querySelectorAll('button').forEach(x=>x.disabled=true);
@@ -5152,7 +5227,7 @@ function steps(d){ if(CUR.chips) return ['what','p1','p2','chip','where','words'
   return (CUR.startChoice && d.mode==='new') ? ['start'].concat(out) : out; }   /* 동백: 첫 화면에서 «사진만 / 톤파인더와 함께» */
 /* 마지막에 고른 방식을 이 기기에 기억한다 ('photo' | 'ring'). 기본은 사진만 */
 const startKey = () => 'ch_start_'+CUR.slug;
-const startGet = () => { try{ return localStorage.getItem(startKey())==='ring' ? 'ring' : 'photo'; }catch(e){ return 'photo'; } };
+const startGet = () => { const def=CUR.startDefault==='ring' ? 'ring' : 'photo'; try{ const v=localStorage.getItem(startKey()); return (v==='ring' || v==='photo') ? v : def; }catch(e){ return def; } };
 const startSet = v => { try{ localStorage.setItem(startKey(), v); }catch(e){} };
 /* 두 점 사이 거리(m) · 좌표가 있는 참여 장소(ED.*.spotAt이 먼저, 없으면 editions.places의 좌표) · 가장 가까운 장소 */
 function distM(aLat, aLng, bLat, bLng){ const R=6371000, r=Math.PI/180, dLa=(bLat-aLat)*r, dLo=(bLng-aLng)*r;
@@ -5185,8 +5260,8 @@ function vDraft(){
     body=`<h1 class="h2">${bi('어떻게 기록할까요?','How will you record?')}</h1>
       <p class="small muted">${tnH(null,'이','가')} 없어도 기록할 수 있어요${enLine(`No ${tnEnH()}? No problem.`)}</p>
       <div class="stack startpick">
-        <button type="button" class="choice" data-start="photo" aria-pressed="${ph}"><b>Photo only</b><span>사진만 — 동백 사진 한 장으로 기록해요</span></button>
-        <button type="button" class="choice" data-start="ring" aria-pressed="${!ph}"><b translate="no">With ${h(TN()?TN().en:'Keyring')}</b><span>${tnH(null,'과','와')} 함께 — 대고 한 장, 빼고 한 장</span></button>
+        ${(o=>CUR.startDefault==='ring'?o.reverse():o)([`<button type="button" class="choice" data-start="photo" aria-pressed="${ph}"><b>Photo only</b><span>${h(CUR.startPhoto||'사진만 — 동백 사진 한 장으로 기록해요')}</span></button>`,
+        `<button type="button" class="choice" data-start="ring" aria-pressed="${!ph}"><b translate="no">With ${h(TN()?TN().en:'Keyring')}</b><span>${tnH(null,'과','와')} 함께 — 대고 한 장, 빼고 한 장</span></button>`]).join('')}
       </div>`;
     foot=`<button class="btn main block" id="next">${btnL('다음','Next →')}</button>`;
   } else if(k==='what'){
@@ -5265,7 +5340,7 @@ function vDraft(){
       ${noRing(d)&&d.p2?vColorPick(d.p2, 2, d.category):''}
       ${gap!=null && gap>GAP_WARN_MIN?`<div class="notice">두 사진을 찍은 시간이 <b>${Math.round(gap)}분</b> 차이 나요. 빛이 바뀌었을 수 있으니, 가능하면 같은 자리에서 다시 이어서 찍어 주세요.</div>`:''}`;
     if(CUR.taps && d.p2) body=head2+vP2Two(d, gap);
-    if(CUR.ringFixed && noRing(d) && !d.oldP2) body+=`<button type="button" class="link" id="hasring" style="align-self:center;padding:8px">${biT(TN()?`${tnH(null,'이','가')} 있어요`:`${h(CUR.ringName||'키링')}이 있어요`,`I have a ${tnEnH()}`)}</button>`;
+    if(CUR.ringFixed && noRing(d) && !d.oldP2) body+=`<button type="button" class="link" id="hasring" style="align-self:center;padding:8px">${biT(TN()?`${tnH(null,'이','가')} 있어요`:`${h(CUR.ringName||'키링')}이 있어요`,`I have ${/^[aeiou]/i.test(tnEnH())?'an':'a'} ${tnEnH()}`)}</button>`;
     body+=vExtra(d);
     foot = (CUR.chips && !(S.edition&&S.edition.photo2_required))
       ? `<div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="skip">건너뛰기</button><button class="btn main" id="next" ${(d.p2||d.oldP2)?'':'disabled'}>${btnL('다음','Next →')}</button></div>`
@@ -5294,7 +5369,8 @@ function vDraft(){
       ${vWhen(d.when, d.lat, d.lng)}
       <div class="field"><span class="label" style="font-weight:600">${biIn('날씨','Weather')}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(w=>`<button type="button" class="chip" data-wx="${h(w)}" aria-pressed="${d.weather===w}">${biIn(h(w), EN.wx[w]||'')}</button>`).join('')}</div></div>` : '';
     body=`<h1 class="h2">${BIL?bi(conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?', conds?'Where & when':'Where'):conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?'}</h1>
-      ${CUR.anywhere?`<p class="small muted">동백 장소가 아니어도 괜찮아요. 동백 장소에서 찍었다면 그 장소를, 아니면 «${OTHER_NAME}»을 골라 주세요. 동백 장소마다 스탬프가 하나씩 찍혀요.${enLine('Anywhere is fine. Choose the camellia spot if you were at one, or “Somewhere else”. Each camellia spot gives you one stamp.')}</p>
+      ${CUR.whereNote?`<p class="small muted">${h(CUR.whereNote[0])}${enLine(h(CUR.whereNote[1]))}</p><p class="small muted">${h(CUR.whereNote[2])}${enLine(h(CUR.whereNote[3]))}</p>`
+      :CUR.anywhere?`<p class="small muted">동백 장소가 아니어도 괜찮아요. 동백 장소에서 찍었다면 그 장소를, 아니면 «${OTHER_NAME}»을 골라 주세요. 동백 장소마다 스탬프가 하나씩 찍혀요.${enLine('Anywhere is fine. Choose the camellia spot if you were at one, or “Somewhere else”. Each camellia spot gives you one stamp.')}</p>
         <p class="small muted">남의 집 마당은 길에서 보이는 동백만 찍어 주세요${enLine('Only photograph what’s visible from the street')}</p>`
       :CUR.stamps?`<p class="small muted">참여 장소에서 찍었다면 그 장소를 골라 주세요. 장소마다 스탬프가 하나씩 찍혀요.${enLine('If you took it at a partner spot, choose it. Each spot gives you one stamp.')}</p>`:''}
       <div class="field"><label for="area">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="area" class="input" ${BIL?'translate="no"':''}><option value="">${biT(h(CUR.placeLabel)+' 고르기','Choose a spot')}</option>${opts}<option value="${OTHER_AREA}" ${other?'selected':''}>${CUR.anywhere?biT(OTHER_NAME,'Somewhere else'):biT('기타 (직접 적기)','Other (type it in)')}</option></select></div>
@@ -5511,7 +5587,7 @@ async function submitDraft(){
   const d=S.draft; S.busy=true; d.error=''; render();
   if(CUR.anywhere && d.areaOther && !d.area) d.area=OTHER_NAME;   /* «다른 곳»을 고르고 이름을 비워 둔 기록 */
   const placeId=(S.places.find(p=>p.name===d.area)||{}).id||'';
-  const doneAt=(CUR.anywhere && !placeId && d.lat!=null) ? {lat:d.lat, lng:d.lng} : null;   /* 완료 화면의 «가까운 동백 장소» */
+  const doneAt=(CUR.anywhere && CUR.nearSpot!==false && !placeId && d.lat!=null) ? {lat:d.lat, lng:d.lng} : null;   /* 완료 화면의 «가까운 동백 장소» */
   const row={
     edition:CUR.slug, category:d.category, ...(CUR.subcats?{subcat:subDef(CUR,d.category)&&d.sub?d.sub:''}:{}), keyring:(isMemory(d)||noRing(d))?'':d.keyring, ...(CUR.tools?{tool_note:(!isMemory(d) && d.keyring==='기타') ? ((d.toolNote||'').trim().slice(0,30)||null) : null}:{}), is_memory:isMemory(d),
     local_name:d.local_name.trim(), color_name:(d.local_name.trim()||d.category).slice(0,30), usage:d.usage.trim(), story:d.story.trim(),
@@ -5892,7 +5968,7 @@ function arGain(lin){ const Y=0.2126*lin[0]+0.7152*lin[1]+0.0722*lin[2]; return 
 function arGainImg(img, gain){ const out=new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), d=out.data, lut=gain.map(g=>{ const t=new Uint8Array(256); for(let v=0; v<256; v++) t[v]=arEnc(arLin(v)*g); return t; });
   for(let i=0; i<d.length; i+=4){ d[i]=lut[0][d[i]]; d[i+1]=lut[1][d[i+1]]; d[i+2]=lut[2][d[i+2]]; } return out; }
 /* 동백색 범위(빨강~분홍: h 330°~30°, 또는 L*>85인 흰 동백) 밖인가 */
-const arOff = r => { if(!arOn(r.edition) || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
+const arOff = r => { if(!arOn(r.edition) || !ED[r.edition].arHue || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
 const arYellow = lab => { const [,C,hh]=arLch(lab); return C>=AR.yellowC && hh>=AR.yellowH[0] && hh<=AR.yellowH[1]; };
 const arComp = c => ((c && Array.isArray(c.comp)) ? c.comp : []).filter(x=>x && HEXOK.test(x.hex||''));
 const arBtns = r => { const c=r.colors||{}, b=(id, t, on)=>on ? ` <button class="btn light arb" id="${id}">${t}</button>` : '';
@@ -6013,7 +6089,7 @@ async function openRecolor(r, tab){
   const save=async next=>{ if(q.busy) return; let body;
     if(q.tab==='point'){ const c=cand(); if(!c) return; const meth=Object.assign({via:q.via}, q.via==='hex' ? {} : {size:String(q.size), bright:!!q.bright, ev:q.ev, shade:!!(q.shade && !cal0)});
       const pt=Object.assign({hex:c.out.hex, lab:c.out.lab}, q.via==='hex' ? {} : {x:+q.tap.x.toFixed(4), y:+q.tap.y.toFixed(4), photo:q.tap.n});
-      if(arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
+      if((ED[r.edition]||{}).arHue && arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
         if(ans==='comp'){ const comp=comp0.concat([{hex:c.out.hex, lab:c.out.lab, share:0.05}]); body={p_kind:'comp', p_comp:arNorm(comp), p_method:meth}; } }
       if(!body) body={p_kind:'point', p_point:pt, p_method:meth};
     } else if(q.tab==='cal'){ if(!q.calOut) return; body={p_kind:'cal', p_cal:Object.assign({gain:q.gain}, q.fref ? {kind:'frame-gray', white:{x:+q.calPt.x.toFixed(4), y:+q.calPt.y.toFixed(4), hex:q.fref.white.hex}, wY:q.fref.wY} : {}, q.fref && q.fref.gray ? {gray:q.fref.gray} : {}), p_point:{hex:q.calOut.point.hex, lab:q.calOut.point.lab}, p_comp:q.calOut.comp, p_method:{via:'tap', photo:q.calPt.n}}; }
