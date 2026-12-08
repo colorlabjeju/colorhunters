@@ -1571,7 +1571,7 @@ const ED = {
     whereNote:['참여 장소가 아니어도 괜찮아요. 수졸당·도산서원에서 찍었다면 그 장소를, 아니면 «다른 곳»을 골라 주세요.','Anywhere is fine. Choose the spot if you were at one, or “Somewhere else”.',
       '사람이 사는 집은 길에서 보이는 곳만 찍어 주세요','Only photograph what’s visible from the street'],
     offTopic:'한옥과 관계없음', weekTitle:['이번 주 한옥색','This week’s hanok colors'], gatherTitle:'한옥 모아 보기',
-    heroImg:'img/tradition.jpg', aboutColor:'#4A3B2E', shortUrl:'colorhunters.app/andong',
+    heroImg:'img/andong.jpg', aboutColor:'#4A3B2E', shortUrl:'colorhunters.app/andong',
     colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[36.62,128.78], zoom:11},
     mapLegend:['색 = 그곳에서 찍힌 한옥의 색','Color = hanok color recorded there'],
@@ -2972,7 +2972,7 @@ const LANDING = [
    desc:'걸으며 만나는 제주 바다의 푸른 색을 모아요.',
    text:'제주 해안을 걸으며 오늘의 바다색을 기록합니다. 별칭만 정하면 누구나, 언제든 참여하는 상시 미션입니다. 제주블루스 키링이 있으면 색을 숫자로까지 남길 수 있어요.',
    sw:[['#173E5A',3],['#1F5F82',3],['#2F86A6',3],['#6FB3C8',2],['#A9D3DC',2],['#D8ECEF',2],['#4A5A55',2]]},
-  /* 안동 한옥의 색 — 예전 «한국의 전통색»(준비 중) 자리. 사진 파일은 img/tradition.jpg 그대로 */
+  /* 안동 한옥의 색 — 예전 «한국의 전통색»(준비 중) 자리. 사진은 수졸당(img/andong.jpg) */
   {key:'andong', color:'#4A3B2E', badge:'진행 중', meta:'누구나 · 상시 · 관찰 프레임', card:'한옥과 전통건축에서 찾는 색', title:'안동 한옥의 색', tag:'상시 미션 · 누구나 참여', sub:'한옥 컬러헌팅', state:'참여 중', tone:'ok',
    desc:'한옥과 전통건축에서 찾는 색',
    text:'기와, 나무, 흙벽, 창호지, 단청. 관찰 프레임을 대고 한옥의 색을 찍어, 그 색에 나만의 이름을 붙여 보세요. 별칭만 정하면 누구나 참여할 수 있어요.',
@@ -2980,7 +2980,7 @@ const LANDING = [
 ];
 // 사진이 생기면 img/프로젝트키.jpg 로 넣고 여기에 경로를 적는다. 없으면 색띠 이미지를 보여 준다.
 /* 임시 사진(위키미디어 공용, 2026-11-23). 대표 사진이 오면 같은 파일 이름으로 바꾸고 LAND_CREDIT에서 해당 줄을 지운다. */
-const LANDING_IMG = {camellia:'img/camellia.jpg', ulleung:'img/ulleung.jpg', jejublues:'img/jejublues.jpg', andong:'img/tradition.jpg'};
+const LANDING_IMG = {camellia:'img/camellia.jpg', ulleung:'img/ulleung.jpg', jejublues:'img/jejublues.jpg', andong:'img/andong.jpg'};
 const LAND_CREDIT = '사진: 울릉 — Korea.net/KOCIS(CC BY-SA 2.0) · 제주 바다 — lumoplank(CC0) · 안동 — Robert(CC BY 3.0), 위키미디어 공용';
 /* 협력 기관 특별 미션 — 사진 위에 기관 로고를 올린다. (동백 = 제주관광공사 나우다) */
 const LAND_PARTNER = {camellia:{name:'나우다', cap:'제주관광공사 × 컬러헌터스', badge:'특별 미션'}};
@@ -2994,7 +2994,7 @@ function projImage(x){
 }
 /* 랜딩 (시안 2026-11-23) — 표지 · 지금 열린 미션 · 나만의 컬러저널 · 지도로 만나는 컬러아카이브 · 제주의 색 · 컬러헌터가 된다는 것 · 바닥.
    지어낸 숫자·없는 글은 넣지 않는다: 기록 건수는 공개 기록이 쌓이면, «이달의 색» 읽을거리는 글이 생기면 추가. 사진은 LANDING_IMG에 경로를 적으면 카드에 들어간다. */
-const LAND_ORDER = ['camellia','andong','ulleung','jejublues'];
+const LAND_ORDER = ['andong','camellia','ulleung','jejublues'];
 const LAND_CARD = {
   camellia:{badge:'진행중', d:'제주관광공사 나우다와 함께 찾는 겨울 동백색', acc:'누구나 참여', icon:'user'},
   ulleung:{badge:'진행중', d:'울릉의 자연과 삶이 만든 고유한 색', acc:'참여 코드', note:'(주민 전용)', icon:'lock'},
