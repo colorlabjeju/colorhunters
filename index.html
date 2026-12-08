@@ -374,6 +374,18 @@ body.recp #view{display:none}
 .rp-wrap img{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;pointer-events:none}
 .rp-roi{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:2px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .rp-roi::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.rp-lens.fgl{width:110px;height:110px;margin:-55px 0 0 -55px}
+.rp-lens.fgl::before,.rp-lens.fgl::after{content:"";position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.rp-lens.fgl::before{width:22px;height:2px;margin:-1px 0 0 -11px}.rp-lens.fgl::after{width:2px;height:22px;margin:-11px 0 0 -1px}
+.fgba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}
+.fgba>div{display:flex;flex-direction:column;gap:3px;min-width:0}.fgba i{display:block;width:56px;height:56px;border-radius:10px;border:1px solid var(--line)}
+.fgba b{font-size:15px}.fgba span{font-size:13px;color:var(--ink3);font-family:ui-monospace,Menlo,monospace}
+.fgba .fgar{align-items:center;text-align:center;font-size:20px;color:var(--ink3)}.fgba .fgar small{font-size:12.5px;font-weight:700;color:#2F4A3E;font-family:var(--font)}
+.fgok{padding:12px 14px;border-radius:14px;background:#E5EEE7;color:#24402F;font-size:15.5px}
+.fgst{position:absolute;right:10px;top:10px;background:rgba(36,64,47,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700;line-height:1.5;pointer-events:none}.fgst.b{background:rgba(60,60,60,.8)}
+.fgguide{position:absolute;height:0;border-top:2px dashed #fff;filter:drop-shadow(0 0 1px rgba(0,0,0,.9));pointer-events:none}
+.fgkm{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.fgkl{position:absolute;transform:translate(-50%,-100%);margin-top:-18px;background:#23434F;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
 .rp-lens{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.45);background-repeat:no-repeat;pointer-events:none;z-index:3}
 .rp-lens::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
 .rp-lens[hidden]{display:none}
@@ -2142,10 +2154,13 @@ function zoomable(wrap, q, opt={}){
   const zoomAt=(s, fx, fy)=>{ const z=zvOf(q), ux=(z.ox+fx)/z.s, uy=(z.oy+fy)/z.s; s=Math.min(ZOOM.max, Math.max(1, s)); put(s, ux*s-fx, uy*s-fy); };
   const rel=(x, y)=>{ const rc=wrap.getBoundingClientRect(); return {fx:(x-rc.left)/rc.width, fy:(y-rc.top)/rc.height}; };
   const lens = opt.lens ? (()=>{ const l=document.createElement('span'); l.className='rp-lens'; l.hidden=true; wrap.appendChild(l); return l; })() : null;
+  /* opt.lens.fine(): 회색 띠 짚기처럼 작은 칸을 짚을 때 — 지름 110px·3배·가운데 십자, 손가락 위쪽 80px(마우스는 그 자리) */
+  const fine=()=>!!(opt.lens && opt.lens.fine && opt.lens.fine());
   const showLens=e=>{ if(!lens) return; const wr=wrap.getBoundingClientRect(), zr=zi.getBoundingClientRect(), px=e.clientX-wr.left, py=e.clientY-wr.top;
     if(px<0||py<0||px>wr.width||py>wr.height){ lens.hidden=true; return; }
-    const c=opt.lens.crop||null, fw=zr.width/(c?c.w:1), fh=zr.height/(c?c.h:1), ix=(c?c.x*fw:0)+(e.clientX-zr.left), iy=(c?c.y*fh:0)+(e.clientY-zr.top), Z=zvOf(q).s>1?2:2.5, L=132;
-    lens.hidden=false; lens.style.left=px+'px'; lens.style.top=(py<L+30 ? py+L/2+34 : py-L/2-34)+'px'; lens.style.backgroundImage=`url("${opt.lens.url}")`;
+    const fn=fine(); lens.classList.toggle('fgl', fn);
+    const c=opt.lens.crop||null, fw=zr.width/(c?c.w:1), fh=zr.height/(c?c.h:1), ix=(c?c.x*fw:0)+(e.clientX-zr.left), iy=(c?c.y*fh:0)+(e.clientY-zr.top), Z=fn?3:(zvOf(q).s>1?2:2.5), L=fn?110:132;
+    lens.hidden=false; lens.style.left=px+'px'; lens.style.top=(fn ? (e.pointerType==='mouse' ? py : (py<140 ? py+80 : py-80)) : (py<L+30 ? py+L/2+34 : py-L/2-34))+'px'; lens.style.backgroundImage=`url("${opt.lens.url}")`;
     lens.style.backgroundSize=`${fw*Z}px ${fh*Z}px`; lens.style.backgroundPosition=`${-(ix*Z-L/2)}px ${-(iy*Z-L/2)}px`; };
   const hideLens=()=>{ if(lens) lens.hidden=true; };
   const pts=new Map(); let g=null;   /* g.mode: press(누름) · drag(배율 1에서 누른 채 움직임) · pan(크게 본 채 밀기) · pinch(두 손가락) */
@@ -2157,6 +2172,7 @@ function zoomable(wrap, q, opt={}){
       g={mode:'pinch', d0:Math.hypot(a.x-b.x, a.y-b.y)||1, s0:z.s, ux:(z.ox+r.fx)/z.s, uy:(z.oy+r.fy)/z.s}; }
   });
   wrap.addEventListener('pointermove', e=>{
+    if(!g && e.pointerType==='mouse' && fine()){ showLens(e); return; }   /* 데스크톱: 누르지 않아도 마우스 자리에 돋보기 */
     if(!g || !pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if(g.mode==='pinch'){ if(pts.size<2) return; const [a,b]=[...pts.values()], r=rel((a.x+b.x)/2, (a.y+b.y)/2), s=Math.min(ZOOM.max, Math.max(1, g.s0*(Math.hypot(a.x-b.x, a.y-b.y)||1)/g.d0));
       put(s, g.ux*s-r.fx, g.uy*s-r.fy); return; }
@@ -2173,6 +2189,7 @@ function zoomable(wrap, q, opt={}){
     if(ok && (m==='press' || m==='drag')){ if(opt.tap) opt.tap(e); } else if(opt.cancel) opt.cancel();
   };
   wrap.addEventListener('pointerup', e=>end(e, true)); wrap.addEventListener('pointercancel', e=>end(e, false));
+  wrap.addEventListener('pointerleave', e=>{ if(!g) hideLens(); });
   wrap.addEventListener('click', e=>{ const b=e.target.closest('[data-z]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const z=zvOf(q), v=b.dataset.z;
     if(v==='1') put(1, 0, 0); else zoomAt(v==='in' ? z.s*ZOOM.step : z.s/ZOOM.step, 0.5, 0.5); sync(); });
   wrap.addEventListener('wheel', e=>{ if(!e.ctrlKey){ if(opt.wheel!=='plain' || (zvOf(q).s<=1 && e.deltaY>0)) return; } e.preventDefault(); const r=rel(e.clientX, e.clientY);
@@ -4556,6 +4573,7 @@ function vRecord(id){
   if(extrasOf(r).length) setTimeout(async ()=>{ const ps=extrasOf(r), {data}=await sb.storage.from(BUCKET).createSignedUrls([...new Set(ps.flatMap(e=>[e.preview, e.path]).filter(Boolean))], 3600).catch(()=>({})); const u={}; (data||[]).forEach(x=>{ if(x && x.path && x.signedUrl) u[x.path]=x.signedUrl; });
     document.querySelectorAll('[data-xph]').forEach(el=>{ const a=u[el.dataset.xph]||u[el.dataset.xfull]; if(a) el.innerHTML=`<a href="${h(u[el.dataset.xfull]||a)}" target="_blank" rel="noopener"><img src="${h(a)}" alt=""></a>`; }); }, 0);
   const editing = S.textEdit===r.id && canEditText(r);
+  if(fgCan(r)) setTimeout(()=>{ const b=$('#fgdv'); if(b) b.onclick=()=>fgDetail(r, b); }, 0);
   if(cmtOn()) setTimeout(()=>{ const box=$('#cmtbox'); if(box) cmtMount(box, {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:myNick()}); cseenSet(CUR.slug); }, 0);
   return `<div><button type="button" class="btn light" data-rback>${btnL('← 내 기록','← My Records')}</button></div>
   <div class="card stack">
@@ -4563,6 +4581,7 @@ function vRecord(id){
     ${isHidden(r)?`<div class="notice">운영진이 숨긴 기록이에요. 다른 사람에게는 보이지 않아요. 궁금한 점은 컬러랩제주로 문의해 주세요.${enLine('This record was hidden by the organizers and is not visible to others.')}</div>`:r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${tnW(h(tnText((r.review_reasons||[]).join(', '))))}</div>`:''}
     ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div>`)}
     ${extrasOf(r).length?`<div class="xgrid">${extrasOf(r).map((e,i)=>`<div class="xth" data-xph="${h(e.preview||e.path)}" data-xfull="${h(e.path)}"></div>`).join('')}</div>`:''}
+    ${fgCan(r)?`<button type="button" class="link" id="fgdv" style="align-self:flex-start">${btnL('보정 후로 보기','View Corrected')}</button>`:''}
     ${colorBlock(r.colors, noTool(r))}
     ${cmtOn()?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
     <dl>${catHid(CUR, r.category)?'':`<dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd>`}<dt>${CUR.tools?TOOL_WORD:bi(tnH(),TN()?tnEnH():'Keyring')}</dt><dd>${tnW(h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL)))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
@@ -4901,7 +4920,7 @@ function lkMove(from, to){ const els=[...document.querySelectorAll('#tapwrap .lk
    · 저장: colors.ref = {kind:'frame-gray', tool:'frame', white:{x,y,hex,lab}, gain, wY, gray?:{a,b,pts,L}}, colors.cal = {gain, src:'frame-gray'}, colors.calibrated = true,
            대표색(colors.colors[0])은 맞춘 색, 사진 그대로의 색은 raw:{hex,lab}에.
    기준 L*: 측색표(tool_chips의 tool 'frame')가 있으면 그 값, 없으면 아래 값(W0 100 · K20 80 · K40 60 · K60 40 · K80 20 · K100 0) */
-const FG = {W:100, K:[80,60,40,20,0], codes:['K20','K40','K60','K80','K100'], step:1, loaded:false};
+const FG = {W:100, K:[80,60,40,20,0], codes:['K20','K40','K60','K80','K100'], step:1, loaded:false, capEv:3, blown:250, show:1400};
 const fgOn = d => !!(CUR.taps && d && d.keyring==='컬러프레임');
 const fgY = L => L>8 ? Math.pow((L+16)/116, 3) : L/903.3;
 const fgL = Y => Y>0.008856 ? 116*Math.cbrt(Y)-16 : 903.3*Y;
@@ -4913,6 +4932,9 @@ async function fgLoad(){ if(FG.loaded) return; FG.loaded=true;
 function fgMake(white, gray){
   const wl=arHexLin(white.hex), gain=arGain(wl), wY=Math.round(Math.max(fgLum(wl), 1e-4)*10000)/10000;
   const ref={kind:'frame-gray', tool:'frame', white:{x:white.x, y:white.y, hex:white.hex, lab:white.lab}, gain, wY};
+  /* ev: 흰 면을 기준 밝기로 올리는 데 드는 노출 단. capped: +3단을 넘는다(너무 어두운 사진) · clipped: 흰 면이 날아갔다 — 둘 다 자동으로 맞추지 않는다 */
+  ref.ev=Math.round(Math.log2(fgY(FG.W)/wY)*100)/100; if(ref.ev>FG.capEv) ref.capped=true;
+  { const n=parseInt(white.hex.slice(1),16); if(Math.max(n>>16&255, n>>8&255, n&255)>=FG.blown) ref.clipped=true; }
   if(gray) ref.gray={a:{x:gray.a.x, y:gray.a.y}, b:{x:gray.b.x, y:gray.b.y}, pts:gray.pts.map(q=>({x:+q.x.toFixed(4), y:+q.y.toFixed(4), hex:q.hex})),
     L:gray.pts.map(q=>r1(fgL(fgLum(arHexLin(q.hex).map((v,i)=>v*gain[i])))))};
   return ref; }
@@ -4923,7 +4945,7 @@ const fgValid = L => Array.isArray(L) && L.length===5 && L.every((v,i)=>!i || v 
 function fgCurve(ref, ch){
   const g=ref.gray, wv=fgL(ref.wY), pts=[];
   g.pts.forEach((q,i)=>{ const m=fgL(arHexLin(q.hex)[ch]*ref.gain[ch]); if(!pts.length || m < pts[pts.length-1][0]-0.2) pts.push([m, FG.K[i]]); });
-  if(pts.length && wv > pts[0][0]+FG.step) pts.unshift([wv, FG.W]);
+  if(pts.length && !ref.clipped && wv > pts[0][0]+FG.step) pts.unshift([wv, FG.W]);
   return pts; }
 function fgMapL(pts, Lin){
   if(pts.length<2) return Lin;
@@ -4935,8 +4957,23 @@ function fgBright(ref, lin){
   let c; if(ref.gray){ c=lin.map((v,ch)=>fgY(fgMapL(fgCurve(ref, ch), fgL(Math.max(v, 0))))); }
   else { const k=fgY(FG.W)/ref.wY; c=lin.map(v=>v*k); }
   const m=Math.max(...c); if(m>1) c=c.map(v=>v/m); const rgb=c.map(arEnc); return {hex:arHex(rgb), lab:rgb2lab(...rgb).map(r1)}; }
-const fgFixLin = (ref, lin) => fgBright(ref, lin.map((v,i)=>v*ref.gain[i]));
-const fgFix = (ref, c) => fgFixLin(ref, arHexLin(c.hex));
+/* 자동으로 맞추지 않는 경우: 회색 띠 없이 capped·clipped */
+const fgOff = ref => !!(ref && !ref.gray && (ref.capped || ref.clipped));
+const fgFixLin = (ref, lin) => fgOff(ref) ? arOut(lin) : fgBright(ref, lin.map((v,i)=>v*ref.gain[i]));
+const fgFix = (ref, c) => fgOff(ref) ? {hex:c.hex, lab:c.lab} : fgFixLin(ref, arHexLin(c.hex));
+/* 사진 전체를 같은 보정으로(채널별 표) — «보정 후» 보기용. 저장하는 사진은 언제나 찍은 그대로 */
+function fgLut(ref){ return [0,1,2].map(ch=>{ const cv=ref.gray ? fgCurve(ref, ch) : null, k=fgY(FG.W)/ref.wY, t=new Uint8Array(256);
+  for(let v=0; v<256; v++){ const l=arLin(v)*ref.gain[ch]; t[v]=arEnc(cv ? fgY(fgMapL(cv, fgL(l))) : l*k); } return t; }); }
+async function fgUrl(ref, blob){ const img=await previewPixels(blob, FG.show), d=img.data, [R,G,B]=fgLut(ref);
+  for(let i=0; i<d.length; i+=4){ d[i]=R[d[i]]; d[i+1]=G[d[i+1]]; d[i+2]=B[d[i+2]]; }
+  const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; c.getContext('2d').putImageData(img, 0, 0);
+  const out=await new Promise(res=>c.toBlob(res, 'image/jpeg', 0.9)); c.width=c.height=0; return URL.createObjectURL(out); }
+/* ① 화면에 보여 줄 사진: 보정 후 보기(p.fview==='after')이고 준비됐으면 보정한 사진 */
+const fgShown = p => (p && p.fview==='after' && p.furl) ? p.furl : p.url;
+async function fgView(d, p){ const ref=p.ref; if(p.furl){ URL.revokeObjectURL(p.furl); p.furl=null; }
+  if(!ref || ref.kind!=='frame-gray' || fgOff(ref)){ p.fview='before'; return; }
+  p.fview='after'; try{ const u=await fgUrl(ref, p.blob||p.sblob); if(d.p1===p && p.ref===ref){ p.furl=u; if(steps(d)[d.step-1]==='p1') render(); } else URL.revokeObjectURL(u); }catch(e){} }
+const fgL0 = c => Math.round(c.lab[0]);
 /* 두 점(가장 왼쪽·가장 오른쪽 칸의 가운데) 사이를 4등분한 다섯 자리 */
 const fgCells = (a, b) => [0,1,2,3,4].map(i=>({x:a.x+(b.x-a.x)*i/4, y:a.y+(b.y-a.y)*i/4}));
 async function fgTap(d, p, pt){
@@ -4947,30 +4984,47 @@ async function fgTap(d, p, pt){
     if(d.p1!==p || !p.ref) return;
     const ref=fgMake(p.ref.white, {a, b:c, pts});
     if(!fgValid(ref.gray.L)){ p.gerr=true; p.ga=null; p.gmode='a'; render(); return; }
-    p.ref=ref; p.gmode=null; p.ga=null; p.gerr=false; render(); saveDraftSoon(); return; }
+    p.ref=ref; p.gmode=null; p.ga=null; p.gerr=false; render(); fgView(d, p); saveDraftSoon(); return; }
   if(fg && p.pt){ toast(BIL?'다시 짚으려면 «Tap Again» / Press “Tap Again” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }
   const c=await readTap(p, pt); if(d.p1!==p) return;
-  if(!fg){ fgLoad(); p.ref=fgMake(c, null); p.gmode=null; p.ga=null; p.gerr=false; } else p.pt=c;
-  render(); saveDraftSoon(); }
+  if(!fg){ await fgLoad(); if(d.p1!==p) return; p.ref=fgMake(c, null); p.gmode=null; p.ga=null; p.gerr=false; render(); fgView(d, p); } else { p.pt=c; render(); }
+  saveDraftSoon(); }
+/* 기록 상세: 사진은 찍은 그대로가 기본. 관찰 프레임으로 맞춘 기록만 ① 사진을 «보정 후»로 바꿔 볼 수 있다(보기만 — 저장된 사진은 그대로) */
+const fgCan = r => !!(r && r.photo1_path && r.colors && r.colors.ref && r.colors.ref.kind==='frame-gray' && r.colors.ref.white && !fgOff(r.colors.ref));
+async function fgDetail(r, b){ const el=document.querySelector('[data-ph="photo1_path"]'), img=el && el.querySelector('img'); if(!img) return;
+  if(img.dataset.orig){ URL.revokeObjectURL(img.src); img.src=img.dataset.orig; delete img.dataset.orig; b.innerHTML=btnL('보정 후로 보기','View Corrected'); return; }
+  b.disabled=true; try{ await fgLoad(); const u=await fgUrl(r.colors.ref, await (await fetch(img.src)).blob()); img.dataset.orig=img.src; img.src=u; b.innerHTML=btnL('보정 전(찍은 그대로) 보기','View Original'); }
+  catch(e){ toast(biT('사진을 바꿔 보지 못했어요','Couldn’t switch the view')); } b.disabled=false; }
 function vP1Frame(d, why, tips){
   const p=d.p1, tl=toolShort(d), st=p1Stage(d), ref=p.ref && p.ref.kind==='frame-gray' ? p.ref : null, g=ref && ref.gray, gm=ref ? p.gmode : null;
-  const pl = (ko, en) => BIL ? `${ko} · ${en}` : ko, fx = ref && p.pt ? fgFix(ref, p.pt) : null;
+  const pl = (ko, en) => BIL ? `${ko} · ${en}` : ko, off=fgOff(ref), fx = ref && p.pt && !off ? fgFix(ref, p.pt) : null, after = !!(ref && !off && p.fview==='after');
   const pills = `<div class="stps"><span class="stp ${st==='ref'?'now':'ok'}">${st==='ref'?pl('1 흰 면','White'):pl('✓ 흰 면','White')}</span><span class="stp ${st==='pt'?'now':st==='done'?'ok':''}">${st==='done'?pl('✓ 대상','Target'):pl('2 대상','Target')}</span>${(g||gm)?`<span class="stp ${gm?'now':'ok'}">${gm?pl('3 밝기','Brightness'):pl('✓ 밝기','Brightness')}</span>`:''}</div>`;
   const bub = gm ? bubble(3, `${p.gerr?'<b>칸을 다시 짚어 주세요.</b> ':''}맨 아래 회색 띠의 <b>가장 왼쪽 칸</b>과 <b>가장 오른쪽(검정) 칸</b>을 차례로 눌러 주세요 (${gm==='a'?1:2}/2)${enLine(p.gerr?'Please tap the cells again: the leftmost, then the rightmost (black) cell':'Tap the leftmost cell, then the rightmost (black) cell of the gray strip')}`)
     : st==='ref' ? bubble(1, `<b>프레임의 흰 면</b>을 한 번 눌러 주세요${enLine('Tap the white area of the frame')}`)
     : st==='pt' ? bubble(2, `<b>창 안에 보이는 대상</b>을 한 번 눌러 주세요${enLine('Tap what you see through the window')}`)
     : bubble('✓', `잘 짚었어요. <b>${tlH(tl,'을','를')} 뺀 사진</b>을 올리러 가요${enLine('All set')}`, true);
   const dot = v => `<span aria-hidden="true" class="zmt" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #23434F;pointer-events:none"></span>`;
-  const marks = (ref?tapMark(ref.white, 24, '#23434F', btnL('흰 면','White')):'') + (p.pt?tapMark(p.pt, 26, '#A6503F', btnL('대상','Target')):'') + (gm==='b' && p.ga ? dot(p.ga) : '') + (g && !gm ? g.pts.map(dot).join('') : '');
+  /* K20을 짚은 뒤: 같은 높이로 오른쪽 끝까지 점선, 검정 칸이 있을 만한 자리 표시. 흰 면을 프레임 가로 가운데쯤 짚었다고 보고 K20 ↔ 검정 칸 간격을 어림한다(정확하지 않아도 된다) */
+  const guide = () => { const a=p.ga, w=ref.white, kx=Math.min(0.97, w.x>a.x+0.05 ? a.x+2*(w.x-a.x) : 0.95), x=(a.x*100).toFixed(2), y=(a.y*100).toFixed(2);
+    return `<span aria-hidden="true" class="fgguide" style="left:${x}%;top:${y}%;width:${((1-a.x)*100).toFixed(2)}%"></span><span aria-hidden="true" class="fgkm" style="left:${(kx*100).toFixed(2)}%;top:${y}%"></span><span aria-hidden="true" class="fgkl" style="left:${(kx*100).toFixed(2)}%;top:${y}%">${btnL('여기쯤 검정 칸','Black cell near here')}</span>`; };
+  const marks = (ref?tapMark(ref.white, 24, '#23434F', btnL('흰 면','White')):'') + (p.pt?tapMark(p.pt, 26, '#A6503F', btnL('대상','Target')):'') + (gm==='b' && p.ga ? dot(p.ga)+guide() : '') + (g && !gm ? g.pts.map(dot).join('') : '');
+  const swap = `<button type="button" class="link" id="fgview">${after?btnL('보정 전 보기','View Original'):btnL('보정 후 보기','View Corrected')}</button>`;
+  const note = !ref ? '' : off ? `<div class="notice small" style="margin:0">${ref.clipped ? '흰 면이 너무 밝게 찍혀(날아가) 자동으로 맞추지 못했어요.' : `사진이 많이 어두워(+${ref.ev.toFixed(1)}단) 자동으로 맞추지 않았어요.`} 찍은 그대로 남겨요.${enLine(ref.clipped?'The white area is blown out, so we kept the photo as shot.':'The photo is very dark, so we kept it as shot.')}</div>`
+    : `<div class="fgok">${after ? (g ? '흰 면과 회색 띠에 맞춰 밝기와 빛의 색을 맞췄어요' : `흰 면에 맞춰 밝기와 빛의 색을 맞췄어요(${ref.ev>=0?'+':'−'}${Math.abs(ref.ev).toFixed(1)}단)`) : '지금은 보정 전(찍은 그대로)을 보고 있어요'} <span aria-hidden="true">·</span> ${swap}${enLine(after?'Matched brightness and light color to the white area':'Showing the photo as shot')}</div>`;
+  const cell = (t, c) => `<div><i style="background:${h(c.hex)}"></i><b>${t}</b><span>${h(c.hex)} · L* ${fgL0(c)}</span></div>`;
+  const dL = fx ? fgL0(fx)-fgL0(p.pt) : 0;
+  const ba = !p.pt ? '' : fx ? `<div class="fgba">${cell(biIn('보정 전','Original'), p.pt)}<div class="fgar"><span aria-hidden="true">→</span>${Math.abs(dL)>=2?`<small>${dL>0?'+':'−'}${Math.abs(dL)} ${dL>0?'밝게':'어둡게'}</small>`:''}</div>${cell(biIn('보정 후','Corrected'), fx)}</div>`
+    : `<div class="fgba" style="grid-template-columns:1fr">${cell(biIn('보정 전','Original'), p.pt)}</div>`;
   const extra = st!=='done' ? '' : gm ? `<button type="button" class="link" id="fgcancel" style="align-self:flex-start">${btnL('밝기 맞추기 그만두기','Cancel')}</button>`
-    : g ? `<div class="notice small" style="margin:0"><b>✓ 밝기까지 맞췄어요</b>${enLine('Brightness matched')}<div class="cband" style="height:16px;margin:8px 0 6px" role="img" aria-label="회색 띠에서 읽은 다섯 칸">${g.pts.map(q=>`<i style="flex:1;background:${h(q.hex)}"></i>`).join('')}</div><button type="button" class="link" id="fgbtn">${btnL('회색 띠 다시 짚기','Tap Strip Again')}</button> <span class="muted" aria-hidden="true">·</span> <button type="button" class="link" id="fgoff">${btnL('밝기 맞춤 빼기','Remove')}</button></div>`
-    : `<button type="button" class="btn light block" id="fgbtn">${btnL('밝기까지 맞추기 <span class="muted" style="font-weight:400">(선택)</span>','Match brightness (optional)')}</button><p class="xs muted" style="margin:-4px 0 0">맨 아래 회색 띠가 사진에 다 보일 때만 해 주세요. 하지 않아도 빛의 색은 맞춰져요.</p>`;
+    : g ? `<div class="stack" style="gap:6px"><div class="cband" style="height:14px" role="img" aria-label="회색 띠에서 읽은 다섯 칸">${g.pts.map(q=>`<i style="flex:1;background:${h(q.hex)}"></i>`).join('')}</div><div><button type="button" class="link" id="fgbtn">${btnL('회색 띠 다시 짚기','Tap Strip Again')}</button> <span class="muted" aria-hidden="true">·</span> <button type="button" class="link" id="fgoff">${btnL('밝기 맞춤 빼기','Remove')}</button></div></div>`
+    : `<button type="button" class="btn light block" id="fgbtn">${btnL('밝기까지 맞추기 <span class="muted" style="font-weight:400">(선택)</span>','Match brightness (optional)')}</button><p class="xs muted" style="margin:-4px 0 0">맨 아래 회색 띠가 사진에 다 보일 때만 해 주세요.</p>`;
   return `<h1 class="h2">${bi(`① ${tlH(tl,'을','를')} 대고 한 장`,`① With the ${tnEnH()}`)}</h1>
       ${pills}
       ${bub}
-      <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(p.url)}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${marks}</div></div>
+      <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(fgShown(p))}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${marks}</div>${ref?`<span class="fgst${after?'':' b'}">${after?btnL('보정 후','Corrected'):btnL('보정 전','Original')}</span>`:''}${zbarHtml(p)}</div>
       <p class="xs muted zhint" style="margin:0">${zhintText(p)}</p>
-      ${ref?`<div class="pairbox" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><i style="background:${h(ref.white.hex)}"></i><b>${biIn('흰 면','White')}</b><span>사진 속 색</span></div><div>${p.pt?`<i style="background:${h(p.pt.hex)}"></i>`:'<i class="wait">아직</i>'}<b>${biIn('대상','Target')}</b><span>사진 속 색</span></div><div>${fx?`<i style="background:${h(fx.hex)}"></i>`:'<i class="wait">아직</i>'}<b>${biIn('맞춘 색','Corrected')}</b><span>${g?'빛·밝기 맞춤':'빛 맞춤'}</span></div></div>`:''}
+      ${note}
+      ${ba}
       ${extra}
       ${swapRow(1, ref?`<button type="button" class="link" id="fgreset">${btnL('다시 짚기','Tap Again')}</button>`:'')}
       ${why}
@@ -5079,8 +5133,9 @@ function draftColors3(d){
   else if(!p2 && old && Array.isArray(old.comp)){ out.comp=old.comp; if(old.comp_src) out.comp_src=old.comp_src; }
   if(!only){ const rf = d.p1 ? d.p1.ref : (old && old.ref);
     if(rf && rf.kind==='frame-gray'){   /* 관찰 프레임: 대표색은 맞춘 색, 사진 그대로의 색은 raw에. 고치기에서 ① 사진을 그대로 두면 예전 값 그대로 */
-      out.ref=rf; out.calibrated=true; out.cal = (!d.p1 && old && old.cal) ? old.cal : {gain:rf.gain, src:'frame-gray'};
-      if(d.p1 && m){ const fx=fgFix(rf, m); out.colors[0]=Object.assign({}, main, {hex:fx.hex, lab:fx.lab, raw:{hex:m.hex, lab:m.lab}}); } }
+      out.ref=rf; if(fgOff(rf)){ /* capped·clipped: 맞추지 않고 찍은 그대로 */ }
+      else { out.calibrated=true; out.cal = (!d.p1 && old && old.cal) ? old.cal : {gain:rf.gain, src:'frame-gray'}; }
+      if(d.p1 && m && !fgOff(rf)){ const fx=fgFix(rf, m); out.colors[0]=Object.assign({}, main, {hex:fx.hex, lab:fx.lab, raw:{hex:m.hex, lab:m.lab}}); } }
     else if(rf) out.ref = rf.kind==='match' ? {kind:'match', x:rf.x, y:rf.y, hex:rf.hex, lab:rf.lab} : {kind:'none'}; }
   out.picked=Object.assign({main:'user'}, out.comp?{comp:'auto'}:{}, acc?{accent:'user'}:{});
   return out;
@@ -5334,7 +5389,7 @@ function bindDraft(){
     }catch(e){ toast(biT('사진을 읽지 못했어요. 다른 사진으로 해 주세요.','Couldn’t read that photo. Please try another.')); }
   }; });
   /* ① 사진 짚기: 크게 보기(밀기·벌리기·＋−) 안에서 짧게 누르면 짚는다. 누르는 동안 확대경 */
-  const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:d.p1.url}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
+  const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:fgShown(d.p1), fine:()=>!!(d.p1 && d.p1.gmode && fgOn(d))}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
     const p=d.p1, pt=zinPt(tw, e); if(!inPt(pt)) return;
     if(CUR.taps){   /* 방법 v3: 첫 번째는 «고른 칸», 두 번째는 «대상» */
       if(fgOn(d)){ await fgTap(d, p, pt); return; }   /* 관찰 프레임: 흰 면 → 대상 → (선택) 회색 띠 */
@@ -5388,10 +5443,11 @@ function bindDraft(){
     const ra=$('#retapall'); if(ra && d.p1) ra.onclick=()=>{ const p=d.p1; p.pt=null; if(p.ref && p.ref.kind==='match') noRef(p); render(); };
     const rr=$('#retapref'); if(rr && d.p1) rr.onclick=()=>{ noRef(d.p1); render(); };
     /* 관찰 프레임 */
-    const fgr=$('#fgreset'); if(fgr && d.p1) fgr.onclick=()=>{ const p=d.p1; noRef(p); p.pt=null; p.gmode=null; p.ga=null; p.gerr=false; render(); };
+    const fgr=$('#fgreset'); if(fgr && d.p1) fgr.onclick=()=>{ const p=d.p1; noRef(p); p.pt=null; p.gmode=null; p.ga=null; p.gerr=false; fgView(d, p); render(); };
+    const fgv=$('#fgview'); if(fgv && d.p1) fgv.onclick=()=>{ const p=d.p1; p.fview = p.fview==='after' ? 'before' : 'after'; render(); if(p.fview==='after' && !p.furl) fgView(d, p); };
     const fgb=$('#fgbtn'); if(fgb && d.p1) fgb.onclick=()=>{ const p=d.p1; p.gmode='a'; p.ga=null; p.gerr=false; render(); };
     const fgc=$('#fgcancel'); if(fgc && d.p1) fgc.onclick=()=>{ const p=d.p1; p.gmode=null; p.ga=null; p.gerr=false; render(); };
-    const fgo=$('#fgoff'); if(fgo && d.p1) fgo.onclick=()=>{ const p=d.p1; if(p.ref && p.ref.kind==='frame-gray') p.ref=fgMake(p.ref.white, null); render(); saveDraftSoon(); };
+    const fgo=$('#fgoff'); if(fgo && d.p1) fgo.onclick=()=>{ const p=d.p1; if(p.ref && p.ref.kind==='frame-gray') p.ref=fgMake(p.ref.white, null); render(); fgView(d, p); saveDraftSoon(); };
     const am=$('#amore'); if(am) am.ontoggle=()=>{ if(d.p2) d.p2.moreOpen=am.open; };
     document.querySelectorAll('#apick2 [data-acc2]').forEach(b=>b.onclick=async ()=>{ const p=d.p2; if(!p || !p.comp) return; const v=b.dataset.acc2, a=p.accent;
       if(v==='none'){ p.accent=null; p.amode=false; }
