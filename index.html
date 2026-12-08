@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="컬러헌터스">
 <title>컬러헌터스</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=4" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=4">
+<link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&display=swap">
@@ -491,6 +491,31 @@ body.recp #view{display:none}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(20,40,48,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet-in{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:12px}
 @media(min-width:700px){.sheet{align-items:center}.sheet-in{border-radius:20px}}
+
+/* ---------- 홈 화면에 추가(앱처럼 쓰기) — 모바일 브라우저에서만, 홈 화면 아이콘으로 열면 전부 숨긴다 ---------- */
+.a2hs{position:fixed;left:0;right:0;bottom:0;z-index:17;display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;background:#224653;color:#fff;line-height:1.35;text-align:left}
+.a2hs[hidden]{display:none}
+.a2hs.low{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.a2hs img{width:34px;height:34px;border-radius:8px;background:#fff;flex:none}
+.a2hs .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.a2hs .t b{font-size:14px;font-weight:600}
+.a2hs .t span{color:#C9D6DA;font-size:12px}
+.a2hs .add{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#224653;font-weight:700;font-size:14px;cursor:pointer}
+.a2hs .x{flex:none;width:40px;height:40px;border:0;background:none;color:#C9D6DA;font-size:17px;cursor:pointer}
+body.a2hs-on::after{content:'';display:block;height:60px}
+body.a2hs-on .abU-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
+.a2s .sheet-in{gap:14px;padding-top:20px}
+.a2s h2{margin:0;font-size:19px;line-height:1.4}
+.a2s ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.a2s li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.45}
+.a2s li>i{flex:none;width:28px;height:28px;border-radius:50%;background:#224653;color:#fff;font-style:normal;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.a2s li svg{width:20px;height:20px;vertical-align:-4px;color:#0A7AFF}
+.a2s .en{display:block;font-size:13px;color:var(--ink3,#6B7C83)}
+.a2s .note{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2,#44565D);background:#F1F4F5;border-radius:12px;padding:10px 12px}
+.a2s .arrow{align-self:center;font-size:26px;line-height:1;color:#224653;animation:a2bob 1.1s ease-in-out infinite}
+@keyframes a2bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.a2s .arrow{animation:none}}
+@media(min-width:700px){.a2s .arrow{display:none}}
 dl{margin:0;display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px 12px;font-size:16px}
 dt{color:var(--ink3)}
 dd{margin:0}
@@ -1290,6 +1315,7 @@ body.ed a.cd-btn,body.ed a.cd-btn:hover{color:#B5173D}
 <header class="top" id="top"><a href="#/home" class="logo" aria-label="컬러헌터스 홈"><img src="icon.svg?v=4" alt="" width="30" height="30">COLOR HUNTERS</a><small id="topsub"></small><nav id="topnav" aria-label="주 메뉴"></nav><span id="topright" style="margin-left:auto"></span></header>
 <main id="view"><div class="card"><p class="muted">불러오는 중…</p></div></main>
 <div id="toast" class="toast" hidden></div>
+<div id="a2hs" class="a2hs" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
@@ -2961,6 +2987,7 @@ function topRight(){
   document.body.classList.toggle('land', land);
   document.documentElement.classList.toggle('about', about);
   if(land){ const mine=myHome(); s = `<a class="tabout" href="#/story"${story?' aria-current="page"':''}>About</a>` + (mine ? `<a class="pill" href="${mine}">내 기록</a>` : '') + (authed ? outLink : (mine ? '' : `<a class="pill" href="#/login">로그인</a>`)); }
+  if(a2hsKind()) s += `<a href="#a2hs" data-a2hs>${btnL('앱처럼 쓰기','Add to Home')}</a>`;   /* 모바일 브라우저에서만 — 홈 화면 아이콘으로 열었으면 없다 */
   $('#topright').innerHTML = s;
   $('#topnav').innerHTML = land ? `<a href="#/story"${story?' aria-current="page"':''}>About</a>` + [['journal','컬러저널'],['archive','둘러보기'],['colors','제주의 색']].map(([k,t])=>`<button data-scroll="${k}">${t}</button>`).join('') : '';
   $('#topsub').textContent = (hasId() && !about && !land) ? CUR.name : '';
@@ -2972,6 +2999,8 @@ async function render(){
   const full = route();
   if(full.startsWith('i/')) return; // 처리 중
   await useEd(edOf(full));
+  /* #/my — 홈 화면 아이콘 바로가기 «내 기록»: 참여한 미션의 내 기록으로, 없으면 첫 화면 */
+  if(full==='my'){ const m=myHome(); location.replace(location.pathname+location.search+(m ? m+'mine' : '#/home')); return; }
   const r = sub();
   /* 한영 병기: 미션 소개는 그 미션, 로그인·가입은 들어온 미션, 그 밖에는 지금 미션을 따른다 */
   BIL = !!((r.startsWith('about/') ? ED[r.slice(6).split('/')[0]] : (r==='login' || r==='signup') ? ED[getCtx()] : (r.startsWith('admin') ? null : CUR)) || {}).bilingual;
@@ -5762,7 +5791,8 @@ function vDone(){
     ${near}
     ${stamp}
     <button class="btn main block" id="start">${btnL('＋ 하나 더 기록하기','＋ Record')}</button>
-    <a class="btn light block" href="${homeHref()}">${btnL('내 기록 보기','My Records')}</a></div>
+    <a class="btn light block" href="${homeHref()}">${btnL('내 기록 보기','My Records')}</a>
+    ${a2hsKind()?`<button type="button" class="btn light block" data-a2hs>${BIL?'Add to Home Screen':'홈 화면에 추가하기 — 앱처럼 한 번에 열려요'}</button>`:''}</div>
     ${accAsk() && !accLater('done') ? `<div class="card stack" style="gap:10px" id="accask">
       <p class="h3">${bi('이 기록을 내 컬러저널에 남길까요?','Keep this in your Color Journal?')}</p>
       <p class="small">지금은 이 휴대폰·이 브라우저에만 이어져 있어요. 아이디를 만들면 휴대폰을 바꿔도, 다른 미션에 참여해도 기록이 한곳에 모여요.${enLine('Right now it’s linked only to this browser. Create an ID to keep your records across devices and missions.')}</p>
@@ -6761,6 +6791,8 @@ async function admExport(){
 async function boot(){
   try{
     /* 주소만으로(colorhunters.app) 들어오면 로그인했더라도 컬러헌터스 랜딩부터. 울릉 기록 화면은 #/ (머리글 «내 기록») */
+    /* 홈 화면 아이콘으로 열면(주소 #/) 마지막에 본 미션 화면으로. 적어 둔 것이 없으면 첫 화면 */
+    if(isStandalone() && (!location.hash || location.hash==='#' || location.hash==='#/')){ const l=a2hsLastGet(); history.replaceState(null, '', location.pathname+location.search+(l||'#/home')); }
     if(!location.hash) history.replaceState(null, '', location.pathname+location.search+'#/home');
     const r=route();
     CUR = edOf(r); S.edLoaded = CUR.slug;
@@ -6822,6 +6854,97 @@ async function verCheck(){
 }
 verCheck(); setInterval(verCheck, VER.every);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') verCheck(); });
+
+/* ================= 홈 화면에 추가(앱처럼 쓰기) =================
+   모바일 브라우저에서만 보인다. 홈 화면 아이콘으로 연 경우(standalone)에는 띠·메뉴·단추를 모두 숨긴다.
+   서비스 워커는 두지 않는다 — Android Chrome은 manifest만으로 설치 창을 띄운다. */
+const A2 = { ev:null, KEY_X:'ch_a2hs_x', KEY_LAST:'ch_last', DAYS:14 };
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); A2.ev=e; });
+window.addEventListener('appinstalled', ()=>{ A2.ev=null; a2hsSync(); });
+function isStandalone(){ try{ return navigator.standalone===true || matchMedia('(display-mode: standalone)').matches; }catch(e){ return false; } }
+function a2hsEnv(){
+  const ua=navigator.userAgent||'';
+  const ipad=/iPad/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const ios=ipad || /iPhone|iPod/i.test(ua), and=/Android/i.test(ua);
+  const app=/KAKAOTALK/i.test(ua)?'카카오톡' : /Instagram/i.test(ua)?'인스타그램' : /NAVER\(/i.test(ua)?'네이버 앱' : /BAND\//i.test(ua)?'밴드' : /FBAN|FBAV|FB_IAB/i.test(ua)?'페이스북' : /Line\//i.test(ua)?'라인' : /DaumApps/i.test(ua)?'다음 앱' : '';
+  return {ios, and, ipad, app, kakao:/KAKAOTALK/i.test(ua), safari: ios && !/CriOS|FxiOS|EdgiOS|Whale/i.test(ua), samsung:/SamsungBrowser/i.test(ua)};
+}
+/* '' = 안내 없음(PC·홈 화면 아이콘으로 연 경우), 'inapp' | 'ios' | 'android' */
+function a2hsKind(){ if(isStandalone()) return ''; const e=a2hsEnv(); if(!e.ios && !e.and) return ''; return e.app ? 'inapp' : e.ios ? 'ios' : 'android'; }
+function a2hsClosed(){ try{ const t=+localStorage.getItem(A2.KEY_X)||0; return Date.now()-t < A2.DAYS*864e5; }catch(e){ return false; } }
+function a2hsLastGet(){ try{ const l=localStorage.getItem(A2.KEY_LAST)||''; return /^#\/(about\/[a-z]+|m\/[a-z]+\/|jb\/)?$/.test(l) ? l : ''; }catch(e){ return ''; } }
+/* 마지막에 본 미션 화면 주소를 적어 둔다 (첫 화면·About·로그인은 적지 않는다) */
+function a2hsLastSet(){
+  const r=route(); let l='';
+  if(r.startsWith('about/')){ const k=r.slice(6).split('/')[0]; if(ED[k]) l='#/about/'+k; }
+  else{ const e=Object.values(ED).find(x=>underBase(r, x)); if(e) l='#/'+e.base; else if(S.me && !/^(home|story|login|signup|my|i\/)/.test(r)) l='#/'; }
+  if(l){ try{ localStorage.setItem(A2.KEY_LAST, l); }catch(e){} }
+}
+function a2hsSync(){
+  const el=$('#a2hs'); if(!el) return;
+  a2hsLastSet();
+  const r=route(), about=r.startsWith('about/'), land=document.body.classList.contains('land') && r!=='story';
+  const on = !!a2hsKind() && !a2hsClosed() && (about || land);
+  document.body.classList.toggle('a2hs-on', on);
+  if(!on){ el.hidden=true; return; }
+  el.innerHTML=`<img src="icon-192.png?v=5" alt="" width="34" height="34"><span class="t"><b>홈 화면에 추가하기</b><span>앱처럼 한 번에 열려요${BIL?' · Add to Home Screen':''}</span></span><button type="button" class="add" data-a2hs>${btnL('추가','Add')}</button><button type="button" class="x" data-a2hsx aria-label="${btnL('닫기','Close')}">✕</button>`;
+  el.hidden=false;
+  /* 아래에 붙어 있는 단추 줄(첫 화면 탭·소개의 «기록하기»)이 있으면 그 바로 위에 놓는다 */
+  let b=0; document.querySelectorAll('.L-tab,.ab-bar').forEach(x=>{ if(getComputedStyle(x).display!=='none'){ const t=x.getBoundingClientRect().top; if(t>0) b=Math.max(b, window.innerHeight-t); } });
+  el.style.bottom=Math.round(b)+'px'; el.classList.toggle('low', !b);
+}
+const SHARE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function a2hsSheet(kind){
+  document.querySelectorAll('.sheet.a2s').forEach(x=>x.remove());
+  const e=a2hsEnv(), en=t=>BIL?`<span class="en">${t}</span>`:'', li=(n,ko,t)=>`<li><i>${n}</i><span>${ko}${en(t)}</span></li>`;
+  const note=`<p class="note">홈 화면 아이콘으로 열면 주소창 없이 앱처럼 보여요. 처음 한 번은 별명·로그인을 다시 해 주세요.${en('It opens like an app, without the address bar. Enter your nickname or log in once more the first time.')}</p>`;
+  const close=`<button type="button" class="btn light block" data-close>${btnL('닫기','Close')}</button>`;
+  let html='';
+  if(kind==='inapp'){
+    const br=e.ios?'Safari':'Chrome', brRo=e.ios?'Safari로':'Chrome으로';
+    html=`<h2>지금은 ${h(e.app)} 안에서 열려 있어 홈 화면에 추가할 수 없어요${en(`You’re inside another app’s browser. Open this page in ${br} to add it to your Home Screen.`)}</h2>
+      ${e.kakao ? `<p style="margin:0">${brRo} 연 다음 «홈 화면에 추가»를 눌러 주세요.</p><button type="button" class="btn main block" data-a2open>${BIL?'Open in Safari · Chrome':'Safari·Chrome으로 열기'}</button>`
+        : `<ol>${li(1,'화면 위나 아래의 <b>⋯</b>(또는 ⋮) 메뉴를 눌러요','Tap the ⋯ menu.')}${li(2,`<b>«다른 브라우저로 열기»</b>(${brRo} 열기)를 골라요`,`Choose “Open in ${br}”.`)}</ol><button type="button" class="btn main block" data-a2copy>${btnL('주소 복사','Copy Link')}</button>`}
+      ${close}`;
+  } else if(kind==='ios'){
+    const where = e.ipad ? '위쪽' : e.safari ? '아래' : '주소창 옆';
+    html=`<h2>홈 화면에 추가하기${en('Add to Home Screen')}</h2>
+      <ol>${li(1,`${where} <b>공유 버튼</b> ${SHARE_SVG} 을 눌러요`,'Tap the Share button.')}${li(2,'<b>«홈 화면에 추가»</b>를 골라요','Choose “Add to Home Screen”.')}${li(3,'오른쪽 위 <b>«추가»</b>를 눌러요','Tap “Add” at the top right.')}</ol>
+      ${note}${close}${(e.safari && !e.ipad)?'<span class="arrow" aria-hidden="true">▼</span>':''}`;
+  } else {
+    html=`<h2>홈 화면에 추가하기${en('Add to Home Screen')}</h2>
+      <ol>${e.samsung ? li(1,'아래 <b>≡ 메뉴</b>를 눌러요','Tap the ≡ menu.')+li(2,'<b>«현재 페이지 추가» → «홈 화면»</b>을 골라요','Choose “Add page to” → “Home screen”.')
+        : li(1,'오른쪽 위 <b>⋮ 메뉴</b>를 눌러요','Tap the ⋮ menu at the top right.')+li(2,'<b>«홈 화면에 추가»</b>(또는 «앱 설치»)를 골라요','Choose “Add to Home screen” or “Install app”.')}</ol>
+      ${note}${close}`;
+  }
+  const d=document.createElement('div'); d.className='sheet a2s';
+  d.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-label="홈 화면에 추가하기">${html}</div>`;
+  d.addEventListener('click', async ev=>{
+    if(ev.target===d || ev.target.closest('[data-close]')){ d.remove(); return; }
+    if(ev.target.closest('[data-a2open]')){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); return; }
+    if(ev.target.closest('[data-a2copy]')){ try{ await navigator.clipboard.writeText(location.href); toast(BIL?'Link copied':'주소를 복사했어요'); }catch(x){ toast(location.href, 6000); } }
+  });
+  document.body.appendChild(d);
+}
+async function a2hsGo(){
+  const k=a2hsKind(); if(!k) return;
+  if(k==='android' && A2.ev){
+    const ev=A2.ev; A2.ev=null;
+    try{ ev.prompt(); const c=await ev.userChoice; if(c && c.outcome==='accepted'){ try{ localStorage.setItem(A2.KEY_X, String(Date.now())); }catch(e){} a2hsSync(); } }catch(e){ a2hsSheet('android'); }
+    return;
+  }
+  a2hsSheet(k);
+}
+document.addEventListener('click', e=>{
+  if(e.target.closest('[data-a2hsx]')){ try{ localStorage.setItem(A2.KEY_X, String(Date.now())); }catch(x){} a2hsSync(); return; }
+  if(e.target.closest('[data-a2hs]')){ e.preventDefault(); a2hsGo(); return; }
+  /* 홈 화면 아이콘으로 연 화면에서는 바깥 사이트 링크를 새 창으로 — 앱 화면이 바깥 사이트로 바뀌어 돌아올 길이 없어지지 않게 */
+  const a=e.target.closest('a[href]');
+  if(a && isStandalone() && !a.target && /^https?:/i.test(a.getAttribute('href')||'') && a.host!==location.host){ e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
+});
+{ let t=0; const later=()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(a2hsSync); };
+  new MutationObserver(later).observe(document.getElementById('view'), {childList:true});
+  window.addEventListener('resize', later); window.addEventListener('hashchange', ()=>setTimeout(later, 0)); }
 
 boot();
 </script>
