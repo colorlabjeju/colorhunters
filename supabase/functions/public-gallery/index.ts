@@ -17,9 +17,9 @@ const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 �
 // 기록 목록(갤러리)·색 지도·최근 기록·요약이 모두 같은 범위. 다른 미션의 규칙은 바뀌지 않는다(인정 + 공개 선정).
 //  · 숨김 = 운영진이 review_reasons에 «숨김»을 넣은 기록. 올린 사람이 고쳐 다시 내 상태가 바뀌어도 사유가 남아 있는 동안은 계속 빠진다.
 //  · 올린 사람이 스스로 내리는 것은 공개 동의(share)를 끄는 것.
-const OPEN_EDITIONS = new Set(["camellia"]);
+const OPEN_EDITIONS = new Set(["camellia", "andong"]);
 // 어디서든 기록하는 미션: 숫자 줄의 «장소»를 참여 장소 밖 기록까지 반경 500m 단위로 센다
-const ANYWHERE_EDITIONS = new Set(["camellia"]);
+const ANYWHERE_EDITIONS = new Set(["camellia", "andong"]);
 const PLACE_M = 500;
 const distM = (la1: number, ln1: number, la2: number, ln2: number) => {
   const R = 6371000, rad = Math.PI / 180, dLa = (la2 - la1) * rad, dLn = (ln2 - ln1) * rad;

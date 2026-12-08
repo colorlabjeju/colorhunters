@@ -374,6 +374,19 @@ body.recp #view{display:none}
 .rp-wrap img{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;pointer-events:none}
 .rp-roi{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:2px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .rp-roi::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.cd-frame{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#EFEAE0}.cd-frame svg{height:86%;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
+.rp-lens.fgl{width:110px;height:110px;margin:-55px 0 0 -55px}
+.rp-lens.fgl::before,.rp-lens.fgl::after{content:"";position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.rp-lens.fgl::before{width:22px;height:2px;margin:-1px 0 0 -11px}.rp-lens.fgl::after{width:2px;height:22px;margin:-11px 0 0 -1px}
+.fgba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}
+.fgba>div{display:flex;flex-direction:column;gap:3px;min-width:0}.fgba i{display:block;width:56px;height:56px;border-radius:10px;border:1px solid var(--line)}
+.fgba b{font-size:15px}.fgba span{font-size:13px;color:var(--ink3);font-family:ui-monospace,Menlo,monospace}
+.fgba .fgar{align-items:center;text-align:center;font-size:20px;color:var(--ink3)}.fgba .fgar small{font-size:12.5px;font-weight:700;color:#2F4A3E;font-family:var(--font)}
+.fgok{padding:12px 14px;border-radius:14px;background:#E5EEE7;color:#24402F;font-size:15.5px}
+.fgst{position:absolute;right:10px;top:10px;background:rgba(36,64,47,.88);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700;line-height:1.5;pointer-events:none}.fgst.b{background:rgba(60,60,60,.8)}
+.fgguide{position:absolute;height:0;border-top:2px dashed #fff;filter:drop-shadow(0 0 1px rgba(0,0,0,.9));pointer-events:none}
+.fgkm{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.fgkl{position:absolute;transform:translate(-50%,-100%);margin-top:-18px;background:#23434F;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
 .rp-lens{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.45);background-repeat:no-repeat;pointer-events:none;z-index:3}
 .rp-lens::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
 .rp-lens[hidden]{display:none}
@@ -1326,9 +1339,14 @@ function chipSVG(){
     +`<rect x="7.5" y="54.6" width="8" height="1.4" rx=".7" fill="#FFFFFF" opacity=".85"/><rect x="24" y="53.6" width="6.5" height="2.6" rx="1" fill="#FFFFFF"/></g>`
     +`<g transform="rotate(7 49 38)"><rect x="39.5" y="8" width="19" height="58" rx="2.5" fill="#FFFFFF" stroke="#CFCAB8"/>${cs.map((c,i)=>`<rect x="42" y="${10.5+i*13.4}" width="14" height="12" fill="${c}"/>`).join('')}</g></svg>`;
 }
-function frameSVG(){
-  /* 위쪽 정사각 창은 뚫린 자리: 바깥 틀에서 창을 빼고(evenodd) 테두리만 그린다 */
-  return `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M18 3h28a2 2 0 0 1 2 2v62a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM21.5 9v21h21V9Z" fill="#FFFFFF" fill-rule="evenodd" stroke="#CFCAB8"/><rect x="24" y="36" width="16" height="2" rx="1" fill="#8A8A8A"/></svg>`;
+/* 관찰 프레임(Observation Frame): 흰 카드 · 위쪽 가운데 둥근 정사각 창(뚫린 자리, 테두리만) · «Color Hunting» · 맨 아래 끝에 붙은 다섯 칸 회색 띠(밝은 → 검정) */
+const FRAME_GRAYS = ['#C9C9C9','#A1A1A1','#797979','#555555','#303030'];   /* K20·K40·K60·K80·K100 그림용 */
+function frameGraySVG(){
+  const g=FRAME_GRAYS, w=6.4;
+  return `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M18 3h28a2 2 0 0 1 2 2v62a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM24 9a2.5 2.5 0 0 0-2.5 2.5v16a2.5 2.5 0 0 0 2.5 2.5h16a2.5 2.5 0 0 0 2.5-2.5v-16a2.5 2.5 0 0 0-2.5-2.5Z" fill="#FFFFFF" fill-rule="evenodd"/>`
+    +`<path d="M16 61h${w}v8H18a2 2 0 0 1-2-2Z" fill="${g[0]}"/>${[1,2,3].map(i=>`<rect x="${16+w*i}" y="61" width="${w}" height="8" fill="${g[i]}"/>`).join('')}<path d="M${16+w*4} 61H48v6a2 2 0 0 1-2 2h-${w-2}Z" fill="${g[4]}"/>`
+    +`<path d="M18 3h28a2 2 0 0 1 2 2v62a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="none" stroke="#CFCAB8"/><rect x="21.5" y="9" width="21" height="21" rx="2.5" fill="none" stroke="#CFCAB8"/>`
+    +`<text x="32" y="39.5" text-anchor="middle" font-size="4.2" font-weight="700" font-family="system-ui,sans-serif" fill="#3A3A3A">Color Hunting</text></svg>`;
 }
 /* short: 문장 속 이름, tap: ① 사진에서 먼저 누를 곳 */
 const TOOLS = {
@@ -1337,8 +1355,9 @@ const TOOLS = {
   '숲':{g:'tf', t:'숲', name:'톤파인더 숲', ex:'나물·약초·잎·이끼', short:'톤파인더', tap:'톤파인더 가운데 구멍', match:'색 칸'},
   '꽃':{g:'tf', t:'꽃', name:'톤파인더 꽃', ex:'꽃·열매·호박·먹거리', short:'톤파인더', tap:'톤파인더 가운데 구멍', match:'색 칸'},
   '컬러칩':{g:'etc', t:'컬러카드·컬러칩', name:'컬러카드·컬러칩', ex:'컬러랩제주 카드·견본 칩', short:'컬러칩', tap:'컬러칩 가운데', match:'컬러칩'},
-  '컬러프레임':{g:'etc', t:'컬러프레임', name:'컬러프레임', ex:'흰 틀 창에 대상을 담아', short:'컬러프레임', tap:'프레임의 흰 테두리',
-    note:'컬러프레임은 흰 테두리로 그날 빛의 색(누렇거나 푸른 기운)을 맞춰요.'},
+  /* 저장 값은 예전 그대로 '컬러프레임'(예전 기록과 호환). 화면 이름만 «관찰 프레임 / Observation Frame» */
+  '컬러프레임':{g:'etc', t:'관찰 프레임', name:'관찰 프레임', en:'Observation Frame', ex:'흰 틀 창에 대상을 담아', short:'관찰 프레임', tap:'프레임의 흰 면',   /* match:'흰 면'은 frame-gray ① 화면을 넣을 때 함께 켠다 — 지금 켜면 예전 ① 화면이 «칸 맞추기»로 바뀐다 */
+    note:'흰 면으로 그날 빛의 색을, 맨 아래 회색 칸으로 밝기를 맞춰요.'},
   /* 기타: 흰 종이·회색 카드·다른 회사 색표 — 주민이 도구 이름을 적는다(tool_note) */
   '기타':{g:'etc', t:'기타', name:'기타 색 잣대', ex:'흰 종이·다른 색표', short:'색 잣대', tap:'도구 가운데',
     note:'흰 종이·회색 카드는 빛의 색만 맞출 수 있고, 다른 회사 색표는 측색값을 알아야 보정돼요.'},
@@ -1349,7 +1368,7 @@ function otherSVG(){
   return `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M17 8h22l10 10v44a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke="#CFCAB8"/><path d="M39 8v8a2 2 0 0 0 2 2h8Z" fill="#ECE8DE" stroke="#CFCAB8" stroke-linejoin="round"/><rect x="21" y="28" width="16" height="1.8" rx=".9" fill="#C9C5B8"/><rect x="21" y="34" width="22" height="1.8" rx=".9" fill="#DAD6CA"/></svg>`;
 }
 const NO_TOOL = '없음 (사진만)';
-const toolSVG = v => TF[v] ? tfSVG(TF[v]) : v==='컬러칩' ? chipSVG() : v==='컬러프레임' ? frameSVG() : v==='기타' ? otherSVG() : '';
+const toolSVG = v => TF[v] ? tfSVG(TF[v]) : v==='컬러칩' ? chipSVG() : v==='컬러프레임' ? frameGraySVG() : v==='기타' ? otherSVG() : '';
 /* note: «기타»일 때 주민이 적은 도구 이름 → «기타 색 잣대(흰 종이)» */
 /* cfg: 그 기록의 미션. 색 잣대를 쓰지 않는 미션(동백·제주블루스)의 키링 값은 톤파인더 이름과 같아도 «○○ 키링» */
 /* 미션이 색 잣대를 부르는 이름(ED.*.toolName {ko,en}) — 지금은 동백만 «톤파인더 / Tone Finder». 없으면 «키링 / keyring».
@@ -1402,6 +1421,20 @@ const CAM_CATS = [
 ];
 const CAM_REASONS = ['키링이 안 보이거나 작음','키링과 대상의 빛이 다름','흔들리거나 흐린 사진','고른 칸이 사진과 많이 다름','필터·보정이 들어간 사진','장소가 맞지 않음','사람 얼굴이 크게 나옴'];
 const CAM_CONSENT = 'cm-2026-11';
+/* 안동 한옥의 색: 분류(저장 값은 한국어, 영어는 EN.cats) · 색 잣대 이름 · 검수 사유(동백 사유에서 «키링»만 «관찰 프레임»으로) */
+const AND_TOOL = {ko:'관찰 프레임', en:'Observation Frame'};
+const AND_CATS = [
+  {v:'지붕·기와', ex:'기와, 처마, 서까래'},
+  {v:'나무(기둥·마루·문)', ex:'기둥, 마루, 대문, 나뭇결'},
+  {v:'벽·담장', ex:'흙벽, 회벽, 돌담'},
+  {v:'창호', ex:'창호지, 문살'},
+  {v:'단청·문양', ex:'단청, 장석, 무늬'},
+  {v:'돌(기단·주춧돌)', ex:'기단, 주춧돌, 디딤돌'},
+  {v:'마당·나무·꽃', ex:'마당과 뜰의 나무·꽃'},
+  {v:'생활·공예', ex:'생활 도구, 공예품'},
+  {v:'기타', ex:'그 밖에 눈에 들어온 색'}
+];
+const AND_REASONS = CAM_REASONS.map(t=>t.replace('키링이','관찰 프레임이').replace('키링과','관찰 프레임과'));
 
 const STATUS = {pending:['확인 중',''], approved:['인정','ok'], held:['보완 요청','warn'], rejected:['반려','bad']};
 /* 같은 대상이라도 때(계절·날·말리기 전후)나 자리가 다르면 각각 한 건 — 같은 날 같은 자리에서 두 번 올린 것만 중복으로 본다 */
@@ -1414,8 +1447,9 @@ const JB_REASONS = ['키링이 안 보이거나 작음','키링과 대상의 빛
 const CAM_TOOL = {ko:'톤파인더', en:'Tone Finder'};
 const ED = {
   ulleung:{slug:'ulleung', base:'', mode:'invite', name:'울릉 색채수집단', cats:CATS, rings:RINGS, center:[37.505,130.865], zoom:12,
-    ringQ:'어떤 색 잣대를 대고 찍나요?', ringHint:'톤파인더·컬러칩·컬러프레임처럼 색을 미리 재 둔 도구를 «색 잣대»라고 불러요. 찍을 대상과 비슷한 색이 많은 것을 고르세요.',
+    ringQ:'어떤 색 잣대를 대고 찍나요?', ringHint:'톤파인더·컬러칩·관찰 프레임처럼 색을 미리 재 둔 도구를 «색 잣대»라고 불러요. 찍을 대상과 비슷한 색이 많은 것을 고르세요.',
     tools:[{g:'톤파인더', items:['기본','바다','숲','꽃']}, {g:'다른 색 잣대', items:['컬러칩','컬러프레임','기타'], cols:3}],
+    adminRecolor:true,   /* 검수 상세의 색 고치기(openRecolor). 서버 함수 admin_recolor가 울릉을 받도록 한 마이그레이션(20261209)과 짝 */
     catHint:'바다가 주인공이면 «바다», 산·들판·바위·절벽처럼 땅이 주인공이면 «풍경·지질».',
     subcats:{'식물·꽃·열매':{v:'나물·약초', t:'나물·약초로도 써요', d:'먹거나 약으로 쓰는 풀·열매면 체크 — 따는 때와 먹는 법을 여쭤요'},
              '바다':{v:'갯바위·해조류', t:'갯바위·해조류를 가까이 찍었어요', d:'체크하지 않으면 바다 풍경(물빛·파도)으로 남아요'}},
@@ -1513,12 +1547,42 @@ const ED = {
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'꽃잎, 꽃술, 떨어진 꽃처럼 찍은 부분이나 그날의 느낌을 적어 주세요 / e.g. petals, stamens, a fallen flower, or how it felt',
+    arHue:true,   /* 색 고치기에서 «동백색 범위 밖» 표시와 노란색 물음(꽃술)을 쓴다 — 동백만 */
     adminRecolor:true,   /* 검수 상세에서 관리자가 대표색·구성 색을 고치고 빛을 맞춘다(openRecolor). 다른 미션의 검수 화면은 그대로 */
+    arHue:true,   /* 색 고치기에서 «동백색 범위 밖» 표시와 노란색 물음(꽃술)을 쓴다 — 동백만 */
     tapMode:'swatch-lock',   /* ① 화면: 칸(스와치)은 한 번 고르면 고정, 그 뒤 탭은 대상만 옮긴다(vP1Lock). 다른 미션은 이 값이 없으면 예전 그대로 */
     askCategory:false, defaultCat:'꽃',   /* 기록하기에서 «무엇을 기록하나요?»를 묻지 않고 분류를 '꽃'으로 저장한다. 분류 칩·목록·카드의 분류 글도 숨긴다(예전 기록의 다른 분류는 상세에서만) */
     homeTitle:'님의 동백 기록', homeNote:'참여 장소마다 한 건 이상 남기면 스탬프가 찍혀요. 같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
     foot:'문의: 컬러랩제주 · colorhunting.org', reasons:CAM_REASONS, about:'camellia',
-    joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'}
+    joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'},
+  /* 안동 한옥의 색 — 동백과 같은 틀(누구나·별칭·올리면 바로 공개·한영 병기)에서 나우다·스탬프·꽃 관련을 뺐다. 기간 없이 상시(ongoing).
+     색 잣대는 «관찰 프레임» 하나(keyring 저장 값 '컬러프레임') — ① 화면은 frame-gray(fgOn). 측색 도구 표(tool)는 쓰지 않는다(colors.ref.tool = 'frame').
+     startDefault:'ring' — 기록하기 첫 화면의 기본이 «관찰 프레임과 함께». 장소: 수졸당·도산서원(editions.places), 수졸당 좌표는 주소를 받으면 spotAt에 */
+  andong:{slug:'andong', base:'m/andong/', mode:'public', name:'안동 한옥의 색', cats:AND_CATS, rings:[], center:[36.62,128.78], zoom:11, consentVer:'andong-1',
+    keyring:'컬러프레임', toolName:AND_TOOL, ringFixed:true, chips:false, taps:true, conditions:true, stamps:false, bilingual:true, aboutB:true,
+    titleEn:'Colors of Andong Hanok', whereKo:'안동 한옥', whereEn:'Hanok in Andong', joinTitleEn:'What color is the hanok today?', homeTitleEn:'Your hanok records',
+    heroKicker:'COLOR HUNTING', heroTitle:'한옥의 색을 찾아라', heroTitleEn:'Find the colors of Hanok',
+    heroSteps:[['📷','프레임과 함께 찍기','Shoot with the frame'],['🎨','색 맞추기','Match the color'],['📍','기록하기','Record it']],
+    introKo:'기와, 나무, 흙벽, 창호지, 단청. 관찰 프레임을 대고 한옥의 색을 찍어, 그 색에 나만의 이름을 붙여 보세요. 우리가 찾은 색이 모여 안동 한옥의 색 지도가 됩니다.',
+    introEn:'Roof tiles, timber, earthen walls, paper windows, dancheong. Photograph the colors of hanok with the observation frame and give each one a name of your own. Together they become a color map of Andong hanok.',
+    ongoing:true, question:'한옥은 어떤 색으로 지어졌을까요?', questionEn:'What colors is hanok built in?',
+    detail:true, blocks:'andong', anywhere:true, startChoice:true, startDefault:'ring', bloom:false, nearSpot:false,
+    startPhoto:'사진만 — 한옥 사진 한 장으로 기록해요',
+    whereNote:['참여 장소가 아니어도 괜찮아요. 수졸당·도산서원에서 찍었다면 그 장소를, 아니면 «다른 곳»을 골라 주세요.','Anywhere is fine. Choose the spot if you were at one, or “Somewhere else”.',
+      '사람이 사는 집은 길에서 보이는 곳만 찍어 주세요','Only photograph what’s visible from the street'],
+    offTopic:'한옥과 관계없음', weekTitle:['이번 주 한옥색','This week’s hanok colors'], gatherTitle:'한옥 모아 보기',
+    heroImg:'img/andong.jpg', aboutColor:'#4A3B2E', shortUrl:'colorhunters.app/andong',
+    colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
+    mapView:{center:[36.62,128.78], zoom:11},
+    mapLegend:['색 = 그곳에서 찍힌 한옥의 색','Color = hanok color recorded there'],
+    spotAt:{'도산서원':[36.7276,128.8456]},
+    noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 하회마을 골목, 봉정사 대웅전',
+    placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 수졸당 처마 그늘',
+    usage:false, storyPh:'찍은 부분(처마·기둥·창호…)과 그날의 느낌 / e.g. eaves, pillar, window paper, and how it felt',
+    adminRecolor:true, askCategory:true,
+    homeTitle:'님의 한옥 기록', homeNote:'같은 장소라도 대상이 다르면 각각 한 건입니다. 사람 얼굴이 크게 나오지 않게 찍어 주세요.',
+    foot:'문의: 컬러랩제주 · colorhunting.org', reasons:AND_REASONS, about:'andong',
+    joinTitle:'오늘 한옥은 무슨 색인가요?', nickPh:'예: 한옥 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「안동 한옥의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'}
 };
 let CUR = ED.ulleung;
 
@@ -1546,7 +1610,7 @@ const spotOpts = (list, ed, fn) => spotGroups(list, ed).map(([g,ps])=>g ? `<optg
 /* 영어 문구 — 혜택 문구는 나우다 포인트·응모 대상이 외국인에게도 해당되는지 확인 전이라 한 줄로만 둔다(바꿀 때 여기만) */
 const EN = {
   reward:'Rewards are for nowda members. See details at the venue.',
-  cats:{'꽃':'Flower','잎':'Leaf','열매':'Fruit','나무·껍질':'Tree & Bark','흙·돌':'Soil & Stone','바다·물':'Sea & Water','하늘':'Sky','건축':'Architecture','음식':'Food','기타':'Other'},
+  cats:{'지붕·기와':'Roof & Tiles','나무(기둥·마루·문)':'Timber','벽·담장':'Walls & Fences','창호':'Windows & Doors','단청·문양':'Dancheong & Patterns','돌(기단·주춧돌)':'Stone','마당·나무·꽃':'Yard & Garden','생활·공예':'Daily Objects & Crafts','꽃':'Flower','잎':'Leaf','열매':'Fruit','나무·껍질':'Tree & Bark','흙·돌':'Soil & Stone','바다·물':'Sea & Water','하늘':'Sky','건축':'Architecture','음식':'Food','기타':'Other'},
   wx:{'맑음':'Sunny','구름 조금':'Partly cloudy','흐림':'Cloudy','비·눈':'Rain / Snow','안개':'Fog'},
   status:{pending:'In review', approved:'Verified', held:'Fix requested', rejected:'Declined'}
 };
@@ -2135,10 +2199,13 @@ function zoomable(wrap, q, opt={}){
   const zoomAt=(s, fx, fy)=>{ const z=zvOf(q), ux=(z.ox+fx)/z.s, uy=(z.oy+fy)/z.s; s=Math.min(ZOOM.max, Math.max(1, s)); put(s, ux*s-fx, uy*s-fy); };
   const rel=(x, y)=>{ const rc=wrap.getBoundingClientRect(); return {fx:(x-rc.left)/rc.width, fy:(y-rc.top)/rc.height}; };
   const lens = opt.lens ? (()=>{ const l=document.createElement('span'); l.className='rp-lens'; l.hidden=true; wrap.appendChild(l); return l; })() : null;
+  /* opt.lens.fine(): 회색 띠 짚기처럼 작은 칸을 짚을 때 — 지름 110px·3배·가운데 십자, 손가락 위쪽 80px(마우스는 그 자리) */
+  const fine=()=>!!(opt.lens && opt.lens.fine && opt.lens.fine());
   const showLens=e=>{ if(!lens) return; const wr=wrap.getBoundingClientRect(), zr=zi.getBoundingClientRect(), px=e.clientX-wr.left, py=e.clientY-wr.top;
     if(px<0||py<0||px>wr.width||py>wr.height){ lens.hidden=true; return; }
-    const c=opt.lens.crop||null, fw=zr.width/(c?c.w:1), fh=zr.height/(c?c.h:1), ix=(c?c.x*fw:0)+(e.clientX-zr.left), iy=(c?c.y*fh:0)+(e.clientY-zr.top), Z=zvOf(q).s>1?2:2.5, L=132;
-    lens.hidden=false; lens.style.left=px+'px'; lens.style.top=(py<L+30 ? py+L/2+34 : py-L/2-34)+'px'; lens.style.backgroundImage=`url("${opt.lens.url}")`;
+    const fn=fine(); lens.classList.toggle('fgl', fn);
+    const c=opt.lens.crop||null, fw=zr.width/(c?c.w:1), fh=zr.height/(c?c.h:1), ix=(c?c.x*fw:0)+(e.clientX-zr.left), iy=(c?c.y*fh:0)+(e.clientY-zr.top), Z=fn?3:(zvOf(q).s>1?2:2.5), L=fn?110:132;
+    lens.hidden=false; lens.style.left=px+'px'; lens.style.top=(fn ? (e.pointerType==='mouse' ? py : (py<140 ? py+80 : py-80)) : (py<L+30 ? py+L/2+34 : py-L/2-34))+'px'; lens.style.backgroundImage=`url("${opt.lens.url}")`;
     lens.style.backgroundSize=`${fw*Z}px ${fh*Z}px`; lens.style.backgroundPosition=`${-(ix*Z-L/2)}px ${-(iy*Z-L/2)}px`; };
   const hideLens=()=>{ if(lens) lens.hidden=true; };
   const pts=new Map(); let g=null;   /* g.mode: press(누름) · drag(배율 1에서 누른 채 움직임) · pan(크게 본 채 밀기) · pinch(두 손가락) */
@@ -2150,6 +2217,7 @@ function zoomable(wrap, q, opt={}){
       g={mode:'pinch', d0:Math.hypot(a.x-b.x, a.y-b.y)||1, s0:z.s, ux:(z.ox+r.fx)/z.s, uy:(z.oy+r.fy)/z.s}; }
   });
   wrap.addEventListener('pointermove', e=>{
+    if(!g && e.pointerType==='mouse' && fine()){ showLens(e); return; }   /* 데스크톱: 누르지 않아도 마우스 자리에 돋보기 */
     if(!g || !pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if(g.mode==='pinch'){ if(pts.size<2) return; const [a,b]=[...pts.values()], r=rel((a.x+b.x)/2, (a.y+b.y)/2), s=Math.min(ZOOM.max, Math.max(1, g.s0*(Math.hypot(a.x-b.x, a.y-b.y)||1)/g.d0));
       put(s, g.ux*s-r.fx, g.uy*s-r.fy); return; }
@@ -2166,6 +2234,7 @@ function zoomable(wrap, q, opt={}){
     if(ok && (m==='press' || m==='drag')){ if(opt.tap) opt.tap(e); } else if(opt.cancel) opt.cancel();
   };
   wrap.addEventListener('pointerup', e=>end(e, true)); wrap.addEventListener('pointercancel', e=>end(e, false));
+  wrap.addEventListener('pointerleave', e=>{ if(!g) hideLens(); });
   wrap.addEventListener('click', e=>{ const b=e.target.closest('[data-z]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const z=zvOf(q), v=b.dataset.z;
     if(v==='1') put(1, 0, 0); else zoomAt(v==='in' ? z.s*ZOOM.step : z.s/ZOOM.step, 0.5, 0.5); sync(); });
   wrap.addEventListener('wheel', e=>{ if(!e.ctrlKey){ if(opt.wheel!=='plain' || (zvOf(q).s<=1 && e.deltaY>0)) return; } e.preventDefault(); const r=rel(e.clientX, e.clientY);
@@ -2895,7 +2964,7 @@ const LANDING = [
    desc:'겨울 정원에서 발견한 색을 함께 기록해요.',
    text:`제주 어디서든 동백을 만나면, 그날 그 자리의 동백 색을 찾아 남깁니다. ${CAM_TOOL.ko}가 없어도, 별칭만 정하면 누구나 참여할 수 있어요.`,
    sw:[['#7E1A2C',3],['#A8283D',4],['#C9455A',3],['#E08A93',2],['#F1D3D2',2],['#2F4A2B',3],['#5E7146',2]]},
-  {key:'ulleung', color:'#4F6B3E', badge:'참여 코드', meta:'울릉 색채수집단 · 톤파인더·컬러칩·컬러프레임', card:'나물·약초, 열매, 먹거리, 생업 재료. 주민의 시선으로 섬의 자원을 색으로 모읍니다.', title:'울릉색채수집 프로젝트', tag:'조사단 프로젝트 · 진행 중', sub:'울릉 헤리티지', state:'진행 중', tone:'ok',
+  {key:'ulleung', color:'#4F6B3E', badge:'참여 코드', meta:'울릉 색채수집단 · 톤파인더·컬러칩·관찰 프레임', card:'나물·약초, 열매, 먹거리, 생업 재료. 주민의 시선으로 섬의 자원을 색으로 모읍니다.', title:'울릉색채수집 프로젝트', tag:'조사단 프로젝트 · 진행 중', sub:'울릉 헤리티지', state:'진행 중', tone:'ok',
    desc:'주민의 시선으로 모으는 우리 지역의 색과 이야기.',
    text:'나물·약초, 열매, 먹거리, 생업 재료. 울릉 사람들이 함께 섬의 자원을 색으로 모아 「색채기반 울릉자원도감」을 만듭니다.',
    sw:[['#2E4A33',3],['#4F6B3E',3],['#86915D',3],['#B9AE7E',2],['#D9C9A0',2],['#2B4B55',3],['#6F8C95',2]]},
@@ -2903,14 +2972,15 @@ const LANDING = [
    desc:'걸으며 만나는 제주 바다의 푸른 색을 모아요.',
    text:'제주 해안을 걸으며 오늘의 바다색을 기록합니다. 별칭만 정하면 누구나, 언제든 참여하는 상시 미션입니다. 제주블루스 키링이 있으면 색을 숫자로까지 남길 수 있어요.',
    sw:[['#173E5A',3],['#1F5F82',3],['#2F86A6',3],['#6FB3C8',2],['#A9D3DC',2],['#D8ECEF',2],['#4A5A55',2]]},
-  {key:'tradition', color:'', badge:'', meta:'준비 중', card:'오래된 집과 공예에 남은 색을 찾아 나섭니다.', title:'한국의 전통색', tag:'아카이브 프로젝트 · 준비 중', sub:'한옥 컬러헌팅', state:'준비 중', tone:'',
-   desc:'한옥과 옛 공간에 깃든 우리 색을 찾아요.',
-   text:'기와, 나무, 흙벽, 창호지, 단청. 한옥과 전통 공간을 천천히 걸으며 오래된 색을 찾아 기록합니다. 안동 수졸당에서 시작합니다.',
+  /* 안동 한옥의 색 — 예전 «한국의 전통색»(준비 중) 자리. 사진은 수졸당(img/andong.jpg) */
+  {key:'andong', color:'#4A3B2E', badge:'진행 중', meta:'누구나 · 상시 · 관찰 프레임', card:'한옥과 전통건축에서 찾는 색', title:'안동 한옥의 색', tag:'상시 미션 · 누구나 참여', sub:'한옥 컬러헌팅', state:'참여 중', tone:'ok',
+   desc:'한옥과 전통건축에서 찾는 색',
+   text:'기와, 나무, 흙벽, 창호지, 단청. 관찰 프레임을 대고 한옥의 색을 찍어, 그 색에 나만의 이름을 붙여 보세요. 별칭만 정하면 누구나 참여할 수 있어요.',
    sw:[['#2C2B29',2],['#5B4A3A',3],['#8C6A4A',3],['#C7A27A',2],['#ECE4D3',3],['#B23A2E',2],['#1F5A7A',2],['#D9A62E',1]]}
 ];
 // 사진이 생기면 img/프로젝트키.jpg 로 넣고 여기에 경로를 적는다. 없으면 색띠 이미지를 보여 준다.
 /* 임시 사진(위키미디어 공용, 2026-11-23). 대표 사진이 오면 같은 파일 이름으로 바꾸고 LAND_CREDIT에서 해당 줄을 지운다. */
-const LANDING_IMG = {camellia:'img/camellia.jpg', ulleung:'img/ulleung.jpg', jejublues:'img/jejublues.jpg', tradition:'img/tradition.jpg'};
+const LANDING_IMG = {camellia:'img/camellia.jpg', ulleung:'img/ulleung.jpg', jejublues:'img/jejublues.jpg', andong:'img/andong.jpg'};
 const LAND_CREDIT = '사진: 울릉 — Korea.net/KOCIS(CC BY-SA 2.0) · 제주 바다 — lumoplank(CC0) · 안동 — Robert(CC BY 3.0), 위키미디어 공용';
 /* 협력 기관 특별 미션 — 사진 위에 기관 로고를 올린다. (동백 = 제주관광공사 나우다) */
 const LAND_PARTNER = {camellia:{name:'나우다', cap:'제주관광공사 × 컬러헌터스', badge:'특별 미션'}};
@@ -2924,12 +2994,12 @@ function projImage(x){
 }
 /* 랜딩 (시안 2026-11-23) — 표지 · 지금 열린 미션 · 나만의 컬러저널 · 지도로 만나는 컬러아카이브 · 제주의 색 · 컬러헌터가 된다는 것 · 바닥.
    지어낸 숫자·없는 글은 넣지 않는다: 기록 건수는 공개 기록이 쌓이면, «이달의 색» 읽을거리는 글이 생기면 추가. 사진은 LANDING_IMG에 경로를 적으면 카드에 들어간다. */
-const LAND_ORDER = ['camellia','ulleung','jejublues','tradition'];
+const LAND_ORDER = ['andong','camellia','ulleung','jejublues'];
 const LAND_CARD = {
   camellia:{badge:'진행중', d:'제주관광공사 나우다와 함께 찾는 겨울 동백색', acc:'누구나 참여', icon:'user'},
   ulleung:{badge:'진행중', d:'울릉의 자연과 삶이 만든 고유한 색', acc:'참여 코드', note:'(주민 전용)', icon:'lock'},
   jejublues:{badge:'진행중', d:'제주의 바다를 걸으며 기록하는 색', acc:'누구나 참여', icon:'user'},
-  tradition:{badge:'곧 열림', soon:true, d:'안동의 전통과 일상에서 발견하는 색', acc:'오픈 예정', icon:'cal'}
+  andong:{badge:'진행중', d:'한옥과 전통건축에서 찾는 색', acc:'누구나 참여', icon:'user'}
 };
 const LAND_ICON = {
   user:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.7 3.6-5.2 7-5.2s6.100 1.500 7 5.200"/></svg>',
@@ -2951,7 +3021,7 @@ const LAND_SPOTS = [
   {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung'},
   {n:'태백', s:'(곧 열림)', at:[37.164,128.986], up:true},
   {n:'홍성', s:'(곧 열림)', at:[36.601,126.661]},
-  {n:'안동', s:'(곧 열림)', at:[36.568,128.729]},
+  {n:'안동', s:'기록 진행 중', at:[36.568,128.729], live:true, editions:['andong'], to:'andong'},
   {n:'덕유산', s:'(곧 열림)', at:[35.86,127.746]}
 ];
 /* korea-map.svg 와 같은 투영(메르카토르, 경도 124.4–132.1 · 위도 32.95–38.75) */
@@ -3023,7 +3093,7 @@ function vNoInvite(){
       <p class="note">확인을 거친 기록은 각 미션의 «모인 기록»에 차례로 쌓입니다.</p>
     </div>
     <div class="L-mapbox">
-      <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도. 곧 열리는 지역: 태백, 홍성, 안동, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
+      <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도, 안동. 곧 열리는 지역: 태백, 홍성, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
         return p.to ? `<a class="${cls}" data-spot="${i}" href="#/about/${h(p.to)}" style="${landSpotPos(p.at)}">${inner}</a>` : `<span class="${cls}" style="${landSpotPos(p.at)}">${inner}</span>`; }).join('')}</div></div>
       <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 공개된 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
       <div id="lrecent" hidden><p class="xs" style="margin:0 0 6px;color:var(--e-ink2)">최근 모인 색</p><div class="cband" style="height:14px"></div></div>
@@ -3185,7 +3255,7 @@ const STEPS = `<div class="card stack" style="gap:10px"><p class="h3">이렇게 
   <p class="small muted">키링의 색 조각은 원래 색값을 알고 있는 기준색입니다. 함께 찍으면 빛과 휴대폰이 바꾼 색을 되돌려 대상의 색을 숫자로 남길 수 있어요.</p></div>`;
 /* 울릉: 키링 외에 컬러칩·컬러프레임도 쓰므로 «색 잣대»로 묶어 말한다 */
 const STEPS_TOOLS = `<div class="card stack" style="gap:10px"><p class="h3">이렇게 기록해요</p>
-  <ol class="tips" style="gap:8px"><li><b>색 잣대를 대고 한 장</b> — 톤파인더·컬러칩·컬러프레임을 대상 바로 옆, 같은 빛 아래에</li><li><b>색 잣대를 빼고 한 장</b> — 같은 자리에서 바로 이어서</li><li><b>장소와 시간</b> — 휴대폰 위치로 자동 기록</li><li><b>이름과 이야기</b> — 그 자리에서 본 것, 한두 문장</li></ol>
+  <ol class="tips" style="gap:8px"><li><b>색 잣대를 대고 한 장</b> — 톤파인더·컬러칩·관찰 프레임을 대상 바로 옆, 같은 빛 아래에</li><li><b>색 잣대를 빼고 한 장</b> — 같은 자리에서 바로 이어서</li><li><b>장소와 시간</b> — 휴대폰 위치로 자동 기록</li><li><b>이름과 이야기</b> — 그 자리에서 본 것, 한두 문장</li></ol>
   <p class="small muted">«색 잣대»는 색을 미리 재 둔 도구예요. 찍는 휴대폰은 달라도 잣대를 함께 찍으면, 빛과 카메라가 바꾼 색을 되돌려 대상의 색을 현장에서 본 색에 가깝게 숫자로 남길 수 있어요.</p></div>`;
 /* 미션마다 안내 카드 묶음 (좁은 화면은 «소개» 탭의 카드, 넓은 화면은 왼쪽 단의 접힌 안내로 같은 내용을 쓴다) */
 function aboutInner(key, eds){
@@ -3214,12 +3284,20 @@ function aboutInner(key, eds){
     <div class="card stack" style="gap:6px"><p class="h3"${T('Partners')}>함께하는 곳</p><p class="small" translate="no">${h(e.partner||'나우다 × 카멜리아힐')} · 컬러랩제주</p>
       <p class="small muted">올린 기록은 바로 이 페이지와 지도에 공개됩니다. 미션과 맞지 않는 기록은 컬러랩제주가 내릴 수 있어요.${enLine('Records are public on this page and the map right away. ColorLab Jeju may take down records that don’t fit the mission.')}</p></div>`;
   }
-  if(key==='tradition') return `
-    <div class="card stack" style="gap:10px"><p class="h3">무엇을 찾나요</p>
-      <dl><dt>지붕</dt><dd>기와, 처마, 서까래</dd><dt>벽과 문</dt><dd>흙벽, 회벽, 창호지, 문살</dd><dt>나무</dt><dd>기둥, 마루, 오래된 나뭇결</dd><dt>장식</dt><dd>단청, 장석, 생활 도구</dd></dl></div>
-    ${STEPS}
-    <div class="card stack" style="gap:6px"><p class="h3">시작하는 곳</p><p class="small">안동 수졸당에서 시작해 한옥이 있는 지역으로 넓혀 갑니다.</p></div>
-    <div class="notice">곧 열려요. 한옥 컬러헌팅 프로그램과 함께 시작합니다.</div>`;
+  if(key==='andong'){
+    const e = eds.andong || {}, A = ED.andong, places = (e.places||[]).map(p=>p && p.name).filter(Boolean), T = en => BIL ? ` data-en="${en}"` : '';
+    return `
+    <div class="card stack" style="gap:10px"><p class="h3"${T('Mission')}>미션</p>
+      <dl><dt>${bi('질문','Question')}</dt><dd>${h(e.question||A.question)}${enLine(h(A.questionEn))}</dd>
+      <dt>${bi('기간','Dates')}</dt><dd>상시 진행${enLine('Ongoing')}</dd>
+      <dt>${bi('준비물','What to bring')}</dt><dd>${tnH(A)}${enLine(tnEnH(A))}<span class="small muted">없어도 사진만으로 참여할 수 있어요${enLine('Optional. You can join with photos only.')}</span></dd>
+      <dt>${bi('장소','Where')}</dt><dd>안동의 한옥 어디서든${enLine('Any hanok in Andong')}${places.length?`<span class="small muted">시작하는 곳${BIL?' / Starting at':''}: <span translate="no">${places.map(h).join(' · ')}</span></span>`:''}</dd>
+      <dt>${bi('참여','Who can join')}</dt><dd>별칭만 정하면 누구나 (회원가입 없음)${enLine('Anyone. Just pick a nickname, no sign-up.')}</dd></dl></div>
+    <div class="card stack" style="gap:10px"><p class="h3"${T('What to record')}>기록하는 것</p>
+      ${AND_CATS.map(c=>`<div><b>${catL(c.v)}</b> <span class="small muted">— ${h(c.ex)}</span></div>`).join('')}</div>
+    <div class="card stack" style="gap:6px"><p class="h3"${T('Good to know')}>알아 두기</p>
+      <p class="small muted">올린 기록은 바로 이 페이지와 지도에 공개됩니다. 미션과 맞지 않는 기록은 컬러랩제주가 내릴 수 있어요.${enLine('Records are public on this page and the map right away. ColorLab Jeju may take down records that don’t fit the mission.')}</p></div>`;
+  }
   return `
     <div class="card stack" style="gap:10px"><p class="h3">미션</p>
       <dl><dt>질문</dt><dd>오늘, 이 바다는 무슨 색인가요?</dd><dt>장소</dt><dd>제주 해안 어디서나</dd><dt>준비물</dt><dd>휴대폰<br><span class="small muted">제주블루스 키링이 있으면 더 좋아요 — 뚜띠콜로리·컬러헌팅 프로그램에서 받을 수 있어요</span></dd><dt>기간</dt><dd>상시</dd><dt>참여</dt><dd>별칭만 정하면 누구나 (회원가입 없음)</dd></dl></div>
@@ -3240,11 +3318,12 @@ function foldCards(html, shut){
 const GAL_PAGE = 24;
 /* 주소: about/<미션>[/intro|records|mine]. 탭이 없으면 로그인한 주민(참여자)은 «모인 기록», 그 밖에는 «소개» */
 async function vAbout(path){
-  const [key, t0] = path.split('/');
+  let [key, t0] = path.split('/');
+  if(key==='tradition'){ location.replace('#/about/andong'+(t0?'/'+t0:'')); return ''; }   /* 예전 «한국의 전통색» 주소 → 안동 한옥의 색 */
   const x = LANDING.find(l=>l.key===key); if(!x) return vNoInvite();
   const ed = ED[key], member = canSeeMine(key), mineHref = ed ? '#/'+ed.base+'mine' : '';
   if(t0==='mine' && member){ location.replace(mineHref); return ''; }
-  const eds = (key==='camellia') ? await loadAllEditions().catch(()=>({})) : {};
+  const eds = (key==='camellia' || key==='andong') ? await loadAllEditions().catch(()=>({})) : {};
   const inner = aboutInner(key, eds);
   const tab = (t0==='records' || t0==='intro') ? t0 : (member ? 'records' : 'intro');
   if(ed && ed.aboutB) return vAboutB(key, x, ed, eds, member, mineHref, t0, inner);
@@ -3300,6 +3379,27 @@ function fromNowda(){
   try{ if(on) sessionStorage.setItem('ch_from','nowda'); else on = sessionStorage.getItem('ch_from')==='nowda'; }catch(e){}
   return on;
 }
+/* ===== 안동 상세 안내 세 칸 (ED.andong.blocks) — A 한옥의 색 · B 관찰 프레임으로 맞추는 법 · C 시작하는 곳. 동백 세 칸(.cd)의 틀을 그대로 쓴다. 협력 기관 이름·로고는 넣지 않는다 */
+function andBlocks(){
+  const en = t => `<span class="en">${t}</span>`;
+  const st = (n, pic, t, tEn, ko, e) => `<li><div class="cd-pic">${pic}</div><p class="cd-st"><span>${n}</span>${t}${en(tEn)}</p><p class="cd-sd">${ko}${en(e)}</p></li>`;
+  const A = `<section class="cd cd-a" aria-labelledby="cda-h"><div class="cd-two">
+      <div class="cd-txt"><h2 id="cda-h">한옥의 색${en('Colors of Hanok')}</h2>
+        <p>한옥은 나무·흙·돌·종이처럼 가까운 재료로 짓습니다. 재료가 가진 색과 세월이 만든 색이 함께 남아 있습니다.${en('Hanok are built from nearby materials — wood, earth, stone and paper. Their own colors and the colors of time remain together.')}</p></div>
+    </div></section>`;
+  const B = `<section class="cd cd-b" aria-labelledby="cdb-h">
+    <div class="cd-txt"><h2 id="cdb-h">${nt('관찰 프레임')}으로 맞추는 법${en('How to match with the Observation Frame')}</h2></div>
+    <ol class="cd-steps">
+      ${st('01', `<span class="cd-frame">${frameGraySVG()}</span>`, '흰 면 짚기', 'Tap the white area', '프레임의 흰 면을 누르면 그날 빛의 색과 밝기를 맞춰요', 'Tap the white area to match the light and brightness')}
+      ${st('02', `<span class="cd-frame win">${frameGraySVG()}</span>`, '창 안의 대상 짚기', 'Tap the target', '창 안에 보이는 대상을 눌러 색을 읽어요', 'Tap what you see through the window')}
+      ${st('03', `<span class="cd-frame strip">${frameGraySVG()}</span>`, '회색 띠 두 칸 (선택)', 'Gray strip (optional)', '맨 아래 회색 띠의 가장 왼쪽 칸과 검정 칸을 누르면 밝기를 더 정확히 맞춰요', 'Tap the leftmost and the black cell for a finer brightness match')}
+    </ol></section>`;
+  const C = `<section class="cd cd-a" aria-labelledby="cdc-h"><div class="cd-two">
+      <div class="cd-txt"><h2 id="cdc-h">시작하는 곳${en('Where it starts')}</h2>
+        <p>안동 수졸당과 도산서원에서 시작해 한옥이 있는 곳으로 넓혀 갑니다.${en('Starting at Sujoldang and Dosan Seowon in Andong, then on to other hanok.')}</p></div>
+    </div></section>`;
+  return {A, B, C};
+}
 function camBlocks(){
   const M = NOWDA_MISSION, en = t => `<span class="en">${t}</span>`, two = ([ko, e]) => `${h(ko)}${en(h(e))}`;
   const A = `<section class="cd cd-a" aria-labelledby="cda-h">
@@ -3341,11 +3441,12 @@ function camBlocks(){
    미션 색은 «소개» 칸 한 곳에만 쓴다. 지금은 ED.camellia.aboutB만 켜 둔다 */
 function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
   if(ed.galSource==='member') return vAboutU(key, x, ed, member, mineHref, t0, inner);   /* 울릉: 같은 틀, 갤러리 자료와 이야기 표시만 다르다 */
-  const e = eds[key] || {}, period = e.period || '', pen = periodEn(period);
+  /* 기간 없이 상시인 미션(ED.*.ongoing): 기간 자리에 «상시 진행 · Ongoing»만 — 끝나는 날·남은 날을 계산하지 않는다 */
+  const e = eds[key] || {}, period = ed.ongoing ? '상시 진행' : (e.period || ''), pen = ed.ongoing ? 'Ongoing' : periodEn(period);
   const mineN = (member && ed.slug===CUR.slug) ? S.records.length : null;
   const cmode = cmapMode(key), W = !!ed.galleryWide;
   /* 순서: 머리 → 모인 기록(숫자 줄) → 최근 기록 → 지도·모아 보기 → 상세 안내 세 칸(A → B → C) → 모든 기록. 나우다 QR(?from=nowda)로 오면 C만 머리 바로 아래로 */
-  const cb = ed.detail ? camBlocks() : null, nowda = !!cb && fromNowda();
+  const cb = ed.detail ? (ed.blocks==='andong' ? andBlocks() : camBlocks()) : null, nowda = !!cb && ed.blocks!=='andong' && fromNowda();
   const nums = `<div class="abB-nums"><p class="abB-tab" style="margin:0">모인 기록${BIL?' <span>/ Records</span>':''}</p><div class="abB-n" id="gnums"></div></div>`;
   setTimeout(()=>{ fillGallery(key); if(cmode) cmapInit(key); if(t0==='records'){ const el=document.querySelector('.abB-nums'); if(el) el.scrollIntoView({block:'start'}); } }, 0);
   const l2ko = [period, ed.whereKo].filter(Boolean).join(' · '), l2en = [pen, ed.whereEn].filter(Boolean).join(' · ');
@@ -3355,13 +3456,13 @@ function vAboutB(key, x, ed, eds, member, mineHref, t0, inner){
       ${ed.heroTitle?'':`<div class="abB-cap"><p class="c1"><b translate="no">${h(x.title)}</b>${BIL&&ed.titleEn?`<span translate="no">${h(ed.titleEn)}</span>`:''}</p>
         ${l2ko?`<p class="c2">${h(l2ko)}${BIL&&l2en?`<span>${h(l2en)}</span>`:''}</p>`:''}</div>`}</div>
     <div class="abB-about" style="--mc:${h(ed.aboutColor||x.color||'#242A26')}">
-      ${ed.heroTitle?`<div class="abB-kr"><p class="abB-kick" translate="no"><span class="plogo" role="img" aria-label="nowda"></span><span>X ${h(ed.heroKicker||'')}</span></p><span class="abB-badge" data-ghunters hidden></span></div>
+      ${ed.heroTitle?`<div class="abB-kr"><p class="abB-kick" translate="no">${LAND_PARTNER[key]?`<span class="plogo" role="img" aria-label="nowda"></span><span>X ${h(ed.heroKicker||'')}</span>`:`<span>${h(ed.heroKicker||'')}</span>`}</p><span class="abB-badge" data-ghunters hidden></span></div>
       <h1 class="abB-big">${h(ed.heroTitle)}${BIL&&ed.heroTitleEn?`<span>${h(ed.heroTitleEn)}</span>`:''}</h1>`
       :`<div class="row between" style="gap:10px;align-items:center"><h1 class="abB-h">소개${BIL?' <span>/ About</span>':''}</h1><span class="abB-badge" data-ghunters hidden></span></div>`}
       <p class="abB-ko">${tnW(h(ed.introKo||e.intro||x.text), ed)}</p>
       ${BIL&&ed.introEn?`<p class="abB-en">${tnW(h(ed.introEn), ed)}</p>`:''}
       ${ed.heroSteps?`<ol class="abB-how" aria-label="${h(biT('참여 방법','How it works'))}">${ed.heroSteps.map(([ic,ko,en])=>`<li><span class="ic" aria-hidden="true">${ic}</span><b>${h(ko)}</b>${BIL?`<small>${h(en)}</small>`:''}</li>`).join('')}</ol>`:''}
-      ${ed.heroTitle&&period?`<p class="abB-per">${h(period.replace(/\s*~\s*/,' — '))}</p>`:''}
+      ${ed.heroTitle&&period?`<p class="abB-per">${ed.ongoing?'상시 진행 · Ongoing':h(period.replace(/\s*~\s*/,' — '))}</p>`:''}
       <div class="abB-btns"><button class="btn w" data-rec="${h(key)}">${btnL('＋ 기록하기','＋ Record')}</button><a class="btn" href="#/about/${h(key)}/records" data-toresults>${btnL('모인 기록 보기','View Results')}</a></div>
     </div>
   </div></section>
@@ -3670,7 +3771,7 @@ function cmapHtml(key, mode, period){
       <div class="cmap-tip">${h(biT('지도를 누르면 움직일 수 있어요','Tap the map to move it'))}</div>
       ${mode==='demo'?`<div class="cmap-demo">예시 데이터 / Demo data</div>`:''}
     </div>
-    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`)}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
+    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${cfg.pickup?biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`):biIn('참여 장소','Spots')}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
     <div id="cmgather"></div>
   </section>`;
 }
@@ -3797,13 +3898,13 @@ function cmapBelow(key){
   const col = (ko, en, body) => `<div class="cmg-col"><h3>${ko}${BIL?` <span>/ ${en}</span>`:''}</h3>${body}</div>`;
   const cols = [
     col('기록이 많이 모인 장소', 'Top spots', top.length ? `<ol>${top.map(p=>`<li><span translate="no">${h(p.name)}</span><i>${p.count}</i></li>`).join('')}</ol>` : soon),
-    col('이번 주 동백색', 'This week’s camellias', wk.length ? `<div class="cmg-sw">${wk.map(p=>`<div><i style="background:${h(p.hex)}"></i>${h(p.hex)}</div>`).join('')}</div>` : soon)
+    col((cfg.weekTitle||['이번 주 동백색'])[0], (cfg.weekTitle||[0,'This week’s camellias'])[1], wk.length ? `<div class="cmg-sw">${wk.map(p=>`<div><i style="background:${h(p.hex)}"></i>${h(p.hex)}</div>`).join('')}</div>` : soon)
   ];
   /* 참여자 순위: ED.*.hunterRank를 켰을 때만 — 지금 받은 공개 기록의 별칭으로 센다 */
   if(cfg.hunterRank){ const by={}; ((g && g.list)||[]).forEach(r=>{ if(r.by) by[r.by]=(by[r.by]||0)+1; });
     const hs = Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,3);
     cols.push(col('참여자 순위', 'Top hunters', hs.length ? `<ol>${hs.map(([n,c])=>`<li><span translate="no">${h(n)}</span><i>${c}</i></li>`).join('')}</ol>` : soon)); }
-  ga.innerHTML = `<div class="cmg"><p>동백 모아 보기${BIL?' <span>/ Highlights</span>':''}</p><div class="cmg-cols" style="--n:${cols.length}">${cols.join('')}</div></div>`;
+  ga.innerHTML = `<div class="cmg"><p>${h(cfg.gatherTitle||'동백 모아 보기')}${BIL?' <span>/ Highlights</span>':''}</p><div class="cmg-cols" style="--n:${cols.length}">${cols.join('')}</div></div>`;
 }
 document.addEventListener('click', e=>{
   const sec = document.querySelector('[data-cmap]');
@@ -3825,8 +3926,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('#aboutback')) go(''
   /* «View Results»: 같은 주소에 있을 때도 기록 줄로 내려간다 */
   if(e.target.closest('[data-toresults]')){ const el=document.querySelector('#abw:not([hidden])')||document.querySelector('.abB-nums'); if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); } } });
 const REC_NOTE = {
-  ulleung:['울릉색채수집 프로젝트는 색채수집단이 기록해요','울릉 색채수집단으로 함께하는 주민·조사단이 아이디로 로그인해 기록합니다. 참여 문의는 컬러랩제주로 연락해 주세요.'],
-  tradition:['곧 열려요','한옥 컬러헌팅 프로그램과 함께 기록을 시작합니다.']
+  ulleung:['울릉색채수집 프로젝트는 색채수집단이 기록해요','울릉 색채수집단으로 함께하는 주민·조사단이 아이디로 로그인해 기록합니다. 참여 문의는 컬러랩제주로 연락해 주세요.']
 };
 function infoSheet(title, body){
   const d=document.createElement('div'); d.className='sheet';
@@ -3839,7 +3939,7 @@ document.addEventListener('click', e=>{
   const b=e.target.closest('button[data-rec], a[data-rec]'); if(!b) return;
   const key=b.dataset.rec;
   if(!Object.prototype.hasOwnProperty.call(ED, key) && !Object.prototype.hasOwnProperty.call(REC_NOTE, key)) return;
-  if(key==='jejublues' || key==='camellia'){ const e=ED[key]; S.draft=null; location.hash = '#/'+e.base+(S.part[key]?'new':''); return; }
+  if(ED[key] && ED[key].mode==='public'){ const e=ED[key]; S.draft=null; location.hash = '#/'+e.base+(S.part[key]?'new':''); return; }
   if(key==='ulleung' && S.me){
     if(isAnonUser() || (!S.me.consent_at && S.me.role!=='admin')){ go(''); return; }
     S.draft=newDraft(); go('new'); return;
@@ -4043,7 +4143,7 @@ function openRecord(r, opt){
   const rp=d.querySelector('[data-rpt]');
   if(rp){ const done=t=>{ rp.innerHTML=`<p class="small muted" style="margin:0">${t}</p>`; };
     rp.addEventListener('click', async e=>{
-      if(e.target.closest('[data-rptopen]')){ rp.innerHTML=`<p class="small" style="margin:0 0 8px"><b>신고 사유 / Reason</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${REPORT_REASONS.map(x=>`<button type="button" class="chip" data-rreason="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}<button type="button" class="link small" data-rptno>취소 / Cancel</button></div>`; return; }
+      if(e.target.closest('[data-rptopen]')){ rp.innerHTML=`<p class="small" style="margin:0 0 8px"><b>신고 사유 / Reason</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${REPORT_REASONS.map(x=>x[0]==='offtopic' && (ED[REC.cur&&REC.cur.key]||CUR).offTopic ? [x[0], (ED[REC.cur&&REC.cur.key]||CUR).offTopic, x[2]] : x).map(x=>`<button type="button" class="chip" data-rreason="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}<button type="button" class="link small" data-rptno>취소 / Cancel</button></div>`; return; }
       if(e.target.closest('[data-rptno]')){ rp.innerHTML='<button type="button" class="link small" data-rptopen>신고 / Report</button>'; return; }
       const b=e.target.closest('[data-rreason]'); if(!b) return;
       rp.querySelectorAll('button').forEach(x=>x.disabled=true);
@@ -4549,6 +4649,7 @@ function vRecord(id){
   if(extrasOf(r).length) setTimeout(async ()=>{ const ps=extrasOf(r), {data}=await sb.storage.from(BUCKET).createSignedUrls([...new Set(ps.flatMap(e=>[e.preview, e.path]).filter(Boolean))], 3600).catch(()=>({})); const u={}; (data||[]).forEach(x=>{ if(x && x.path && x.signedUrl) u[x.path]=x.signedUrl; });
     document.querySelectorAll('[data-xph]').forEach(el=>{ const a=u[el.dataset.xph]||u[el.dataset.xfull]; if(a) el.innerHTML=`<a href="${h(u[el.dataset.xfull]||a)}" target="_blank" rel="noopener"><img src="${h(a)}" alt=""></a>`; }); }, 0);
   const editing = S.textEdit===r.id && canEditText(r);
+  if(fgCan(r)) setTimeout(()=>{ const b=$('#fgdv'); if(b) b.onclick=()=>fgDetail(r, b); }, 0);
   if(cmtOn()) setTimeout(()=>{ const box=$('#cmtbox'); if(box) cmtMount(box, {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:myNick()}); cseenSet(CUR.slug); }, 0);
   return `<div><button type="button" class="btn light" data-rback>${btnL('← 내 기록','← My Records')}</button></div>
   <div class="card stack">
@@ -4556,6 +4657,7 @@ function vRecord(id){
     ${isHidden(r)?`<div class="notice">운영진이 숨긴 기록이에요. 다른 사람에게는 보이지 않아요. 궁금한 점은 컬러랩제주로 문의해 주세요.${enLine('This record was hidden by the organizers and is not visible to others.')}</div>`:r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${tnW(h(tnText((r.review_reasons||[]).join(', '))))}</div>`:''}
     ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div>`)}
     ${extrasOf(r).length?`<div class="xgrid">${extrasOf(r).map((e,i)=>`<div class="xth" data-xph="${h(e.preview||e.path)}" data-xfull="${h(e.path)}"></div>`).join('')}</div>`:''}
+    ${fgCan(r)?`<button type="button" class="link" id="fgdv" style="align-self:flex-start">${btnL('보정 후로 보기','View Corrected')}</button>`:''}
     ${colorBlock(r.colors, noTool(r))}
     ${cmtOn()?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
     <dl>${catHid(CUR, r.category)?'':`<dt>${bi('분류','Category')}</dt><dd>${BIL?catL(r.category):h(catText(r))}</dd>`}<dt>${CUR.tools?TOOL_WORD:bi(tnH(),TN()?tnEnH():'Keyring')}</dt><dd>${tnW(h(toolName(r.keyring, r.tool_note)||(r.is_memory?'없음':NO_TOOL)))}</dd>${(r.tool || (isV3(r.colors) && r.colors.ref && !CUR.tools))?`<dt>${bi('고른 칸','Swatch')}</dt><dd>${refLabel(r)}</dd>`:''}<dt>${bi(h(CUR.placeLabel),'Spot')}</dt><dd translate="no">${h(r.area||r.place_name||'—')}</dd>${(CUR.usage||r.usage)?`<dt>${h(usageQ(CUR, r.category, subOf(r)).label)}</dt><dd>${h(r.usage||'—')}</dd>`:''}<dt>${bi('이야기','Story')}</dt><dd>${h(r.story||'—')}</dd><dt>${bi('찍은 때','Time')}</dt><dd>${h([r.taken_src==='unknown'?'시각 모름':timeUnsure(r)&&CUR.conditions?'':(fmtWhen(r.taken_src?r.taken_at:(r.photo1_taken_at||r.taken_at||r.created_at))), whenLine(r), r.weather].filter(Boolean).join(' · ')||'—')}${timeUnsure(r)&&CUR.conditions&&canEditFields(r)?' <span class="xs muted">사진에 찍은 시각이 없어요. «고치기»에서 알려 주세요.</span>':''}</dd>${r.text_edited_at?`<dt>글 고친 때</dt><dd>${fmt(r.text_edited_at)}</dd>`:''}</dl>
@@ -4865,6 +4967,8 @@ document.addEventListener('click', async e=>{
 const mainPt = d => noRing(d) ? (d.p2 && d.p2.pt) : (d.p1 && d.p1.pt);
 /* ①의 기준(ref): 칸을 짚었으면 {kind:'match', x, y, hex, lab}, «딱 맞는 칸이 없어요»나 칸이 없는 도구(컬러프레임·기타)는 {kind:'none'} */
 function p1Norm(d){ const p=d.p1; if(!p) return; const cells=!!toolMatch(d);
+  if(fgOn(d)){ if(p.ref && p.ref.kind!=='frame-gray'){ p.ref=null; p.pt=null; } p.nomatch=false; return; }   /* 관찰 프레임: 흰 면(ref) → 대상(pt) */
+  if(p.ref && p.ref.kind==='frame-gray'){ p.ref=null; p.gmode=null; p.ga=null; }   /* 도구를 다른 것으로 바꿨다 */
   if(!cells){ if(!p.ref || p.ref.kind!=='none'){ p.ref={kind:'none'}; p.kxy=null; p.kblob=null; p.kbox=null; } p.nomatch=false; }
   else if(p.ref && p.ref.kind==='none' && !p.nomatch) p.ref=null; }
 const p1Stage = d => { p1Norm(d); const p=d.p1; return !p ? '' : !p.ref ? 'ref' : !p.pt ? 'pt' : 'done'; };
@@ -4885,6 +4989,123 @@ const lkMark = (v, kind) => { if(!(v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1)) r
 function lkMove(from, to){ const els=[...document.querySelectorAll('#tapwrap .lkm.ktg, #tapwrap .lkl.ktg')]; if(!els.length || !from) return;
   const dx=(from.x-to.x), dy=(from.y-to.y), zi=document.querySelector('#tapwrap .zin'); if(!zi) return; const w=zi.offsetWidth, hh=zi.offsetHeight;
   els.forEach(el=>{ const base=el.classList.contains('lkl') ? 'translateX(-50%)' : 'translate(-50%,-50%)'; el.style.transition='none'; el.style.transform=`translate(${dx*w}px,${dy*hh}px) ${base}`; void el.offsetWidth; el.style.transition='transform .15s ease-out'; el.style.transform=base; }); }
+/* ================= 관찰 프레임 (frame-gray) =================
+   흰 면 → 대상 → (선택) 맨 아래 회색 띠. 도구가 «관찰 프레임»(저장 값 '컬러프레임')인 기록의 ① 화면과 검수 «사진 맞추기»가 함께 쓴다.
+   · 흰 면: R·G·B 배율(gain)로 그날 빛의 색을 뺀다(흰 면이 무채색이 되게).
+   · 밝기: 회색 띠가 없으면 흰 면이 기준값 L*(W)이 되도록 한 배율로, 있으면 채널마다 사진에서 읽은 값(흰 면+다섯 칸) → 기준 L* 꺾은선으로 맞춘다.
+   · 저장: colors.ref = {kind:'frame-gray', tool:'frame', white:{x,y,hex,lab}, gain, wY, gray?:{a,b,pts,L}}, colors.cal = {gain, src:'frame-gray'}, colors.calibrated = true,
+           대표색(colors.colors[0])은 맞춘 색, 사진 그대로의 색은 raw:{hex,lab}에.
+   기준 L*: 측색표(tool_chips의 tool 'frame')가 있으면 그 값, 없으면 아래 값(W0 100 · K20 80 · K40 60 · K60 40 · K80 20 · K100 0) */
+const FG = {W:100, K:[80,60,40,20,0], codes:['K20','K40','K60','K80','K100'], step:1, loaded:false, capEv:3, blown:250, show:1400};
+const fgOn = d => !!(CUR.taps && d && d.keyring==='컬러프레임');
+const fgY = L => L>8 ? Math.pow((L+16)/116, 3) : L/903.3;
+const fgL = Y => Y>0.008856 ? 116*Math.cbrt(Y)-16 : 903.3*Y;
+const fgLum = c => 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+async function fgLoad(){ if(FG.loaded) return; FG.loaded=true;
+  try{ const {data}=await sb.from('tool_chips').select('code,lab_l').eq('tool','frame'); const m={}; (data||[]).forEach(x=>{ m[x.code]=+x.lab_l; });
+    if(FG.codes.every(c=>isFinite(m[c])) && isFinite(m.W0)){ FG.W=m.W0; FG.K=FG.codes.map(c=>m[c]); } }catch(e){} }
+/* white: {x,y,hex,lab} · gray: {a,b,pts:[다섯 칸 {x,y,hex}]} 또는 null */
+function fgMake(white, gray){
+  const wl=arHexLin(white.hex), gain=arGain(wl), wY=Math.round(Math.max(fgLum(wl), 1e-4)*10000)/10000;
+  const ref={kind:'frame-gray', tool:'frame', white:{x:white.x, y:white.y, hex:white.hex, lab:white.lab}, gain, wY};
+  /* ev: 흰 면을 기준 밝기로 올리는 데 드는 노출 단. capped: +3단을 넘는다(너무 어두운 사진) · clipped: 흰 면이 날아갔다 — 둘 다 자동으로 맞추지 않는다 */
+  ref.ev=Math.round(Math.log2(fgY(FG.W)/wY)*100)/100; if(ref.ev>FG.capEv) ref.capped=true;
+  { const n=parseInt(white.hex.slice(1),16); if(Math.max(n>>16&255, n>>8&255, n&255)>=FG.blown) ref.clipped=true; }
+  if(gray) ref.gray={a:{x:gray.a.x, y:gray.a.y}, b:{x:gray.b.x, y:gray.b.y}, pts:gray.pts.map(q=>({x:+q.x.toFixed(4), y:+q.y.toFixed(4), hex:q.hex})),
+    L:gray.pts.map(q=>r1(fgL(fgLum(arHexLin(q.hex).map((v,i)=>v*gain[i])))))};
+  return ref; }
+/* 회색 띠: 왼쪽 → 오른쪽으로 어두워져야 한다 */
+const fgValid = L => Array.isArray(L) && L.length===5 && L.every((v,i)=>!i || v < L[i-1]-FG.step);
+/* 회색 띠가 있으면: 채널마다 사진에서 읽은 값(흰 면 + 다섯 칸, 빛의 색을 뺀 뒤) → 기준 L* 꺾은선.
+   채널마다 맞추므로 검정이 뜨는 것(플레어)·대비까지 함께 잡는다. 흰 면은 가장 밝은 회색 칸보다 밝을 때만 넣는다 */
+function fgCurve(ref, ch){
+  const g=ref.gray, wv=fgL(ref.wY), pts=[];
+  g.pts.forEach((q,i)=>{ const m=fgL(arHexLin(q.hex)[ch]*ref.gain[ch]); if(!pts.length || m < pts[pts.length-1][0]-0.2) pts.push([m, FG.K[i]]); });
+  if(pts.length && !ref.clipped && wv > pts[0][0]+FG.step) pts.unshift([wv, FG.W]);
+  return pts; }
+function fgMapL(pts, Lin){
+  if(pts.length<2) return Lin;
+  if(Lin>=pts[0][0]){ const a=pts[0], b=pts[1], k=(a[1]-b[1])/(a[0]-b[0]); return Math.min(100, a[1]+(Lin-a[0])*k); }
+  for(let i=1; i<pts.length; i++) if(Lin>=pts[i][0]){ const a=pts[i-1], b=pts[i], t=(Lin-b[0])/(a[0]-b[0]); return b[1]+t*(a[1]-b[1]); }
+  const z=pts[pts.length-1]; return Math.max(0, z[1]*Lin/Math.max(z[0], 1e-4)); }
+/* 빛의 색을 뺀(선형 RGB) 값의 밝기를 맞춘다. 회색 띠가 없으면 흰 면이 기준 L*(W)이 되는 한 배율 */
+function fgBright(ref, lin){
+  let c; if(ref.gray){ c=lin.map((v,ch)=>fgY(fgMapL(fgCurve(ref, ch), fgL(Math.max(v, 0))))); }
+  else { const k=fgY(FG.W)/ref.wY; c=lin.map(v=>v*k); }
+  const m=Math.max(...c); if(m>1) c=c.map(v=>v/m); const rgb=c.map(arEnc); return {hex:arHex(rgb), lab:rgb2lab(...rgb).map(r1)}; }
+/* 자동으로 맞추지 않는 경우: 회색 띠 없이 capped·clipped */
+const fgOff = ref => !!(ref && !ref.gray && (ref.capped || ref.clipped));
+const fgFixLin = (ref, lin) => fgOff(ref) ? arOut(lin) : fgBright(ref, lin.map((v,i)=>v*ref.gain[i]));
+const fgFix = (ref, c) => fgOff(ref) ? {hex:c.hex, lab:c.lab} : fgFixLin(ref, arHexLin(c.hex));
+/* 사진 전체를 같은 보정으로(채널별 표) — «보정 후» 보기용. 저장하는 사진은 언제나 찍은 그대로 */
+function fgLut(ref){ return [0,1,2].map(ch=>{ const cv=ref.gray ? fgCurve(ref, ch) : null, k=fgY(FG.W)/ref.wY, t=new Uint8Array(256);
+  for(let v=0; v<256; v++){ const l=arLin(v)*ref.gain[ch]; t[v]=arEnc(cv ? fgY(fgMapL(cv, fgL(l))) : l*k); } return t; }); }
+async function fgUrl(ref, blob){ const img=await previewPixels(blob, FG.show), d=img.data, [R,G,B]=fgLut(ref);
+  for(let i=0; i<d.length; i+=4){ d[i]=R[d[i]]; d[i+1]=G[d[i+1]]; d[i+2]=B[d[i+2]]; }
+  const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; c.getContext('2d').putImageData(img, 0, 0);
+  const out=await new Promise(res=>c.toBlob(res, 'image/jpeg', 0.9)); c.width=c.height=0; return URL.createObjectURL(out); }
+/* ① 화면에 보여 줄 사진: 보정 후 보기(p.fview==='after')이고 준비됐으면 보정한 사진 */
+const fgShown = p => (p && p.fview==='after' && p.furl) ? p.furl : p.url;
+async function fgView(d, p){ const ref=p.ref; if(p.furl){ URL.revokeObjectURL(p.furl); p.furl=null; }
+  if(!ref || ref.kind!=='frame-gray' || fgOff(ref)){ p.fview='before'; return; }
+  p.fview='after'; try{ const u=await fgUrl(ref, p.blob||p.sblob); if(d.p1===p && p.ref===ref){ p.furl=u; if(steps(d)[d.step-1]==='p1') render(); } else URL.revokeObjectURL(u); }catch(e){} }
+const fgL0 = c => Math.round(c.lab[0]);
+/* 두 점(가장 왼쪽·가장 오른쪽 칸의 가운데) 사이를 4등분한 다섯 자리 */
+const fgCells = (a, b) => [0,1,2,3,4].map(i=>({x:a.x+(b.x-a.x)*i/4, y:a.y+(b.y-a.y)*i/4}));
+async function fgTap(d, p, pt){
+  const fg=p.ref && p.ref.kind==='frame-gray';
+  if(fg && p.gmode){ const c=await readTap(p, pt); if(d.p1!==p || !p.gmode) return;
+    if(p.gmode==='a'){ p.ga=c; p.gmode='b'; render(); return; }
+    const a=p.ga, cells=fgCells(a, c), pts=[]; for(let i=0; i<5; i++) pts.push(i===0 ? a : i===4 ? c : await readTap(p, cells[i]));
+    if(d.p1!==p || !p.ref) return;
+    const ref=fgMake(p.ref.white, {a, b:c, pts});
+    if(!fgValid(ref.gray.L)){ p.gerr=true; p.ga=null; p.gmode='a'; render(); return; }
+    p.ref=ref; p.gmode=null; p.ga=null; p.gerr=false; render(); fgView(d, p); saveDraftSoon(); return; }
+  if(fg && p.pt){ toast(BIL?'다시 짚으려면 «Tap Again» / Press “Tap Again” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }
+  const c=await readTap(p, pt); if(d.p1!==p) return;
+  if(!fg){ await fgLoad(); if(d.p1!==p) return; p.ref=fgMake(c, null); p.gmode=null; p.ga=null; p.gerr=false; render(); fgView(d, p); } else { p.pt=c; render(); }
+  saveDraftSoon(); }
+/* 기록 상세: 사진은 찍은 그대로가 기본. 관찰 프레임으로 맞춘 기록만 ① 사진을 «보정 후»로 바꿔 볼 수 있다(보기만 — 저장된 사진은 그대로) */
+const fgCan = r => !!(r && r.photo1_path && r.colors && r.colors.ref && r.colors.ref.kind==='frame-gray' && r.colors.ref.white && !fgOff(r.colors.ref));
+async function fgDetail(r, b){ const el=document.querySelector('[data-ph="photo1_path"]'), img=el && el.querySelector('img'); if(!img) return;
+  if(img.dataset.orig){ URL.revokeObjectURL(img.src); img.src=img.dataset.orig; delete img.dataset.orig; b.innerHTML=btnL('보정 후로 보기','View Corrected'); return; }
+  b.disabled=true; try{ await fgLoad(); const u=await fgUrl(r.colors.ref, await (await fetch(img.src)).blob()); img.dataset.orig=img.src; img.src=u; b.innerHTML=btnL('보정 전(찍은 그대로) 보기','View Original'); }
+  catch(e){ toast(biT('사진을 바꿔 보지 못했어요','Couldn’t switch the view')); } b.disabled=false; }
+function vP1Frame(d, why, tips){
+  const p=d.p1, tl=toolShort(d), st=p1Stage(d), ref=p.ref && p.ref.kind==='frame-gray' ? p.ref : null, g=ref && ref.gray, gm=ref ? p.gmode : null;
+  const pl = (ko, en) => BIL ? `${ko} · ${en}` : ko, off=fgOff(ref), fx = ref && p.pt && !off ? fgFix(ref, p.pt) : null, after = !!(ref && !off && p.fview==='after');
+  const pills = `<div class="stps"><span class="stp ${st==='ref'?'now':'ok'}">${st==='ref'?pl('1 흰 면','White'):pl('✓ 흰 면','White')}</span><span class="stp ${st==='pt'?'now':st==='done'?'ok':''}">${st==='done'?pl('✓ 대상','Target'):pl('2 대상','Target')}</span>${(g||gm)?`<span class="stp ${gm?'now':'ok'}">${gm?pl('3 밝기','Brightness'):pl('✓ 밝기','Brightness')}</span>`:''}</div>`;
+  const bub = gm ? bubble(3, `${p.gerr?'<b>칸을 다시 짚어 주세요.</b> ':''}맨 아래 회색 띠의 <b>가장 왼쪽 칸</b>과 <b>가장 오른쪽(검정) 칸</b>을 차례로 눌러 주세요 (${gm==='a'?1:2}/2)${enLine(p.gerr?'Please tap the cells again: the leftmost, then the rightmost (black) cell':'Tap the leftmost cell, then the rightmost (black) cell of the gray strip')}`)
+    : st==='ref' ? bubble(1, `<b>프레임의 흰 면</b>을 한 번 눌러 주세요${enLine('Tap the white area of the frame')}`)
+    : st==='pt' ? bubble(2, `<b>창 안에 보이는 대상</b>을 한 번 눌러 주세요${enLine('Tap what you see through the window')}`)
+    : bubble('✓', `잘 짚었어요. <b>${tlH(tl,'을','를')} 뺀 사진</b>을 올리러 가요${enLine('All set')}`, true);
+  const dot = v => `<span aria-hidden="true" class="zmt" style="position:absolute;left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #23434F;pointer-events:none"></span>`;
+  /* K20을 짚은 뒤: 같은 높이로 오른쪽 끝까지 점선, 검정 칸이 있을 만한 자리 표시. 흰 면을 프레임 가로 가운데쯤 짚었다고 보고 K20 ↔ 검정 칸 간격을 어림한다(정확하지 않아도 된다) */
+  const guide = () => { const a=p.ga, w=ref.white, kx=Math.min(0.97, w.x>a.x+0.05 ? a.x+2*(w.x-a.x) : 0.95), x=(a.x*100).toFixed(2), y=(a.y*100).toFixed(2);
+    return `<span aria-hidden="true" class="fgguide" style="left:${x}%;top:${y}%;width:${((1-a.x)*100).toFixed(2)}%"></span><span aria-hidden="true" class="fgkm" style="left:${(kx*100).toFixed(2)}%;top:${y}%"></span><span aria-hidden="true" class="fgkl" style="left:${(kx*100).toFixed(2)}%;top:${y}%">${btnL('여기쯤 검정 칸','Black cell near here')}</span>`; };
+  const marks = (ref?tapMark(ref.white, 24, '#23434F', btnL('흰 면','White')):'') + (p.pt?tapMark(p.pt, 26, '#A6503F', btnL('대상','Target')):'') + (gm==='b' && p.ga ? dot(p.ga)+guide() : '') + (g && !gm ? g.pts.map(dot).join('') : '');
+  const swap = `<button type="button" class="link" id="fgview">${after?btnL('보정 전 보기','View Original'):btnL('보정 후 보기','View Corrected')}</button>`;
+  const note = !ref ? '' : off ? `<div class="notice small" style="margin:0">${ref.clipped ? '흰 면이 너무 밝게 찍혀(날아가) 자동으로 맞추지 못했어요.' : `사진이 많이 어두워(+${ref.ev.toFixed(1)}단) 자동으로 맞추지 않았어요.`} 찍은 그대로 남겨요.${enLine(ref.clipped?'The white area is blown out, so we kept the photo as shot.':'The photo is very dark, so we kept it as shot.')}</div>`
+    : `<div class="fgok">${after ? (g ? '흰 면과 회색 띠에 맞춰 밝기와 빛의 색을 맞췄어요' : `흰 면에 맞춰 밝기와 빛의 색을 맞췄어요(${ref.ev>=0?'+':'−'}${Math.abs(ref.ev).toFixed(1)}단)`) : '지금은 보정 전(찍은 그대로)을 보고 있어요'} <span aria-hidden="true">·</span> ${swap}${enLine(after?'Matched brightness and light color to the white area':'Showing the photo as shot')}</div>`;
+  const cell = (t, c) => `<div><i style="background:${h(c.hex)}"></i><b>${t}</b><span>${h(c.hex)} · L* ${fgL0(c)}</span></div>`;
+  const dL = fx ? fgL0(fx)-fgL0(p.pt) : 0;
+  const ba = !p.pt ? '' : fx ? `<div class="fgba">${cell(biIn('보정 전','Original'), p.pt)}<div class="fgar"><span aria-hidden="true">→</span>${Math.abs(dL)>=2?`<small>${dL>0?'+':'−'}${Math.abs(dL)} ${dL>0?'밝게':'어둡게'}</small>`:''}</div>${cell(biIn('보정 후','Corrected'), fx)}</div>`
+    : `<div class="fgba" style="grid-template-columns:1fr">${cell(biIn('보정 전','Original'), p.pt)}</div>`;
+  const extra = st!=='done' ? '' : gm ? `<button type="button" class="link" id="fgcancel" style="align-self:flex-start">${btnL('밝기 맞추기 그만두기','Cancel')}</button>`
+    : g ? `<div class="stack" style="gap:6px"><div class="cband" style="height:14px" role="img" aria-label="회색 띠에서 읽은 다섯 칸">${g.pts.map(q=>`<i style="flex:1;background:${h(q.hex)}"></i>`).join('')}</div><div><button type="button" class="link" id="fgbtn">${btnL('회색 띠 다시 짚기','Tap Strip Again')}</button> <span class="muted" aria-hidden="true">·</span> <button type="button" class="link" id="fgoff">${btnL('밝기 맞춤 빼기','Remove')}</button></div></div>`
+    : `<button type="button" class="btn light block" id="fgbtn">${btnL('밝기까지 맞추기 <span class="muted" style="font-weight:400">(선택)</span>','Match brightness (optional)')}</button><p class="xs muted" style="margin:-4px 0 0">맨 아래 회색 띠가 사진에 다 보일 때만 해 주세요.</p>`;
+  return `<h1 class="h2">${bi(`① ${tlH(tl,'을','를')} 대고 한 장`,`① With the ${tnEnH()}`)}</h1>
+      ${pills}
+      ${bub}
+      <div id="tapwrap" class="zbox" style="border-radius:14px;cursor:crosshair;aspect-ratio:${p.w}/${p.h};touch-action:${zTouch(p)}"><div class="zin" style="${zinStyle(p)}"><img src="${h(fgShown(p))}" alt="${h(jo(tl,'과','와'))} 함께 찍은 사진 — 눌러서 짚어요" draggable="false">${marks}</div>${ref?`<span class="fgst${after?'':' b'}">${after?btnL('보정 후','Corrected'):btnL('보정 전','Original')}</span>`:''}${zbarHtml(p)}</div>
+      <p class="xs muted zhint" style="margin:0">${zhintText(p)}</p>
+      ${note}
+      ${ba}
+      ${extra}
+      ${swapRow(1, ref?`<button type="button" class="link" id="fgreset">${btnL('다시 짚기','Tap Again')}</button>`:'')}
+      ${why}
+      ${tips}`;
+}
 function vP1Lock(d, why, tips){
   const p=d.p1, tl=toolShort(d), st=p1Stage(d), cells=!!toolMatch(d), ref=p.ref, match=ref && ref.kind==='match';
   const n2 = cells && !p.nomatch ? '② ' : '';
@@ -4902,6 +5123,7 @@ function vP1Lock(d, why, tips){
       ${tips}`;
 }
 function vP1Two(d, why, tips){
+  if(fgOn(d)) return vP1Frame(d, why, tips);
   if(tapLock()) return vP1Lock(d, why, tips);
   const p=d.p1, tl=toolShort(d), mt=toolMatch(d), st=p1Stage(d), cells=!!mt, ref=p.ref, josa=(w,a,b)=>jo(w,a,b).slice(w.length);
   const lead = (tl==='톤파인더' || !CUR.tools) ? `사진 속 ${tlH(tl)}에서` : mt===tl ? `${tlH(tl)} 중에서` : `${tlH(tl)}에서`, cellW = mt===tl ? mt : '칸';
@@ -4985,7 +5207,12 @@ function draftColors3(d){
   if(acc) out.colors.push(acc);
   if(p2 && p2.comp && p2.comp.length){ out.comp=p2.comp.slice(0,5).map(({hex,lab,share})=>({hex,lab,share})); out.comp_src={photo:2, crop:okCrop(p2.crop)||null}; }
   else if(!p2 && old && Array.isArray(old.comp)){ out.comp=old.comp; if(old.comp_src) out.comp_src=old.comp_src; }
-  if(!only){ const rf = d.p1 ? d.p1.ref : (old && old.ref); if(rf) out.ref = rf.kind==='match' ? {kind:'match', x:rf.x, y:rf.y, hex:rf.hex, lab:rf.lab} : {kind:'none'}; }
+  if(!only){ const rf = d.p1 ? d.p1.ref : (old && old.ref);
+    if(rf && rf.kind==='frame-gray'){   /* 관찰 프레임: 대표색은 맞춘 색, 사진 그대로의 색은 raw에. 고치기에서 ① 사진을 그대로 두면 예전 값 그대로 */
+      out.ref=rf; if(fgOff(rf)){ /* capped·clipped: 맞추지 않고 찍은 그대로 */ }
+      else { out.calibrated=true; out.cal = (!d.p1 && old && old.cal) ? old.cal : {gain:rf.gain, src:'frame-gray'}; }
+      if(d.p1 && m && !fgOff(rf)){ const fx=fgFix(rf, m); out.colors[0]=Object.assign({}, main, {hex:fx.hex, lab:fx.lab, raw:{hex:m.hex, lab:m.lab}}); } }
+    else if(rf) out.ref = rf.kind==='match' ? {kind:'match', x:rf.x, y:rf.y, hex:rf.hex, lab:rf.lab} : {kind:'none'}; }
   out.picked=Object.assign({main:'user'}, out.comp?{comp:'auto'}:{}, acc?{accent:'user'}:{});
   return out;
 }
@@ -5001,7 +5228,7 @@ function steps(d){ if(CUR.chips) return ['what','p1','p2','chip','where','words'
   return (CUR.startChoice && d.mode==='new') ? ['start'].concat(out) : out; }   /* 동백: 첫 화면에서 «사진만 / 톤파인더와 함께» */
 /* 마지막에 고른 방식을 이 기기에 기억한다 ('photo' | 'ring'). 기본은 사진만 */
 const startKey = () => 'ch_start_'+CUR.slug;
-const startGet = () => { try{ return localStorage.getItem(startKey())==='ring' ? 'ring' : 'photo'; }catch(e){ return 'photo'; } };
+const startGet = () => { const def=CUR.startDefault==='ring' ? 'ring' : 'photo'; try{ const v=localStorage.getItem(startKey()); return (v==='ring' || v==='photo') ? v : def; }catch(e){ return def; } };
 const startSet = v => { try{ localStorage.setItem(startKey(), v); }catch(e){} };
 /* 두 점 사이 거리(m) · 좌표가 있는 참여 장소(ED.*.spotAt이 먼저, 없으면 editions.places의 좌표) · 가장 가까운 장소 */
 function distM(aLat, aLng, bLat, bLng){ const R=6371000, r=Math.PI/180, dLa=(bLat-aLat)*r, dLo=(bLng-aLng)*r;
@@ -5034,8 +5261,8 @@ function vDraft(){
     body=`<h1 class="h2">${bi('어떻게 기록할까요?','How will you record?')}</h1>
       <p class="small muted">${tnH(null,'이','가')} 없어도 기록할 수 있어요${enLine(`No ${tnEnH()}? No problem.`)}</p>
       <div class="stack startpick">
-        <button type="button" class="choice" data-start="photo" aria-pressed="${ph}"><b>Photo only</b><span>사진만 — 동백 사진 한 장으로 기록해요</span></button>
-        <button type="button" class="choice" data-start="ring" aria-pressed="${!ph}"><b translate="no">With ${h(TN()?TN().en:'Keyring')}</b><span>${tnH(null,'과','와')} 함께 — 대고 한 장, 빼고 한 장</span></button>
+        ${(o=>CUR.startDefault==='ring'?o.reverse():o)([`<button type="button" class="choice" data-start="photo" aria-pressed="${ph}"><b>Photo only</b><span>${h(CUR.startPhoto||'사진만 — 동백 사진 한 장으로 기록해요')}</span></button>`,
+        `<button type="button" class="choice" data-start="ring" aria-pressed="${!ph}"><b translate="no">With ${h(TN()?TN().en:'Keyring')}</b><span>${tnH(null,'과','와')} 함께 — 대고 한 장, 빼고 한 장</span></button>`]).join('')}
       </div>`;
     foot=`<button class="btn main block" id="next">${btnL('다음','Next →')}</button>`;
   } else if(k==='what'){
@@ -5073,7 +5300,7 @@ function vDraft(){
       : '아래에서 <b>내가 본 색</b>을 골라 주세요. 한 기록에는 색을 최대 3가지(내가 본 색 1 + 포인트 색 1 + 함께 보인 색 2 중) 남길 수 있어요';
     /* ${TOOL_WORD}가 하는 일 — 한 번 읽으면 되니 접어 둔다 */
     const why = CUR.tools ? `<details class="card why"><summary><b>왜 ${h(tw)}를 함께 찍나요?</b></summary>
-      <p class="small">휴대폰마다 카메라가 색을 조금씩 다르게 담아요. 찍는 휴대폰은 달라도, <b>색을 미리 재 둔 ${h(tw)}</b>(톤파인더·컬러칩·컬러프레임)를 대상 옆에 함께 찍으면
+      <p class="small">휴대폰마다 카메라가 색을 조금씩 다르게 담아요. 찍는 휴대폰은 달라도, <b>색을 미리 재 둔 ${h(tw)}</b>(톤파인더·컬러칩·관찰 프레임)를 대상 옆에 함께 찍으면
       사진 속 잣대의 색이 얼마나 달라졌는지 보고 <b>대상의 색을 현장에서 본 색에 가깝게</b> 되돌릴 수 있어요. 그래서 잣대와 대상이 <b>같은 빛</b>을 받아야 해요.</p>
       ${tool.note?`<p class="small muted">${h(tool.note)}</p>`:''}</details>` : '';
     const mark = (pt, kind) => pt ? `<span aria-hidden="true" class="${kind==='t'?'zmt':''}" style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:${(pt.y*100).toFixed(2)}%;transform:translate(-50%,-50%);width:${kind==='k'?24:28}px;height:${kind==='k'?24:28}px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px ${kind==='k'?'#224653':'#A6503F'};${kind==='t'?'background:rgba(166,80,63,.35);':''}pointer-events:none"></span><span style="position:absolute;left:${(pt.x*100).toFixed(2)}%;top:calc(${(pt.y*100).toFixed(2)}% + ${kind==='k'?18:20}px);transform:translateX(-50%);background:${kind==='k'?'#224653':'#A6503F'};color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;pointer-events:none">${kind==='k'?h(tl):'대상'}</span>` : '';
@@ -5114,7 +5341,7 @@ function vDraft(){
       ${noRing(d)&&d.p2?vColorPick(d.p2, 2, d.category):''}
       ${gap!=null && gap>GAP_WARN_MIN?`<div class="notice">두 사진을 찍은 시간이 <b>${Math.round(gap)}분</b> 차이 나요. 빛이 바뀌었을 수 있으니, 가능하면 같은 자리에서 다시 이어서 찍어 주세요.</div>`:''}`;
     if(CUR.taps && d.p2) body=head2+vP2Two(d, gap);
-    if(CUR.ringFixed && noRing(d) && !d.oldP2) body+=`<button type="button" class="link" id="hasring" style="align-self:center;padding:8px">${biT(TN()?`${tnH(null,'이','가')} 있어요`:`${h(CUR.ringName||'키링')}이 있어요`,`I have a ${tnEnH()}`)}</button>`;
+    if(CUR.ringFixed && noRing(d) && !d.oldP2) body+=`<button type="button" class="link" id="hasring" style="align-self:center;padding:8px">${biT(TN()?`${tnH(null,'이','가')} 있어요`:`${h(CUR.ringName||'키링')}이 있어요`,`I have ${/^[aeiou]/i.test(tnEnH())?'an':'a'} ${tnEnH()}`)}</button>`;
     body+=vExtra(d);
     foot = (CUR.chips && !(S.edition&&S.edition.photo2_required))
       ? `<div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="skip">건너뛰기</button><button class="btn main" id="next" ${(d.p2||d.oldP2)?'':'disabled'}>${btnL('다음','Next →')}</button></div>`
@@ -5143,7 +5370,8 @@ function vDraft(){
       ${vWhen(d.when, d.lat, d.lng)}
       <div class="field"><span class="label" style="font-weight:600">${biIn('날씨','Weather')}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${WEATHERS.map(w=>`<button type="button" class="chip" data-wx="${h(w)}" aria-pressed="${d.weather===w}">${biIn(h(w), EN.wx[w]||'')}</button>`).join('')}</div></div>` : '';
     body=`<h1 class="h2">${BIL?bi(conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?', conds?'Where & when':'Where'):conds?'어디서, 언제 찍었나요?':'어디에서 찍었나요?'}</h1>
-      ${CUR.anywhere?`<p class="small muted">동백 장소가 아니어도 괜찮아요. 동백 장소에서 찍었다면 그 장소를, 아니면 «${OTHER_NAME}»을 골라 주세요. 동백 장소마다 스탬프가 하나씩 찍혀요.${enLine('Anywhere is fine. Choose the camellia spot if you were at one, or “Somewhere else”. Each camellia spot gives you one stamp.')}</p>
+      ${CUR.whereNote?`<p class="small muted">${h(CUR.whereNote[0])}${enLine(h(CUR.whereNote[1]))}</p><p class="small muted">${h(CUR.whereNote[2])}${enLine(h(CUR.whereNote[3]))}</p>`
+      :CUR.anywhere?`<p class="small muted">동백 장소가 아니어도 괜찮아요. 동백 장소에서 찍었다면 그 장소를, 아니면 «${OTHER_NAME}»을 골라 주세요. 동백 장소마다 스탬프가 하나씩 찍혀요.${enLine('Anywhere is fine. Choose the camellia spot if you were at one, or “Somewhere else”. Each camellia spot gives you one stamp.')}</p>
         <p class="small muted">남의 집 마당은 길에서 보이는 동백만 찍어 주세요${enLine('Only photograph what’s visible from the street')}</p>`
       :CUR.stamps?`<p class="small muted">참여 장소에서 찍었다면 그 장소를 골라 주세요. 장소마다 스탬프가 하나씩 찍혀요.${enLine('If you took it at a partner spot, choose it. Each spot gives you one stamp.')}</p>`:''}
       <div class="field"><label for="area">${biIn(h(CUR.placeLabel),'Spot')}</label><select id="area" class="input" ${BIL?'translate="no"':''}><option value="">${biT(h(CUR.placeLabel)+' 고르기','Choose a spot')}</option>${opts}<option value="${OTHER_AREA}" ${other?'selected':''}>${CUR.anywhere?biT(OTHER_NAME,'Somewhere else'):biT('기타 (직접 적기)','Other (type it in)')}</option></select></div>
@@ -5238,9 +5466,10 @@ function bindDraft(){
     }catch(e){ toast(biT('사진을 읽지 못했어요. 다른 사진으로 해 주세요.','Couldn’t read that photo. Please try another.')); }
   }; });
   /* ① 사진 짚기: 크게 보기(밀기·벌리기·＋−) 안에서 짧게 누르면 짚는다. 누르는 동안 확대경 */
-  const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:d.p1.url}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
+  const tw=$('#tapwrap'); if(tw && d.p1) zoomable(tw, d.p1, {lens:{url:fgShown(d.p1), fine:()=>!!(d.p1 && d.p1.gmode && fgOn(d))}, onZoom:()=>{ hiPixels(d.p1); }, tap: async e=>{
     const p=d.p1, pt=zinPt(tw, e); if(!inPt(pt)) return;
     if(CUR.taps){   /* 방법 v3: 첫 번째는 «고른 칸», 두 번째는 «대상» */
+      if(fgOn(d)){ await fgTap(d, p, pt); return; }   /* 관찰 프레임: 흰 면 → 대상 → (선택) 회색 띠 */
       const st=p1Stage(d), lock=tapLock(); if(st==='done' && !lock){ toast(BIL?'다시 짚으려면 «Tap Again» / Press “Tap Again” to redo':'다시 짚으려면 사진 아래 «다시 짚기»를 눌러 주세요'); return; }   /* 칸 고정 방식(lock)은 다 짚은 뒤에도 탭마다 대상을 옮긴다 */
       const c=await readTap(p, pt); if(d.p1!==p || p1Stage(d)!==st) return;
       if(st==='ref'){ p.ref=Object.assign({kind:'match'}, c); p.kxy={x:pt.x, y:pt.y}; p.kblob=null; p.kbox=null; render();
@@ -5290,6 +5519,12 @@ function bindDraft(){
     const n1=$('#nm1'); if(n1 && d.p1) n1.onchange=()=>{ const p=d.p1; p.nomatch=n1.checked; noRef(p); if(p.nomatch) p.ref={kind:'none'}; render(); };
     const ra=$('#retapall'); if(ra && d.p1) ra.onclick=()=>{ const p=d.p1; p.pt=null; if(p.ref && p.ref.kind==='match') noRef(p); render(); };
     const rr=$('#retapref'); if(rr && d.p1) rr.onclick=()=>{ noRef(d.p1); render(); };
+    /* 관찰 프레임 */
+    const fgr=$('#fgreset'); if(fgr && d.p1) fgr.onclick=()=>{ const p=d.p1; noRef(p); p.pt=null; p.gmode=null; p.ga=null; p.gerr=false; fgView(d, p); render(); };
+    const fgv=$('#fgview'); if(fgv && d.p1) fgv.onclick=()=>{ const p=d.p1; p.fview = p.fview==='after' ? 'before' : 'after'; render(); if(p.fview==='after' && !p.furl) fgView(d, p); };
+    const fgb=$('#fgbtn'); if(fgb && d.p1) fgb.onclick=()=>{ const p=d.p1; p.gmode='a'; p.ga=null; p.gerr=false; render(); };
+    const fgc=$('#fgcancel'); if(fgc && d.p1) fgc.onclick=()=>{ const p=d.p1; p.gmode=null; p.ga=null; p.gerr=false; render(); };
+    const fgo=$('#fgoff'); if(fgo && d.p1) fgo.onclick=()=>{ const p=d.p1; if(p.ref && p.ref.kind==='frame-gray') p.ref=fgMake(p.ref.white, null); render(); fgView(d, p); saveDraftSoon(); };
     const am=$('#amore'); if(am) am.ontoggle=()=>{ if(d.p2) d.p2.moreOpen=am.open; };
     document.querySelectorAll('#apick2 [data-acc2]').forEach(b=>b.onclick=async ()=>{ const p=d.p2; if(!p || !p.comp) return; const v=b.dataset.acc2, a=p.accent;
       if(v==='none'){ p.accent=null; p.amode=false; }
@@ -5353,7 +5588,7 @@ async function submitDraft(){
   const d=S.draft; S.busy=true; d.error=''; render();
   if(CUR.anywhere && d.areaOther && !d.area) d.area=OTHER_NAME;   /* «다른 곳»을 고르고 이름을 비워 둔 기록 */
   const placeId=(S.places.find(p=>p.name===d.area)||{}).id||'';
-  const doneAt=(CUR.anywhere && !placeId && d.lat!=null) ? {lat:d.lat, lng:d.lng} : null;   /* 완료 화면의 «가까운 동백 장소» */
+  const doneAt=(CUR.anywhere && CUR.nearSpot!==false && !placeId && d.lat!=null) ? {lat:d.lat, lng:d.lng} : null;   /* 완료 화면의 «가까운 동백 장소» */
   const row={
     edition:CUR.slug, category:d.category, ...(CUR.subcats?{subcat:subDef(CUR,d.category)&&d.sub?d.sub:''}:{}), keyring:(isMemory(d)||noRing(d))?'':d.keyring, ...(CUR.tools?{tool_note:(!isMemory(d) && d.keyring==='기타') ? ((d.toolNote||'').trim().slice(0,30)||null) : null}:{}), is_memory:isMemory(d),
     local_name:d.local_name.trim(), color_name:(d.local_name.trim()||d.category).slice(0,30), usage:d.usage.trim(), story:d.story.trim(),
@@ -5734,7 +5969,7 @@ function arGain(lin){ const Y=0.2126*lin[0]+0.7152*lin[1]+0.0722*lin[2]; return 
 function arGainImg(img, gain){ const out=new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), d=out.data, lut=gain.map(g=>{ const t=new Uint8Array(256); for(let v=0; v<256; v++) t[v]=arEnc(arLin(v)*g); return t; });
   for(let i=0; i<d.length; i+=4){ d[i]=lut[0][d[i]]; d[i+1]=lut[1][d[i+1]]; d[i+2]=lut[2][d[i+2]]; } return out; }
 /* 동백색 범위(빨강~분홍: h 330°~30°, 또는 L*>85인 흰 동백) 밖인가 */
-const arOff = r => { if(!arOn(r.edition) || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
+const arOff = r => { if(!arOn(r.edition) || !ED[r.edition].arHue || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
 const arYellow = lab => { const [,C,hh]=arLch(lab); return C>=AR.yellowC && hh>=AR.yellowH[0] && hh<=AR.yellowH[1]; };
 const arComp = c => ((c && Array.isArray(c.comp)) ? c.comp : []).filter(x=>x && HEXOK.test(x.hex||''));
 const arBtns = r => { const c=r.colors||{}, b=(id, t, on)=>on ? ` <button class="btn light arb" id="${id}">${t}</button>` : '';
@@ -5760,8 +5995,10 @@ async function openRecolor(r, tab){
   const cal0=(old.cal && Array.isArray(old.cal.gain) && old.cal.gain.length===3) ? old.cal.gain : null, comp0=arComp(old).map(x=>({hex:x.hex.toUpperCase(), lab:x.lab, share:x.share}));
   const q={tab:tab||'point', n: tab==='cal' ? (has[1]?1:2) : (has[2]?2:1), ph:{}, busy:false,
     size:7, bright:false, ev:0, shade:false, tap:null, via:'tap', hexIn:'',
-    gain:null, calPt:null, calOut:null,
+    gain:null, calPt:null, calOut:null, fref:null, gmode:null, ga:null, gerr:false,
     comp:comp0.map(x=>Object.assign({}, x)), compMax:comp0.length+2, compPick:-1, compDirty:false};
+  const isFg = r.keyring==='컬러프레임';   /* 관찰 프레임 기록: 흰 면 + (선택) 회색 띠로 다시 계산 */
+  const arPick=(px, xy)=>Object.assign(arOut(arBox(px, xy, 7)), {x:xy.x, y:xy.y});
   const d=document.createElement('div'); d.className='sheet'; d.dataset.ar='1';
   d.innerHTML=`<div class="sheet-in rp ar" role="dialog" aria-modal="true" aria-label="색 고치기"><p class="small muted"><span class="spinner"></span> 원래 사진을 받는 중…</p></div>`;
   document.body.appendChild(d);
@@ -5786,7 +6023,7 @@ async function openRecolor(r, tab){
     if(!document.body.contains(d)) return;
     const tabs=[['point','대표색 고치기'],['cal','사진 맞추기'],['comp','구성 색 편집']];
     const mark=(v, t)=>v ? `<span class="armk" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%"></span><span class="armkl" style="left:${(v.x*100).toFixed(2)}%;top:${(v.y*100).toFixed(2)}%">${t}</span>` : '';
-    const marks = q.tab==='point' ? (q.tap && q.tap.n===q.n ? mark(q.tap, '대표색') : '') : q.tab==='cal' ? (q.calPt && q.calPt.n===q.n ? mark(q.calPt, '흰 칸') : '') : '';
+    const marks = q.tab==='point' ? (q.tap && q.tap.n===q.n ? mark(q.tap, '대표색') : '') : q.tab==='cal' ? (q.calPt && q.calPt.n===q.n ? mark(q.calPt, isFg?'흰 면':'흰 칸') + (q.gmode==='b' && q.ga ? mark(q.ga, '왼쪽 칸') : '') + (q.fref && q.fref.gray && !q.gmode ? q.fref.gray.pts.map((v,i)=>mark(v, FG.codes[i])).join('') : '') : '') : '';
     let side='';
     if(q.tab==='point'){
       side=`<div class="arrow"><span class="small"><b>짚는 크기</b></span><div class="seg" role="group" aria-label="짚는 크기">${[[3,'작게 3×3'],[7,'보통 7×7']].map(([v,t])=>`<button type="button" data-arsize="${v}" aria-pressed="${q.size===v}">${t}</button>`).join('')}</div></div>
@@ -5796,9 +6033,11 @@ async function openRecolor(r, tab){
         <div id="arprev" class="stack" style="gap:10px">${prevPoint()}</div>`;
     } else if(q.tab==='cal'){
       const o=q.calOut;
-      side=`<p class="small" style="margin:0">${has[1] ? (q.n===1 ? `① 사진에서 <b>${tnH(ED[S.adm.ed])}의 흰 칸</b>을 눌러 주세요.` : `${tnH(ED[S.adm.ed],'이','가')} 있는 ① 사진으로 바꿔 흰 칸을 눌러 주세요.`) : `${tnH(ED[S.adm.ed])} 없이 찍은 기록이에요. ② 사진에서 <b>흰색·회색이어야 할 곳</b>을 눌러 주세요.`} 그 자리가 무채색이 되도록 빛을 맞추고, 대표색과 구성 색을 다시 계산해요.</p>
+      side=`<p class="small" style="margin:0">${has[1] ? (q.n===1 ? (isFg ? '① 사진에서 <b>프레임의 흰 면</b>을 눌러 주세요.' : `① 사진에서 <b>${tnH(ED[S.adm.ed])}의 흰 칸</b>을 눌러 주세요.`) : `${tnH(ED[S.adm.ed],'이','가')} 있는 ① 사진으로 바꿔 흰 칸을 눌러 주세요.`) : `${tnH(ED[S.adm.ed])} 없이 찍은 기록이에요. ② 사진에서 <b>흰색·회색이어야 할 곳</b>을 눌러 주세요.`} 그 자리가 무채색이 되도록 빛을 맞추고, 대표색과 구성 색을 다시 계산해요.</p>
         ${cal0?`<p class="xs muted" style="margin:0">지금 보정 값: ${cal0.map(v=>v.toFixed(3)).join(' · ')}</p>`:''}
         ${q.gain?`<p class="xs muted" style="margin:0">새 보정 값(R·G·B 배율): ${q.gain.map(v=>v.toFixed(3)).join(' · ')}</p>`:''}
+        ${isFg && q.fref ? (q.gmode ? `<p class="small" style="margin:0;color:#A6503F;font-weight:600">${q.gerr?'칸을 다시 짚어 주세요. ':''}맨 아래 회색 띠의 가장 왼쪽 칸과 가장 오른쪽(검정) 칸을 차례로 눌러 주세요 (${q.gmode==='a'?1:2}/2)</p>`
+          : `<div class="arrow"><button type="button" class="chip" data-argray>${q.fref.gray?'회색 띠 다시 짚기':'회색 띠 짚기 (밝기 맞추기)'}</button>${q.fref.gray?`<span class="xs muted">읽은 L* ${q.fref.gray.L.map(v=>v.toFixed(1)).join(' · ')} → 기준 ${FG.K.join(' · ')}</span>`:''}</div>`) : ''}
         ${o?`<div class="stack" style="gap:6px"><span class="xs muted">보정 전</span>${compBand(old, 22)}<span class="xs muted">보정 후 — «보정됨»</span>${compBand(newColors(o.point, o.comp, true), 22)}
           <div class="arrow2">${sw(m0.hex, '지금')}<span aria-hidden="true">→</span>${sw(o.point.hex, '보정 후')}<span class="xs muted">ΔE00 ${deltaE00(hexLab(m0.hex), o.point.lab).toFixed(1)}</span></div></div>`:(q.gain?'<p class="small muted"><span class="spinner"></span> 색을 다시 계산하는 중…</p>':'')}`;
     } else {
@@ -5829,23 +6068,32 @@ async function openRecolor(r, tab){
     ph.onmouseleave=()=>{ lens.hidden=true; };
     ph.onclick=async e=>{ const rc=ph.getBoundingClientRect(), pt={x:(e.clientX-rc.left)/rc.width, y:(e.clientY-rc.top)/rc.height, n:q.n}; if(!inPt(pt)) return;
       if(q.tab==='point'){ q.tap=pt; q.via = q.n===1 && has[2] ? 'swatch' : 'tap'; q.hexIn=''; draw(); }
-      else if(q.tab==='cal'){ q.calPt=pt; q.gain=arGain(arBox(p.px, pt, 7)); q.calOut=null; draw(); q.calOut=await calc(q.gain).catch(()=>null); if(!q.calOut) toast('색을 다시 계산하지 못했어요'); draw(); }
+      else if(q.tab==='cal' && isFg && q.gmode && q.fref){ const c=arPick(p.px, pt);
+        if(q.gmode==='a'){ q.ga=c; q.gmode='b'; draw(); return; }
+        const fr=fgMake(q.fref.white, {a:q.ga, b:c, pts:fgCells(q.ga, c).map(xy=>arPick(p.px, xy))});
+        if(!fgValid(fr.gray.L)){ q.gerr=true; q.ga=null; q.gmode='a'; draw(); return; }
+        q.fref=fr; q.gmode=null; q.ga=null; q.gerr=false; q.calOut=null; draw(); q.calOut=await calc(q.gain, q.fref).catch(()=>null); if(!q.calOut) toast('색을 다시 계산하지 못했어요'); draw(); }
+      else if(q.tab==='cal'){ q.calPt=pt; q.gain=arGain(arBox(p.px, pt, 7)); q.fref=null; q.gmode=null; q.ga=null; q.gerr=false;
+        if(isFg){ await fgLoad(); q.fref=fgMake(arPick(p.px, pt), null); q.gain=q.fref.gain; }
+        q.calOut=null; draw(); q.calOut=await calc(q.gain, q.fref).catch(()=>null); if(!q.calOut) toast('색을 다시 계산하지 못했어요'); draw(); }
       else if(q.compPick>=0 && q.comp[q.compPick]){ const o=arOut(arBox(p.px, pt, 7), {gain:cal0}); Object.assign(q.comp[q.compPick], {hex:o.hex, lab:o.lab}); q.compDirty=true; q.compPick=-1; draw(); } };
   };
   /* 보정 값으로 대표색(짚은 자리가 있으면 그 자리에서)과 구성 색(② 사진의 틀 안)을 다시 계산한다 */
-  const calc=async gain=>{ const src=m0, rel=gain.map((g,i)=>g/(cal0?cal0[i]:1)); let point;   /* rel: 사진 없이 지금 값에서 바꿀 때 — 이미 보정된 값이면 예전 보정을 되돌린 뒤 새 보정 */
+  const calc=async (gain, fr)=>{ const src=m0, rel=gain.map((g,i)=>g/(cal0?cal0[i]:1)); let point;   /* rel: 사진 없이 지금 값에서 바꿀 때 — 이미 보정된 값이면 예전 보정을 되돌린 뒤 새 보정 */
     const pn = src.photo===2 ? 2 : 1;
-    if(okXY(src) && has[pn]){ const p=await load(pn); point=arOut(arBox(p.px, src, 7), {gain}); } else point=arOut(arHexLin(src.hex), {gain:rel});
+    if(okXY(src) && has[pn]){ const p=await load(pn), lin=arBox(p.px, src, 7); point = fr ? fgFixLin(fr, lin) : arOut(lin, {gain}); }
+    else if(fr) point=fgBright(fr, arHexLin(src.hex).map((v,i)=>v*rel[i])); else point=arOut(arHexLin(src.hex), {gain:rel});
     let comp; if(has[2]){ const p2=await load(2); comp=compColors(cropPixels(arGainImg(await previewPixels(p2.blob), gain), okCrop(r.photo2_crop))); }
     else comp=comp0.map(x=>Object.assign({share:x.share}, arOut(arHexLin(x.hex), {gain:rel})));
+    if(fr) comp=comp.map(x=>Object.assign({}, x, fgBright(fr, arHexLin(x.hex))));   /* 구성 색도 같은 밝기 맞춤 */
     return {point, comp}; };
   const save=async next=>{ if(q.busy) return; let body;
     if(q.tab==='point'){ const c=cand(); if(!c) return; const meth=Object.assign({via:q.via}, q.via==='hex' ? {} : {size:String(q.size), bright:!!q.bright, ev:q.ev, shade:!!(q.shade && !cal0)});
       const pt=Object.assign({hex:c.out.hex, lab:c.out.lab}, q.via==='hex' ? {} : {x:+q.tap.x.toFixed(4), y:+q.tap.y.toFixed(4), photo:q.tap.n});
-      if(arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
+      if((ED[r.edition]||{}).arHue && arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
         if(ans==='comp'){ const comp=comp0.concat([{hex:c.out.hex, lab:c.out.lab, share:0.05}]); body={p_kind:'comp', p_comp:arNorm(comp), p_method:meth}; } }
       if(!body) body={p_kind:'point', p_point:pt, p_method:meth};
-    } else if(q.tab==='cal'){ if(!q.calOut) return; body={p_kind:'cal', p_cal:{gain:q.gain}, p_point:{hex:q.calOut.point.hex, lab:q.calOut.point.lab}, p_comp:q.calOut.comp, p_method:{via:'tap', photo:q.calPt.n}}; }
+    } else if(q.tab==='cal'){ if(!q.calOut) return; body={p_kind:'cal', p_cal:Object.assign({gain:q.gain}, q.fref ? {kind:'frame-gray', white:{x:+q.calPt.x.toFixed(4), y:+q.calPt.y.toFixed(4), hex:q.fref.white.hex}, wY:q.fref.wY} : {}, q.fref && q.fref.gray ? {gray:q.fref.gray} : {}), p_point:{hex:q.calOut.point.hex, lab:q.calOut.point.lab}, p_comp:q.calOut.comp, p_method:{via:'tap', photo:q.calPt.n}}; }
     else { if(!q.compDirty) return; body={p_kind:'comp', p_comp:arNorm(q.comp), p_method:{via:'edit'}}; }
     q.busy=true; const b=$('#arsave'); if(b){ b.disabled=true; b.textContent='저장 중…'; }
     try{ await arSave(r, body); close(); toast('색을 고쳤어요'); if(next) arNext(r); else admReview(); }
@@ -5860,6 +6108,7 @@ async function openRecolor(r, tab){
     let b;
     if((b=t.closest('[data-artab]'))){ q.tab=b.dataset.artab; q.compPick=-1; if(q.tab==='cal') q.n=has[1]?1:2; else if(q.tab==='point' && has[2]) q.n=2; draw(); }
     else if((b=t.closest('[data-arn]'))){ q.n=+b.dataset.arn; draw(); }
+    else if(t.closest('[data-argray]')){ if(q.fref){ q.gmode='a'; q.ga=null; q.gerr=false; draw(); } }
     else if((b=t.closest('[data-arsize]'))){ q.size=+b.dataset.arsize; draw(); }
     else if(t.closest('[data-arbright]')){ q.bright=!q.bright; draw(); }
     else if(t.closest('[data-arshade]')){ if(!cal0){ q.shade=!q.shade; draw(); } }
