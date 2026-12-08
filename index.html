@@ -1567,6 +1567,7 @@ const ED = {
     introEn:'Roof tiles, timber, earthen walls, paper windows, dancheong. Photograph the colors of hanok with the observation frame and give each one a name of your own. Together they become a color map of Andong hanok.',
     ongoing:true, question:'한옥은 어떤 색으로 지어졌을까요?', questionEn:'What colors is hanok built in?',
     detail:true, blocks:'andong', anywhere:true, startChoice:true, startDefault:'ring', bloom:false, nearSpot:false,
+    joinNote:['별명만으로 바로 참여할 수 있어요. 회원가입을 하면 어떤 기기에서든 나의 색 기록을 이어갈 수 있어요.','Start with a nickname. Create an account to keep your color journal across devices.'],   /* 참여(별칭) 화면 첫 문구 — 안동만 */
     startPhoto:'사진만 — 한옥 사진 한 장으로 기록해요',
     whereNote:['참여 장소가 아니어도 괜찮아요. 수졸당·도산서원에서 찍었다면 그 장소를, 아니면 «다른 곳»을 골라 주세요.','Anywhere is fine. Choose the spot if you were at one, or “Somewhere else”.',
       '사람이 사는 집은 길에서 보이는 곳만 찍어 주세요','Only photograph what’s visible from the street'],
@@ -4223,7 +4224,7 @@ function vJoin(){
   return `<div class="stack" style="gap:14px">
     <a class="link" href="#/about/${CUR.about}" style="align-self:flex-start">${BIL?'← About':`← ${h(CUR.name)} 소개`}</a>
     <div class="stack" style="gap:4px"><p class="eyebrow">${h(CUR.name)} · 누구나 참여${BIL?' · Open to all':''}</p><h1 class="h1">${bi(h(CUR.joinTitle), h(CUR.joinTitleEn||''))}</h1>
-    <p>별칭만 정하면 바로 기록할 수 있어요. 회원가입은 필요 없습니다.${enLine('Pick a nickname and start right away. No sign-up needed.')}</p></div>
+    <p>${CUR.joinNote ? h(CUR.joinNote[0])+enLine(CUR.joinNote[1]) : '별칭만 정하면 바로 기록할 수 있어요. 회원가입은 필요 없습니다.'+enLine('Pick a nickname and start right away. No sign-up needed.')}</p></div>
     <div class="field"><label for="jnick">${biIn('별칭','Nickname')} <span style="color:var(--bad-ink)">*</span></label><input id="jnick" class="input" maxlength="20" placeholder="${h(CUR.nickPh)}" autocomplete="nickname"><span class="hint">공개 기록에 기여자로 표시돼요. 실명은 적지 않아도 됩니다.${enLine('Shown as the contributor on public records. No real name needed.')}</span></div>
     <label class="check"><input type="checkbox" id="j1"><span><b>${biIn('사진과 이야기의 이용','Use of photos & stories')}</b><br><span class="small muted">${h(CUR.useText)}</span></span></label>
     <label class="check"><input type="checkbox" id="j2"><span><b>${biIn('위치 정보','Location')}</b><br><span class="small muted">찍은 장소를 남깁니다. 공개 지도에는 약 100m 단위로 흐리게 표시합니다.</span></span></label>
