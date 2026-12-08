@@ -4247,7 +4247,6 @@ function openRecord(r, opt){
           ${r.story?`<p style="white-space:pre-wrap">${h(r.story)}</p>`:''}
           ${(r.tod||r.time_note)?`<p><b>찍은 때</b> ${h([r.tod, r.time_note].filter(Boolean).join(' · '))}</p>`:''}
           <p class="small muted">${[r.area, r.by?`기록 ${r.by}`:'', fmt(r.at)].filter(Boolean).map(h).join(' · ')}</p></div>
-        ${gcfg.reports && r.id ? `<div class="rpt" data-rpt><button type="button" class="link small" data-rptopen>신고 / Report</button></div>` : ''}
       </div>
     </div></div>`;
   /* 점선 원은 사진의 짧은 변을 기준으로 한 크기라, 사진이 뜬 뒤에 폭을 정한다 */
