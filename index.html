@@ -964,6 +964,45 @@ button.pcard{cursor:pointer}
 .cmp-row small.cmp-st{color:#111;font-weight:700}.cmp-row small.cmp-st.wait{color:#666;font-weight:400}
 @media(min-width:700px){.cml{margin-top:26px}.cml-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cmk{background:none;border:0}
+/* 이름표 지도(ED.*.mapStyle:'callout') — 안동 */
+.cmap-box.co{height:600px}
+.cmap-box.co .cmap-tiles{filter:grayscale(1) contrast(.85) brightness(1.06);opacity:.75}
+.cmap-box.co .cmap-chips,.cmap-box.co .cmap-btns,.cmap-box.co .cmap-empty{display:none}
+.co-ttl,.co-lg{position:absolute;left:10px;z-index:2;background:#FAF8F3;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.16);pointer-events:none;color:#1c1c1c}
+.co-ttl{top:10px;padding:10px 14px}
+.co-ttl small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;color:#666}
+.co-ttl b{display:block;font-size:16px;line-height:1.3;margin-top:3px}
+.co-ttl span{display:none;font-size:12.5px;color:#555;margin-top:6px}
+.co-lg{bottom:30px;padding:8px 12px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.co-lg b{display:none;width:100%;font-size:12px;margin-bottom:2px}
+.co-lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.co-lg i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.co-lg .ln{display:none}.co-lg .ln i{width:26px;height:4px;border-radius:2px;background:#AFC8B6}
+.cmap-box.co .cmap-tip{bottom:74px;left:10px}
+.co-wrap{position:absolute;left:0;top:0;width:0;height:0}
+.co-wrap svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.co-lb{position:absolute;display:flex;align-items:stretch;gap:6px;background:#FAF8F3;border-radius:5px;padding:3px 8px 3px 5px;box-shadow:0 1px 5px rgba(0,0,0,.18);white-space:nowrap;cursor:pointer;color:#1c1c1c;font-family:inherit;line-height:1.2}
+.co-lb::before{content:"";width:3px;border-radius:2px;background:var(--k);flex:none}
+.co-lb b{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.co-lb small{display:none;font-size:14px;color:#666;margin-top:3px}
+.co-n{background:#1c1c1c;color:#fff;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:700;min-width:16px;height:16px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center}
+.co-pin{display:block;border-radius:50%;box-sizing:border-box;cursor:pointer}
+.co-pin.none{width:22px;height:22px;background:#fff;position:relative;box-shadow:inset 0 0 0 4px var(--k),0 0 0 2px #fff,0 1px 4px 2px rgba(0,0,0,.25)}
+.co-pin.none::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--k)}
+.co-pin.has{width:34px;height:34px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--k),0 1px 5px 5px rgba(0,0,0,.22)}
+.cmap-box.co ~ .cmap-legend i{background:conic-gradient(#8B6B4A 0 33%,#C9B79A 0 66%,#3F3A36 0)}
+.co-dot{display:block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.3)}
+.cmp-sw{display:flex;gap:4px;margin:0 0 8px}.cmp-sw i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.14) inset}
+.cmp-go{font:inherit;font-size:13px;font-weight:700;padding:7px 10px;border:1px solid #111;background:#fff;cursor:pointer}
+@media(min-width:768px){
+  .cmap-box.co{height:680px}
+  .co-ttl{left:16px;top:16px;padding:16px 20px}.co-ttl small{font-size:11px}.co-ttl b{font-size:24px;margin-top:6px}.co-ttl span{display:block}
+  .co-lg{left:16px;bottom:16px;padding:12px 16px;font-size:13px;gap:6px 14px}.co-lg b,.co-lg .ln{display:inline-flex}.co-lg b{display:block}
+  .cmap-box.co .cmap-tip{bottom:16px;left:50%;transform:translateX(-50%)}
+  .co-lb{padding:10px 16px 10px 10px;gap:10px;border-radius:6px}.co-lb::before{width:4px}
+  .co-lb b{font-size:22px;gap:8px}.co-lb small{display:block}
+  .co-n{font-size:12px;min-width:20px;height:20px}
+}
 .cmap-el .cmk span,.cmap-el .cmk b{padding:0;margin:0;min-height:0}
 .cmap-el .cmk span:not(.pend){border:0}
 .cm-pl{display:block;width:30px;height:30px;border-radius:50%;position:relative;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
@@ -1557,7 +1596,7 @@ const ED = {
     joinTitle:'오늘 동백은 무슨 색인가요?', nickPh:'예: 동백 산책자', useText:'찍은 사진의 저작권은 나에게 있고, 「제주 동백의 색」 기록집·컬러헌터스 지도·연구·전시에 쓰는 것을 허락합니다. 공개할 때는 별칭으로 기여자를 표시하고, 상업적 이용은 별도 협의와 내 동의를 거칩니다. 올린 사진은 바로 공개되며, 신고되거나 기준에 맞지 않으면 숨겨질 수 있어요.'},
   /* 안동 한옥의 색 — 동백과 같은 틀(누구나·별칭·올리면 바로 공개·한영 병기)에서 나우다·스탬프·꽃 관련을 뺐다. 기간 없이 상시(ongoing).
      색 잣대는 «관찰 프레임» 하나(keyring 저장 값 '컬러프레임') — ① 화면은 frame-gray(fgOn). 측색 도구 표(tool)는 쓰지 않는다(colors.ref.tool = 'frame').
-     startDefault:'ring' — 기록하기 첫 화면의 기본이 «관찰 프레임과 함께». 장소: 수졸당·도산서원(editions.places), 수졸당 좌표는 주소를 받으면 spotAt에 */
+     startDefault:'ring' — 기록하기 첫 화면의 기본이 «관찰 프레임과 함께». 장소: 수졸당·도산서원(editions.places), 장소·좌표는 editions.places 값만 쓴다(spotAt 없음) */
   andong:{slug:'andong', base:'m/andong/', mode:'public', name:'안동 한옥의 색', cats:AND_CATS, rings:[], center:[36.62,128.78], zoom:11, consentVer:'andong-1',
     keyring:'컬러프레임', toolName:AND_TOOL, ringFixed:true, chips:false, taps:true, conditions:true, stamps:false, bilingual:true, aboutB:true,
     titleEn:'Colors of Andong Hanok', whereKo:'안동 한옥', whereEn:'Hanok in Andong', joinTitleEn:'What color is the hanok today?', homeTitleEn:'Your hanok records',
@@ -1575,8 +1614,10 @@ const ED = {
     heroImg:'img/andong.jpg', aboutColor:'#4A3B2E', shortUrl:'colorhunters.app/andong',
     colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[36.62,128.78], zoom:11},
-    mapLegend:['색 = 그곳에서 찍힌 한옥의 색','Color = hanok color recorded there'],
-    spotAt:{'도산서원':[36.7276,128.8456]},
+    /* 이름표 지도: 장소(이름·영어 이름·부제·유형 kind·좌표·반경 r·이름표 자리 lo)는 모두 editions.places 값. 장소 추가 = places에 한 줄. 경계는 통계청 2018 시군구(안동시)를 줄인 파일 */
+    mapStyle:'callout', mapBoundary:'img/andong-boundary.geojson', spotKinds:true,
+    mapTitle:['COLORHUNTERS / ANDONG','안동의 한옥과 전통 건축','고택과 서원, 사찰의 색을 찾아 떠나는 여정'],
+    mapLegend:['색 고리 = 그곳에서 찍힌 한옥의 색 · 숫자 = 기록 수','Color ring = hanok colors recorded there'],
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 하회마을 골목, 봉정사 대웅전',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 수졸당 처마 그늘',
     usage:false, storyPh:'찍은 부분(처마·기둥·창호…)과 그날의 느낌 / e.g. eaves, pillar, window paper, and how it felt',
@@ -1603,7 +1644,12 @@ const pickFirst = (list, ed) => { const pk=(ed&&ed.pickup)||[], info=(ed&&ed.spo
   /* 지역(spotInfo.r) 순 → 그 안에서 키링 받는 곳 먼저 → 원래 순서 */
   return (list||[]).map((p,i)=>[p,i]).sort((a,b)=>rg(a[0])-rg(b[0]) || ix(a[0])-ix(b[0]) || a[1]-b[1]).map(x=>x[0]); };
 /* 지역별 묶음 [[지역 이름, [장소…]], …] — spotInfo가 없는 미션은 이름 없는 묶음 하나 */
+/* 건축 유형(ED.*.spotKinds): places의 kind 값 → [값, 이름, 영어, 색]. 고르기 칸·갤러리의 묶음 순서이자 이름표 지도의 색 */
+const SPOT_KINDS = [['h','고택·전통마을','Old Houses & Villages','#8B5E3C'],['s','서원','Seowon','#2F6B62'],['t','사찰','Temples','#A4473F'],['p','정자','Pavilions','#6E7594']];
+const spotKind = k => SPOT_KINDS.find(x=>x[0]===k) || SPOT_KINDS[0];
 const spotGroups = (list, ed) => { const info=(ed&&ed.spotInfo)||null, R=(ed&&ed.spotRegions)||[], out=[];
+  if(ed && ed.spotKinds){ const L=list||[], known=SPOT_KINDS.map(k=>k[0]);
+    return SPOT_KINDS.map(k=>[biT(k[1],k[2]), L.filter(p=>p.kind===k[0])]).concat([['', L.filter(p=>!known.includes(p.kind))]]).filter(g=>g[1].length); }
   pickFirst(list, ed).forEach(p=>{ const x=info && info[p.name], g=x && R[x.r] ? biT(R[x.r][0], R[x.r][1]) : '', last=out[out.length-1];
     if(last && last[0]===g) last[1].push(p); else out.push([g,[p]]); });
   return out; };
@@ -3693,7 +3739,7 @@ function cmRange(st){
 function cmPlaces(key, list){
   const at = (ED[key]||{}).spotAt || {}, num = v => typeof v==='number' && isFinite(v);
   return (list||[]).filter(p=>p && p.id && p.name).map(p=>{ const f=at[p.name], ok=num(p.lat)&&num(p.lng);
-    return {id:p.id, name:p.name, lat: f ? f[0] : ok ? p.lat : null, lng: f ? f[1] : ok ? p.lng : null, count:0, colors:[], last_at:null, info:((ED[key]||{}).spotInfo||{})[p.name]||null}; });
+    return {id:p.id, name:p.name, lat: f ? f[0] : ok ? p.lat : null, lng: f ? f[1] : ok ? p.lng : null, count:0, colors:[], last_at:null, info:((ED[key]||{}).spotInfo||{})[p.name]||null, en:p.en||'', sub:p.sub||'', kind:p.kind||'', r:p.r, lo:p.lo||null}; });
 }
 /* 좌표가 없는 기록: 참여 장소 좌표 둘레(반지름 60m 안)에, 기록 id로 정해지는 늘 같은 자리에 놓는다 */
 function cmNear(pl, id){
@@ -3764,15 +3810,17 @@ function cmapHtml(key, mode, period){
   return `<section class="cml" id="cmlatest" hidden><div class="cml-h"><p>최근 기록${BIL?' <span>/ Latest</span>':''}</p><button type="button" data-cmall>${btnL('모두 보기','View All')}</button></div><div class="cml-grid" id="cmlgrid"></div></section>
   ${cfg.showPending?`<p class="cml-note">${cfg.noReview?`올린 기록은 바로 이 페이지와 지도에 나타나요.${enLine('Records appear here and on the map right away.')}`:`올린 기록은 바로 지도에 나타나요. 컬러랩제주가 확인하면 «인정» 표시가 붙어요.${enLine('Records appear on the map right away and get a Verified mark after review.')}`}</p>`:''}
   <section class="cmap" data-cmap="${h(key)}" aria-label="${h(biT('색 지도','Color map'))}">
-    <div class="cmap-box${mode==='demo'?' demo':''}">
+    <div class="cmap-box${mode==='demo'?' demo':''}${cfg.mapStyle==='callout'?' co':''}">
       <div class="cmap-el" id="cmapel"></div>
       <div class="cmap-chips" role="group" aria-label="${h(biT('기간','Period'))}">${chip('all', btnL('전체','All'))}${chip('this', btnL('이번 주','This week'))}${chip('last', btnL('지난주','Last week'))}${weeks.map(w=>chip(w.id, h(biT(w.ko, w.en)))).join('')}</div>
       <div class="cmap-btns">${cfg.mapView&&cfg.mapView.wide?`<button type="button" data-cmreg>${btnL('전체 지역','All regions')}</button>`:''}<button type="button" data-cmfull aria-label="Full screen" aria-pressed="false">⤢</button></div>
       <div class="cmap-empty" id="cmapempty" hidden></div>
       <div class="cmap-tip">${h(biT('지도를 누르면 움직일 수 있어요','Tap the map to move it'))}</div>
       ${mode==='demo'?`<div class="cmap-demo">예시 데이터 / Demo data</div>`:''}
+      ${cfg.mapStyle==='callout'?`${cfg.mapTitle?`<div class="co-ttl"><small>${h(cfg.mapTitle[0])}</small><b>${h(cfg.mapTitle[1])}</b><span>${h(cfg.mapTitle[2]||'')}</span></div>`:''}
+      <div class="co-lg"><b>건축 유형</b>${SPOT_KINDS.map(k=>`<span style="--k:${k[3]}"><i></i>${h(k[1])}</span>`).join('')}<span class="ln"><i></i>안동시 경계</span></div>`:''}
     </div>
-    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span><i class="pl"></i>${cfg.pickup?biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`):biIn('참여 장소','Spots')}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
+    ${lg.length?`<p class="cmap-legend"><span><i></i>${h(lg[0])}${BIL&&lg[1]?` <span class="bi-en in">${h(lg[1])}</span>`:''}</span><span${cfg.mapStyle==='callout'?' hidden':''}><i class="pl"></i>${cfg.pickup?biIn(`참여 장소 (★ ${tnH(cfg)} 받는 곳)`,`Spots (★ ${tnEnH(cfg)} pickup)`):biIn('참여 장소','Spots')}</span>${cfg.spotInfo?`<span><i class="pl wd"></i>${biIn('초록 테두리 = 자생·야생 동백','Green ring = native camellias')}</span>`:''}${cfg.showPending && !cfg.noReview?`<span><i class="pd"></i>${biIn('점선 = 확인 중','Dashed = in review')}</span>`:''}</p>`:''}
     <div id="cmgather"></div>
   </section>`;
 }
@@ -3794,6 +3842,7 @@ async function cmapInit(key){
   if($('#cmapel')!==el || CMAP[key]!==st) return;
   const D = st.data, box = el.closest('.cmap-box'), touch = matchMedia('(hover:none),(pointer:coarse)').matches || !!L.Browser.mobile;
   const z0 = mv.zoom - (el.clientWidth<600 ? 1 : 0);   /* 좁은 화면은 한 단계 멀리 — 섬 전체가 들어오게 */
+  if(cfg.mapStyle==='callout') return cmCallout(key, st, L, el, box, D, touch);
   const wc = cfg.mapBase==='watercolor' && cfg.mapImg ? cfg.mapImg : null, cal = !!wc && new URLSearchParams(location.search).get('mapcal')==='1';
   const map = st.map = L.map(el, Object.assign({zoomControl:false, attributionControl:true, scrollWheelZoom:false, dragging:!touch, touchZoom:!touch, doubleClickZoom:!touch, minZoom:6, maxZoom:17}, wc ? {zoomSnap:0.25, maxBoundsViscosity:0.8} : {})).setView(mv.center, z0);
   L.control.zoom({position:'bottomright'}).addTo(map);
@@ -3849,11 +3898,53 @@ async function cmapInit(key){
   map.on('popupopen', ev=>{ const n=ev.popup.getElement(); if(n) n.querySelectorAll('[data-cmview]').forEach(b=>{ b.onclick=()=>cmOpen(key, b.dataset.cmview); }); });
   cmapDraw(key); cmapLatest(key); cmapBelow(key);
 }
+/* 이름표 지도(ED.*.mapStyle:'callout'): 회색조 바탕 + 시 경계 + 유형 색 핀 + 이름표(꺾은선으로 이음).
+   이름표 자리는 places의 lo {d:[dx,dy](PC), m:[dx,dy](768px 미만)} — 핀에서 px. dx<0이면 이름표가 핀 왼쪽. 없으면 PC [40,0], 모바일 [24,0] */
+async function cmCallout(key, st, L, el, box, D, touch){
+  const cfg = ED[key]||{}, mob = el.clientWidth < 768, mv = cfg.mapView||{};
+  const map = st.map = L.map(el, {zoomControl:false, attributionControl:true, scrollWheelZoom:false, dragging:!touch, touchZoom:!touch, doubleClickZoom:!touch, zoomSnap:0.25, zoomDelta:0.5, maxZoom:17, maxBoundsViscosity:0.8});
+  if(mv.center) map.setView(mv.center, mv.zoom||10);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap · 경계: 통계청', className:'cmap-tiles'}).addTo(map);
+  st.home = () => { if(mv.center) map.setView(mv.center, mv.zoom||10); }; st.base = null;
+  try{ const gj = cfg.mapBoundary ? await (await fetch(cfg.mapBoundary)).json() : null;
+    if(gj && st.map===map){ const ly = L.geoJSON(gj, {interactive:false, style:{color:'#8caa93', weight:mob?3:4, fillColor:'#3D5F55', fillOpacity:0.10}}).addTo(map), b = ly.getBounds();
+      st.home = () => map.setView(b.getCenter(), map.getBoundsZoom(b, false, L.point(mob?4:10, mob?4:10)), {animate:false}); st.home();
+      map.setMinZoom(map.getZoom()); map.setMaxBounds(b.pad(0.35)); } }catch(e){}
+  if(st.map!==map) return;
+  st.act = on => { st.on = on; box.classList.toggle('on', on); map.scrollWheelZoom[on?'enable':'disable']();
+    if(touch){ map.dragging[on?'enable':'disable'](); map.touchZoom[on?'enable':'disable'](); map.doubleClickZoom[on?'enable':'disable'](); } };
+  el.addEventListener('click', ()=>{ if(!st.on) st.act(true); });
+  el.addEventListener('mouseleave', ()=>{ if(!touch && st.on) st.act(false); });
+  D.places.filter(p=>p.lat!=null && p.lng!=null).forEach(p=>{ const k = spotKind(p.kind), cs = p.colors.slice(0,6), has = p.count>0, d = has ? 34 : 22;
+    const pin = L.marker([p.lat,p.lng], {alt:p.name, zIndexOffset:has?900:800, icon:L.divIcon({className:'cmk', iconSize:[d,d], iconAnchor:[d/2,d/2],
+      html:`<span class="co-pin ${has?'has':'none'}" style="--k:${k[3]}${has?`;background:${cs.length?landRing(cs,d):'#C9C9C9'}`:''}"></span>`})}).addTo(map)
+      .bindPopup(`<p class="cmp-h"><span translate="no">${h(p.name)}</span>${p.en?`<small translate="no">${h(p.en)}</small>`:''}<small>${[p.sub?h(p.sub):'', h(biT(k[1],k[2]))].filter(Boolean).join(' · ')}</small><small>${has?h(biT(`기록 ${p.count}건`, `${p.count} record${p.count>1?'s':''}`))+(p.last_at?' · '+h(ago(p.last_at)):''):h(biT('아직 기록이 없어요','No records yet'))}</small></p>`
+        +(cs.length?`<div class="cmp-sw">${cs.map(c=>`<i style="background:${h(c)}"></i>`).join('')}</div>`:'')
+        +(has?`<button type="button" class="cmp-go" data-coplace="${h(p.name)}">${btnL('이 장소 기록 보기','View records here')}</button>`:''), Object.assign({offset:[0,-d/2+4]}, CM_POP, {autoPanPaddingTopLeft:mob?[12,84]:[12,12], autoPanPaddingBottomRight:[12,12]}));
+    /* 이름표와 꺾은선: 핀 → 이름표 높이까지 비스듬히 → 이름표 옆면으로 짧게 */
+    const lo = (p.lo && (mob ? p.lo.m : p.lo.d)) || (mob ? [24,0] : [40,0]), dx = +lo[0]||0, dy = +lo[1]||0, sg = dx<0 ? -1 : 1, ex = dx - sg*Math.min(Math.abs(dx), mob?10:28);
+    const lb = L.marker([p.lat,p.lng], {alt:'', keyboard:false, zIndexOffset:has?600:500, icon:L.divIcon({className:'cmk', iconSize:[0,0], iconAnchor:[0,0],
+      html:`<div class="co-wrap" style="--k:${k[3]}"><svg width="1" height="1" aria-hidden="true"><polyline points="0,0 ${ex},${dy} ${dx},${dy}" fill="none" stroke="${k[3]}" stroke-width="${mob?1.5:2}" stroke-linejoin="round"/></svg>
+        <div class="co-lb" style="left:${dx}px;top:${dy}px;transform:translate(${sg<0?'-100%':'0'},-50%)"><div><b translate="no">${h(p.name)}${has?`<i class="co-n">${p.count}</i>`:''}</b>${p.sub?`<small>${h(p.sub)}</small>`:''}</div></div></div>`})}).addTo(map);
+    lb.on('click', ()=>pin.openPopup()); });
+  st.gPts = L.layerGroup().addTo(map);
+  map.on('popupopen', ev=>{ const n=ev.popup.getElement(); if(!n) return;
+    n.querySelectorAll('[data-cmview]').forEach(b=>{ b.onclick=()=>cmOpen(key, b.dataset.cmview); });
+    n.querySelectorAll('[data-coplace]').forEach(b=>{ b.onclick=()=>{ const sel=$('#gplace'), sec=document.querySelector('#abw:not([hidden])')||$('#cmlatest');
+      if(sel && !sel.hidden && document.querySelector('#abw:not([hidden])')){ sel.value=b.dataset.coplace; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+      map.closePopup(); if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'}); }; }); });
+  cmapDraw(key); cmapLatest(key); cmapBelow(key);
+}
 /* 점 그리기: 줌 12 미만은 약 1km 칸(위도 0.01° × 경도 0.012°)으로 묶고, 12부터는 기록 하나씩. 색 평균은 내지 않는다 */
 function cmapDraw(key){
   const st = CMAP[key]; if(!st || !st.map || !st.data) return;
   const L = window.L, D = st.data, [a, b] = cmRange(st), pts = D.points.filter(p=>p.t>=a && p.t<b).sort((x,y)=>y.t-x.t);
   st.gPts.clearLayers();
+  if((ED[key]||{}).mapStyle==='callout'){   /* 이름표 지도: 장소의 기록은 핀의 색 고리·숫자로, «다른 곳» 기록만 찍은 자리에 작은 색 점으로 */
+    D.points.filter(p=>!p.place_id).sort((x,y)=>x.t-y.t).forEach(p=>{ const icon = L.divIcon({className:'cmk', iconSize:[10,10], iconAnchor:[5,5], html:`<span class="co-dot" style="background:${h(p.hex)}"></span>`});
+      L.marker([p.lat,p.lng], {icon, zIndexOffset:300, alt:p.hex}).addTo(st.gPts).bindPopup(cmRow(D,p), CM_POP); });
+    return; }
   if(st.map.getZoom() < 12){
     const cells = {}; pts.forEach(p=>{ const gy=Math.floor(p.lat/0.01), gx=Math.floor(p.lng/0.012), k=gy+'_'+gx; (cells[k] = cells[k] || {gy, gx, list:[]}).list.push(p); });
     Object.values(cells).forEach(c=>{ const n=c.list.length, d=landRingSize(n), cs=[...new Set(c.list.map(p=>p.hex))].slice(0,6), multi=cs.length>1, pend=c.list.every(p=>p.status==='pending');
@@ -5234,14 +5325,15 @@ const startSet = v => { try{ localStorage.setItem(startKey(), v); }catch(e){} };
 /* 두 점 사이 거리(m) · 좌표가 있는 참여 장소(ED.*.spotAt이 먼저, 없으면 editions.places의 좌표) · 가장 가까운 장소 */
 function distM(aLat, aLng, bLat, bLng){ const R=6371000, r=Math.PI/180, dLa=(bLat-aLat)*r, dLo=(bLng-aLng)*r;
   const x=Math.sin(dLa/2)**2 + Math.cos(aLat*r)*Math.cos(bLat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.min(1, Math.sqrt(x))); }
-function spotList(){ const at=CUR.spotAt||{}; return (S.places||[]).filter(p=>p.id).map(p=>({id:p.id, name:p.name, lat:at[p.name]?at[p.name][0]:p.lat, lng:at[p.name]?at[p.name][1]:p.lng})).filter(p=>typeof p.lat==='number' && typeof p.lng==='number'); }
+function spotList(){ const at=CUR.spotAt||{}; return (S.places||[]).filter(p=>p.id).map(p=>({id:p.id, name:p.name, r:p.r, lat:at[p.name]?at[p.name][0]:p.lat, lng:at[p.name]?at[p.name][1]:p.lng})).filter(p=>typeof p.lat==='number' && typeof p.lng==='number'); }
 function nearSpot(lat, lng){ let best=null; spotList().forEach(p=>{ const m=distM(lat, lng, p.lat, p.lng); if(!best || m<best.m) best={...p, m}; }); return best; }
 const NEAR_M = 300;
-/* «어디서» 단계(ED.*.anywhere): 위치가 참여 장소 300m 안이면 그 장소, 아니면 «다른 곳»을 미리 고른다. 사람이 직접 고른 뒤에는 건드리지 않는다. 바뀌었으면 true */
+/* «어디서» 단계(ED.*.anywhere): 위치가 참여 장소 반경(places의 r, 없으면 300m) 안이면 그 장소, 아니면 «다른 곳»을 미리 고른다. 사람이 직접 고른 뒤에는 건드리지 않는다. 바뀌었으면 true */
 function autoArea(d){
   if(!CUR.anywhere || d.mode!=='new' || d.areaManual || d.lat==null) return false;
-  const n = nearSpot(d.lat, d.lng), b0 = d.area, o0 = !!d.areaOther;
-  if(n && n.m<=NEAR_M){ d.area=n.name; d.areaOther=false; }
+  /* 장소마다 반경(places의 r, 없으면 300m) 안에 든 것 가운데 가장 가까운 곳 */
+  const n = spotList().map(p=>({...p, m:distM(d.lat, d.lng, p.lat, p.lng)})).filter(p=>p.m<=(+p.r>0 ? +p.r : NEAR_M)).sort((a,b)=>a.m-b.m)[0], b0 = d.area, o0 = !!d.areaOther;
+  if(n){ d.area=n.name; d.areaOther=false; }
   else { d.areaOther=true; if((S.places||[]).some(p=>p.name===d.area)) d.area=''; }
   return d.area!==b0 || !!d.areaOther!==o0;
 }
