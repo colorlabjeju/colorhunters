@@ -3917,7 +3917,7 @@ async function cmCallout(key, st, L, el, box, D, touch){
   el.addEventListener('click', ()=>{ if(!st.on) st.act(true); });
   el.addEventListener('mouseleave', ()=>{ if(!touch && st.on) st.act(false); });
   D.places.filter(p=>p.lat!=null && p.lng!=null).forEach(p=>{ const k = spotKind(p.kind), cs = p.colors.slice(0,6), has = p.count>0, d = has ? 34 : 22;
-    const pin = L.marker([p.lat,p.lng], {alt:p.name, zIndexOffset:has?900:800, icon:L.divIcon({className:'cmk', iconSize:[d,d], iconAnchor:[d/2,d/2],
+    const pin = L.marker([p.lat,p.lng], {alt:p.name, zIndexOffset:has?800:900,   /* 기록 없는 작은 핀이 옆 장소의 큰 색 고리에 가리지 않게 위에 */ icon:L.divIcon({className:'cmk', iconSize:[d,d], iconAnchor:[d/2,d/2],
       html:`<span class="co-pin ${has?'has':'none'}" style="--k:${k[3]}${has?`;background:${cs.length?landRing(cs,d):'#C9C9C9'}`:''}"></span>`})}).addTo(map)
       .bindPopup(`<p class="cmp-h"><span translate="no">${h(p.name)}</span>${p.en?`<small translate="no">${h(p.en)}</small>`:''}<small>${[p.sub?h(p.sub):'', h(biT(k[1],k[2]))].filter(Boolean).join(' · ')}</small><small>${has?h(biT(`기록 ${p.count}건`, `${p.count} record${p.count>1?'s':''}`))+(p.last_at?' · '+h(ago(p.last_at)):''):h(biT('아직 기록이 없어요','No records yet'))}</small></p>`
         +(cs.length?`<div class="cmp-sw">${cs.map(c=>`<i style="background:${h(c)}"></i>`).join('')}</div>`:'')
