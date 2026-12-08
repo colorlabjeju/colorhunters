@@ -41,6 +41,24 @@ function cropOf(c: any) {
   if (!v.every((n) => typeof n === "number" && n >= 0 && n <= 1.001) || c.w <= 0 || c.h <= 0) return null;
   return { ratio: c.ratio, x: c.x, y: c.y, w: c.w, h: c.h };
 }
+// 사진 정리: 사진 열쇠 p1(도구와 함께)·p2(도구 없이)·x1~x4(더 올린 사진). photo_order에 적힌 순서 먼저, 적히지 않은 사진은 기본 순서(p2 → p1 → x…)로 뒤에.
+// 숨긴 사진(photo_hidden)은 바깥·수집단 응답에서 뺀다. 값이 비어 있는 예전 기록은 지금과 같은 순서 그대로다.
+const PKEY = /^(p[12]|x[1-4])$/;
+function orderKeys<T extends { key: string }>(list: T[], order: any, hidden: any): T[] {
+  const ord: string[] = Array.isArray(order) ? order.filter((k: any) => typeof k === "string" && PKEY.test(k)) : [];
+  const hid = new Set<string>(Array.isArray(hidden) ? hidden.filter((k: any) => typeof k === "string") : []);
+  const at = (k: string) => { const i = ord.indexOf(k); return i < 0 ? 1000 : i; };
+  return list.map((x, i) => ({ x, i })).filter((o) => !hid.has(o.x.key))
+    .sort((a, b) => (at(a.x.key) - at(b.x.key)) || (a.i - b.i)).map((o) => o.x);
+}
+// 더 올린 사진(최대 4장): 올린 사람 폴더의 «기록id-x번호» 파일만 — 기록에 남의 경로가 적혀 있어도 서명하지 않는다
+function extrasOf(r: Record<string, any>) {
+  return (Array.isArray(r.extra_photos) ? r.extra_photos : [])
+    .filter((e: any) => e && typeof e.path === "string" && new RegExp(`^${r.author}/${r.id}-x[1-4]\\.jpg$`).test(e.path)
+      && (e.preview == null || (typeof e.preview === "string" && new RegExp(`^${r.author}/${r.id}-x[1-4]s\\.jpg$`).test(e.preview))))
+    .slice(0, 4) as { path: string; preview?: string }[];
+}
+const xKey = (path: string) => "x" + path.slice(-5, -4);   // «…-x3.jpg» → x3
 const labOf = (l: any) => (Array.isArray(l) && l.length === 3 && l.every((n: any) => typeof n === "number" && isFinite(n)) ? l : null);
 function colorsOf(c: any) {
   const list = Array.isArray(c?.colors) ? c.colors.filter((x: any) => HEX.test(x?.hex ?? "")).slice(0, 3) : [];
@@ -152,12 +170,19 @@ Deno.serve(async (req: Request) => {
     if (!mapMode) {
       const n = /^\d{1,2}$/.test(recentN ?? "") ? Math.min(12, Math.max(1, parseInt(recentN!, 10))) : 4;
       const { data, error } = await scope(sbm.from("records")
-        .select("id,status,public_pick,category,local_name,color_name,area,place_id,colors,chip_hex,created_at,photo1_path,photo2_path,photo1_preview,photo2_preview"))
+        .select("id,author,status,public_pick,category,local_name,color_name,area,place_id,colors,chip_hex,created_at,photo1_path,photo2_path,photo1_preview,photo2_preview,extra_photos,photo_order,photo_hidden"))
         .order("created_at", { ascending: false }).order("id").limit(n);
       if (error) return json({ error: "load failed" }, 500);
       const rows = data ?? [];
       // 사진: 작은 미리보기를 먼저(장면 → 키링). 미리보기가 없는 예전 기록만 원래 사진으로 대신한다
-      const thumb = (r: any) => r.photo2_preview || r.photo1_preview || r.photo2_path || r.photo1_path || null;
+      // 표지 = 보여 줄 순서에서 숨기지 않은 첫 사진. 순서를 정하지 않은 기록은 지금처럼 장면(②) → 도구와 함께(①)
+      const thumb = (r: any) => {
+        if (!Array.isArray(r.photo_order) && !(Array.isArray(r.photo_hidden) && r.photo_hidden.length))
+          return r.photo2_preview || r.photo1_preview || r.photo2_path || r.photo1_path || null;
+        const list = [{ key: "p2", path: r.photo2_preview || r.photo2_path }, { key: "p1", path: r.photo1_preview || r.photo1_path }]
+          .concat(extrasOf(r).map((e) => ({ key: xKey(e.path), path: e.preview || e.path }))).filter((x) => x.path);
+        return orderKeys(list, r.photo_order, r.photo_hidden)[0]?.path ?? null;
+      };
       const paths = [...new Set(rows.map(thumb).filter(Boolean))] as string[];
       const signed: Record<string, string> = {};
       if (paths.length) {
@@ -285,7 +310,7 @@ Deno.serve(async (req: Request) => {
 
   let q = scoped(sb
     .from("records")
-    .select("id,author,status,category,subcat,local_name,color_name,usage,story,keyring,tool_note,area,is_memory,photo1_path,photo2_path,photo1_preview,photo2_preview,extra_photos,created_at,lat,lng,colors,target_xy,photo2_crop,light,taken_at,taken_src,time_note,d1:exif1->>DateTimeOriginal,d2:exif2->>DateTimeOriginal"));
+    .select("id,author,status,category,subcat,local_name,color_name,usage,story,keyring,tool_note,area,is_memory,photo1_path,photo2_path,photo1_preview,photo2_preview,extra_photos,photo_order,photo_hidden,created_at,lat,lng,colors,target_xy,photo2_crop,light,taken_at,taken_src,time_note,d1:exif1->>DateTimeOriginal,d2:exif2->>DateTimeOriginal"));
   if (category) q = q.eq("category", category);
   const { data, error } = await q.order("created_at", { ascending: false }).order("id").range(offset, offset + limit - 1);
   if (error) return json({ error: "load failed" }, 500);
@@ -297,20 +322,15 @@ Deno.serve(async (req: Request) => {
     ((r.status === "approved" || open) ? r[`photo${n}_path`] : r[`photo${n}_preview`] || r[`photo${n}_path`]) || null;
   // 넘겨 볼 사진 두 장: ② 키링 없이(장면) 먼저, 그다음 ① 키링과 함께
   // ② 사진에 맞춘 틀이 있으면 함께 내보낸다. 미리보기 파일은 이미 맞춘 부분만 담겨 있으므로 cropped로 알린다
-  // 더 올린 사진(최대 4장): 올린 사람 폴더의 «기록id-x번호» 파일만 내보낸다 — 기록에 남의 경로가 적혀 있어도 서명하지 않는다
-  const extrasOf = (r: Record<string, any>) =>
-    (Array.isArray(r.extra_photos) ? r.extra_photos : [])
-      .filter((e: any) => e && typeof e.path === "string" && new RegExp(`^${r.author}/${r.id}-x[1-4]\\.jpg$`).test(e.path)
-        && (e.preview == null || (typeof e.preview === "string" && new RegExp(`^${r.author}/${r.id}-x[1-4]s\\.jpg$`).test(e.preview))))
-      .slice(0, 4) as { path: string; preview?: string }[];
+  // 사진마다 열쇠(key)를 붙이고, «사진 정리»의 순서대로 놓고 숨긴 사진은 뺀다
   const photosOf = (r: Record<string, any>) =>
-    ([[2, "scene"], [1, "keyring"]] as const)
+    orderKeys(([[2, "scene"], [1, "keyring"]] as const)
       .map(([n, kind]) => {
         const path = pathOf(r, n), crop = n === 2 ? cropOf(r.photo2_crop) : null;
-        return { kind, path, ...(crop ? { crop, cropped: path !== r.photo2_path } : {}) };
+        return { key: `p${n}`, kind, path, ...(crop ? { crop, cropped: path !== r.photo2_path } : {}) };
       })
-      .concat(extrasOf(r).map((e) => ({ kind: "extra", path: (r.status === "approved" || open) ? e.path : (e.preview || e.path) })) as any)
-      .filter((x) => x.path) as { kind: string; path: string; crop?: any; cropped?: boolean }[];
+      .concat(extrasOf(r).map((e) => ({ key: xKey(e.path), kind: "extra", path: (r.status === "approved" || open) ? e.path : (e.preview || e.path) })) as any)
+      .filter((x) => x.path) as { key: string; kind: string; path: string; crop?: any; cropped?: boolean }[], r.photo_order, r.photo_hidden);
   const paths = [...new Set(rows.flatMap((r: any) => photosOf(r).map((x) => x.path)))] as string[];
   const signed: Record<string, string> = {};
   if (paths.length) {
@@ -329,12 +349,17 @@ Deno.serve(async (req: Request) => {
 
   const out = rows.map((r: Record<string, any>) => {
     const hide = HIDE_COORDS.has(r.category) || r.lat == null;
-    const ph = photosOf(r).map((x) => ({ kind: x.kind, url: signed[x.path] ?? null, ...(x.crop ? { crop: x.crop, cropped: x.cropped } : {}) })).filter((x) => x.url);
+    const ph = photosOf(r).map((x) => ({ key: x.key, kind: x.kind, url: signed[x.path] ?? null, ...(x.crop ? { crop: x.crop, cropped: x.cropped } : {}) })).filter((x) => x.url);
     // 정사각 카드 기준점: 맞춘 틀이 있으면 틀의 가운데(이미 맞춘 미리보기면 그냥 가운데), 없으면 짚은 곳
     const first: any = ph[0];
+    // 순서를 정한 기록: 짚은 곳은 그 사진이 표지일 때만 기준점으로 쓴다(다른 사진이 표지면 가운데)
+    const ordered = Array.isArray(r.photo_order);
+    const tKey = r.photo1_path ? "p1" : "p2", roiKey = r.colors?.roi ? `p${r.colors.roi.photo === 2 ? 2 : 1}` : null;
+    const spot = !ordered ? (xy(r.target_xy) ?? xy(r.colors?.roi))
+      : ((first?.key === tKey ? xy(r.target_xy) : null) ?? (first?.key === roiKey ? xy(r.colors?.roi) : null));
     const focus = first?.crop
       ? (first.cropped ? null : { x: first.crop.x + first.crop.w / 2, y: first.crop.y + first.crop.h / 2 })
-      : (xy(r.target_xy) ?? xy(r.colors?.roi));
+      : spot;
     return {
       id: r.id,
       ...(group ? { status: r.status } : {}),
@@ -353,6 +378,8 @@ Deno.serve(async (req: Request) => {
       is_memory: r.is_memory,
       photo: ph[0]?.url ?? null,
       photos: ph,
+      // 작성자가 «사진 정리»로 순서를 정한 기록 — 화면이 이 순서를 그대로 쓴다
+      ...(ordered ? { ordered: true } : {}),
       // 뽑은 색(보정 전 표시 포함)과, 정사각 카드로 자를 때 기준이 되는 곳
       colors: colorsOf(r.colors),
       focus,
