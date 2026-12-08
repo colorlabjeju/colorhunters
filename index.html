@@ -1532,6 +1532,7 @@ const ED = {
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 위미 동백군락, 동네 돌담길',
     placeLabel:'참여 장소', wordsTitle:'색 이름과 이야기', nameQ:'이 색에 이름을 붙인다면?', nameLabel:'색 이름', namePh:'예: 카멜리아힐 첫눈 동백',
     usage:false, storyPh:'꽃잎, 꽃술, 떨어진 꽃처럼 찍은 부분이나 그날의 느낌을 적어 주세요 / e.g. petals, stamens, a fallen flower, or how it felt',
+    arHue:true,   /* 색 고치기에서 «동백색 범위 밖» 표시와 노란색 물음(꽃술)을 쓴다 — 동백만 */
     adminRecolor:true,   /* 검수 상세에서 관리자가 대표색·구성 색을 고치고 빛을 맞춘다(openRecolor). 다른 미션의 검수 화면은 그대로 */
     tapMode:'swatch-lock',   /* ① 화면: 칸(스와치)은 한 번 고르면 고정, 그 뒤 탭은 대상만 옮긴다(vP1Lock). 다른 미션은 이 값이 없으면 예전 그대로 */
     askCategory:false, defaultCat:'꽃',   /* 기록하기에서 «무엇을 기록하나요?»를 묻지 않고 분류를 '꽃'으로 저장한다. 분류 칩·목록·카드의 분류 글도 숨긴다(예전 기록의 다른 분류는 상세에서만) */
@@ -5892,7 +5893,7 @@ function arGain(lin){ const Y=0.2126*lin[0]+0.7152*lin[1]+0.0722*lin[2]; return 
 function arGainImg(img, gain){ const out=new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), d=out.data, lut=gain.map(g=>{ const t=new Uint8Array(256); for(let v=0; v<256; v++) t[v]=arEnc(arLin(v)*g); return t; });
   for(let i=0; i<d.length; i+=4){ d[i]=lut[0][d[i]]; d[i+1]=lut[1][d[i+1]]; d[i+2]=lut[2][d[i+2]]; } return out; }
 /* 동백색 범위(빨강~분홍: h 330°~30°, 또는 L*>85인 흰 동백) 밖인가 */
-const arOff = r => { if(!arOn(r.edition) || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
+const arOff = r => { if(!arOn(r.edition) || !ED[r.edition].arHue || r.status==='rejected') return false; const hex=admPoint(r); if(!hex) return false; const [L,,hh]=arLch(hexLab(hex)); return !(L>AR.white || hh>=AR.hue[0] || hh<=AR.hue[1]); };
 const arYellow = lab => { const [,C,hh]=arLch(lab); return C>=AR.yellowC && hh>=AR.yellowH[0] && hh<=AR.yellowH[1]; };
 const arComp = c => ((c && Array.isArray(c.comp)) ? c.comp : []).filter(x=>x && HEXOK.test(x.hex||''));
 const arBtns = r => { const c=r.colors||{}, b=(id, t, on)=>on ? ` <button class="btn light arb" id="${id}">${t}</button>` : '';
@@ -6013,7 +6014,7 @@ async function openRecolor(r, tab){
   const save=async next=>{ if(q.busy) return; let body;
     if(q.tab==='point'){ const c=cand(); if(!c) return; const meth=Object.assign({via:q.via}, q.via==='hex' ? {} : {size:String(q.size), bright:!!q.bright, ev:q.ev, shade:!!(q.shade && !cal0)});
       const pt=Object.assign({hex:c.out.hex, lab:c.out.lab}, q.via==='hex' ? {} : {x:+q.tap.x.toFixed(4), y:+q.tap.y.toFixed(4), photo:q.tap.n});
-      if(arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
+      if((ED[r.edition]||{}).arHue && arYellow(c.out.lab)){ const ans=await arAskYellow(); if(!ans) return;
         if(ans==='comp'){ const comp=comp0.concat([{hex:c.out.hex, lab:c.out.lab, share:0.05}]); body={p_kind:'comp', p_comp:arNorm(comp), p_method:meth}; } }
       if(!body) body={p_kind:'point', p_point:pt, p_method:meth};
     } else if(q.tab==='cal'){ if(!q.calOut) return; body={p_kind:'cal', p_cal:Object.assign({gain:q.gain}, q.fref ? {kind:'frame-gray', white:{x:+q.calPt.x.toFixed(4), y:+q.calPt.y.toFixed(4), hex:q.fref.white.hex}, wY:q.fref.wY} : {}, q.fref && q.fref.gray ? {gray:q.fref.gray} : {}), p_point:{hex:q.calOut.point.hex, lab:q.calOut.point.lab}, p_comp:q.calOut.comp, p_method:{via:'tap', photo:q.calPt.n}}; }
