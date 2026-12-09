@@ -492,6 +492,30 @@ body.recp #view{display:none}
 .sheet-in{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:12px}
 @media(min-width:700px){.sheet{align-items:center}.sheet-in{border-radius:20px}}
 
+/* ---------- 사진 정리: 순서 바꾸기 · 표지 · 숨기기 ---------- */
+.pkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pkgrid .pkc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pkgrid .pkc:first-child{grid-column:1/-1}
+.pkgrid .shot a{display:block;width:100%;height:100%}
+.pkgrid .pkc.hid .shot,.pkgrid .pkc.hid .cropv{opacity:.45}
+.pkcap{font-size:13px;color:var(--ink3,#6B7C83)}
+.pkcap b{color:var(--ink);font-weight:700}
+.pks .sheet-in{gap:12px;padding-top:18px}
+.pkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pkrow .th{flex:none;width:68px;height:68px;border-radius:10px;overflow:hidden;background:#DCE2E5}
+.pkrow .th img{width:100%;height:100%;object-fit:cover;display:block}
+.pkrow.hid .th,.pkrow.hid .tx>p{opacity:.45}
+.pkrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pkrow .tx p{margin:0;font-size:14px;line-height:1.4}
+.pkrow .tx p b{font-size:15px}
+.pkrow .cv{display:inline-block;background:#224653;color:#fff;border-radius:6px;padding:0 7px;font-size:12px;font-weight:700;margin-left:4px}
+.pkrow .acts{display:flex;gap:6px;flex-wrap:wrap}
+.pkrow .acts button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer}
+.pkrow .mv{flex:none;display:flex;flex-direction:column;gap:6px}
+.pkrow .mv button{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:14px;cursor:pointer}
+.pkrow .mv button:disabled{opacity:.3;cursor:default}
+.xth.pkhid{opacity:.45}
+
 /* ---------- 홈 화면에 추가(앱처럼 쓰기) — 모바일 브라우저에서만, 홈 화면 아이콘으로 열면 전부 숨긴다 ---------- */
 .a2hs{position:fixed;left:0;right:0;bottom:0;z-index:17;display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;background:#224653;color:#fff;line-height:1.35;text-align:left}
 .a2hs[hidden]{display:none}
@@ -2802,7 +2826,7 @@ function stampState(){
   return {places, ids, done: places.filter(p=>ids.has(p.id)).length, need: (S.edition&&S.edition.mission_need)||places.length};
 }
 async function signThumb(r){
-  const p = r.photo2_preview || r.photo2_path || r.photo1_preview || r.photo1_path; if(!p) return;
+  const p = pkThumb(r); if(!p) return;
   const r2 = await sb.storage.from(BUCKET).createSignedUrl(p, 3600).catch(()=>({}));
   const url = r2 && r2.data && r2.data.signedUrl;
   if(url){ S.thumbs[r.id]=url; const im=document.querySelector(`[data-th="${r.id}"]`); if(im) im.innerHTML=`<img src="${h(url)}" alt="">`; }
@@ -4228,7 +4252,7 @@ function openRecord(r, opt){
   const col=okColors(r.colors), roi=col&&col.roi&&okXY(col.roi) ? col.roi : null, gcfg=ED[sub().slice(6).split('/')[0]]||CUR, cap=(k,i)=>gcfg.maxPhotos?`${i+1} / ${ps.length}`:gcfg.twoUp?(k==='keyring'?'① 도구와 함께':'② 도구 없이'):k==='keyring'?badge1(r, gcfg):badge2(r, gcfg);
   let ps=(r.photos&&r.photos.length)?r.photos.slice():(r.photo?[{kind:'scene',url:r.photo}]:[]);
   const roiKind = roi ? (roi.photo===2?'scene':'keyring') : null;
-  if(roiKind && !gcfg.twoUp) ps.sort((x,y)=>(y.kind===roiKind)-(x.kind===roiKind));   /* 색을 뽑은 사진을 먼저 (twoUp: ② 도구 없이가 언제나 먼저) */
+  if(roiKind && !gcfg.twoUp && !r.ordered) ps.sort((x,y)=>(y.kind===roiKind)-(x.kind===roiKind));   /* 색을 뽑은 사진을 먼저 (twoUp: ② 도구 없이가 언제나 먼저) */
   const two=!!gcfg.twoUp && ps.length===2;   /* 넓은 화면에서 두 장을 나란히 */
   /* ② 사진에 맞춘 틀이 있으면 그 틀로 보여 준다. 미리보기는 이미 맞춘 부분만 담겨 있다(p.cropped). 색을 뽑은 자리(원본 기준)는 틀 안 자리로 옮긴다 */
   const fig=(p,i)=>{ const c=okCrop(p.crop), css=c && !p.cropped, v=(p.kind===roiKind) ? toView(c, roi) : null, vis=v && v.x>=0 && v.x<=1 && v.y>=0 && v.y<=1, alt=`${r.name}${ps.length>1?' — '+cap(p.kind,i):''}`;
@@ -4579,7 +4603,7 @@ function mgOpen(id, opt){
   const px = admPoint(r), uq = usageQ(CUR, r.category, subOf(r)), same = G.list.filter(x=>x.id!==r.id && admNorm(mgName(x)) && admNorm(mgName(x))===admNorm(mgName(r)));
   const hasMap = r.lat_r!=null && r.lng_r!=null && window.L;
   /* 사진: ② 도구 없이(먼저) / ① 도구와 함께. 두 칸이 없으면(예전 함수) photo_preview 한 장 */
-  const ph = (r.photo1_preview || r.photo2_preview) ? [[r.photo2_preview, '② 도구 없이'], [r.photo1_preview, '① 도구와 함께']].filter(x=>x[0]) : r.photo_preview ? [[r.photo_preview, '']] : [], two = ph.length>1;
+  const ph = (r.photo1_preview || r.photo2_preview) ? [[r.photo2_preview, '② 도구 없이'], [r.photo1_preview, '① 도구와 함께']].filter(x=>x[0]).sort((a,b)=>(b[0]===r.photo_preview)-(a[0]===r.photo_preview)) : r.photo_preview ? [[r.photo_preview, '']] : [], two = ph.length>1;
   const shot = (x, i) => { const v = G.urls[x[0]], alt = mgName(r)+(x[1] ? ' — '+x[1] : ''); return v ? `<img src="${h(v)}" alt="${h(alt)}"${i?' loading="lazy"':''}>` : '사진을 받는 중…'; };
   const d = document.createElement('div'); d.className = 'sheet mgs';
   d.innerHTML = `<div class="sheet-in${two?' two':''}" role="dialog" aria-modal="true" aria-label="${h(mgName(r))}"><div class="row between"><span class="small muted">${h(catOf(r))}${subOf(r)?' · '+h(subOf(r)):''}</span><button class="link" data-close>닫기 ✕</button></div>
@@ -4775,8 +4799,9 @@ function vRecord(id){
   <div class="card stack">
     <div class="row between"><h1 class="h2">${h(r.local_name||r.color_name)}</h1>${tagOf(r)}</div>
     ${isHidden(r)?`<div class="notice">운영진이 숨긴 기록이에요. 다른 사람에게는 보이지 않아요. 궁금한 점은 컬러랩제주로 문의해 주세요.${enLine('This record was hidden by the organizers and is not visible to others.')}</div>`:r.status==='held'?`<div class="notice">보완 요청: ${h(r.review_memo||'')} ${tnW(h(tnText((r.review_reasons||[]).join(', '))))}</div>`:''}
-    ${r.is_memory?'<p class="tag">기억 카드</p>':(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div>`)}
-    ${extrasOf(r).length?`<div class="xgrid">${extrasOf(r).map((e,i)=>`<div class="xth" data-xph="${h(e.preview||e.path)}" data-xfull="${h(e.path)}"></div>`).join('')}</div>`:''}
+    ${r.is_memory?'<p class="tag">기억 카드</p>':pkSet(r)?`<div class="pkgrid">${pkList(r).map((k,i)=>{ const hd=pkHid(r).includes(k), e=pkExtra(r,k);
+        return `<div class="pkc${hd?' hid':''}">${k==='p1'?`<div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div>`:k==='p2'?`<div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div>`:`<div class="shot" data-xph="${h(e.preview||e.path)}" data-xfull="${h(e.path)}"></div>`}<span class="pkcap"><b>${i+1}</b>${k===pkCover(r)?` · ${biT('표지','Cover')}`:''}${hd?` · ${biT('숨김 — 나만 보여요','Hidden — only you see this')}`:''}</span></div>`; }).join('')}</div>`:(r.photo1_path&&r.photo2_path?`<div class="rings" style="grid-template-columns:1fr 1fr"><div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div><div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div></div>`:r.photo1_path?`<div class="shot" data-ph="photo1_path"><span class="badge">${tnW(h(badge1(r)))}</span></div>`:`<div class="shot" data-ph="photo2_path"><span class="badge">${tnW(h(badge2(r)))}</span></div>`)}
+    ${extrasOf(r).length&&!pkSet(r)?`<div class="xgrid">${extrasOf(r).map((e,i)=>`<div class="xth" data-xph="${h(e.preview||e.path)}" data-xfull="${h(e.path)}"></div>`).join('')}</div>`:''}
     ${fgCan(r)?`<button type="button" class="link" id="fgdv" style="align-self:flex-start">${btnL('보정 후로 보기','View Corrected')}</button>`:''}
     ${colorBlock(r.colors, noTool(r))}
     ${cmtOn()?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
@@ -4785,12 +4810,74 @@ function vRecord(id){
     <label class="check"><input type="checkbox" id="share" ${r.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.memberGallery?'체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':CUR.mode==='invite'?'끄면 이 기록은 나와 컬러랩제주만 봐요.':'끄면 이 기록은 공개하지 않아요.'}${enLine('Turn off to keep this record private.')}</span></span></label>
     ${askForm(r)}
     ${editing?'':`<button type="button" class="btn main block" data-rback>${btnL('← 내 기록으로','← My Records')}</button>
-    ${canEditText(r)?`<button class="btn light block" id="tedit">${btnL('✎ 고치기','✎ Edit')}</button>`:''}
+    ${canEditText(r)?(pkKeys(r).length>1?`<div class="rings" style="grid-template-columns:1fr 1fr"><button class="btn light" id="tedit">${btnL('✎ 고치기','✎ Edit')}</button><button type="button" class="btn light" id="pkopen">${btnL('🖼 사진 정리','🖼 Photos')}</button></div>`:`<button class="btn light block" id="tedit">${btnL('✎ 고치기','✎ Edit')}</button>`):''}
     ${canDelete(r)?`<button type="button" class="link xs muted" id="rdel" style="align-self:center;font-size:13px;color:var(--ink3)">${btnL('이 기록 지우기','Delete This Record')}</button>`:''}`}
   </div>
   ${cmtOn()?'<div class="card" id="cmtbox"></div>':''}
   ${editing?`<div class="actionbar"><div class="rings" style="grid-template-columns:1fr 2fr"><button class="btn light" id="tcancel">${btnL('취소','Cancel')}</button><button class="btn main" id="tsave">${btnL('수정 완료','Save')}</button></div></div>`:''}`;
 }
+/* ================= 사진 정리 =================
+   사진 파일은 옮기거나 지우지 않는다. 보여 줄 순서(photo_order)와 숨김(photo_hidden)만 따로 저장한다 — 규칙은 DB(트리거)가 지킨다.
+   사진 열쇠: p1(도구와 함께) · p2(도구 없이) · x1~x4(더 올린 사진). 값이 비어 있는 기록은 예전 순서 그대로(p2 → p1 → x…). */
+const pkX = e => { const m=/-x([1-4])\.jpg$/.exec(e.path||''); return m ? 'x'+m[1] : null; };
+const pkKeys = r => [r.photo2_path?'p2':null, r.photo1_path?'p1':null].concat(extrasOf(r).map(pkX)).filter(Boolean);
+const pkHid = r => Array.isArray(r.photo_hidden) ? r.photo_hidden : [];
+const pkSet = r => Array.isArray(r.photo_order) || pkHid(r).length>0;
+function pkList(r){ const o=Array.isArray(r.photo_order)?r.photo_order:[], at=k=>{ const i=o.indexOf(k); return i<0?1000:i; };
+  return pkKeys(r).map((k,i)=>[k,i]).sort((a,b)=>(at(a[0])-at(b[0]))||(a[1]-b[1])).map(x=>x[0]); }
+/* 색을 읽은 사진(숨길 수 없다): 색마다 적힌 사진 번호 · 사진 속 색을 읽은 사진 · 짚은 자리가 놓인 사진 */
+function pkColor(r){ const c=r.colors||{}, set=new Set(), add=o=>{ if(o && (+o.photo===1 || +o.photo===2)) set.add('p'+(+o.photo)); };
+  (Array.isArray(c.colors)?c.colors:[]).forEach(add); add(c.comp_src); add(c.roi);
+  if(r.target_xy || !r.colors) set.add(r.photo1_path?'p1':'p2');
+  const ks=pkKeys(r); return [...set].filter(k=>ks.includes(k)); }
+const pkExtra = (r, k) => extrasOf(r).find(e=>pkX(e)===k) || {};
+const pkPath = (r, k, small) => k==='p1' ? ((small && r.photo1_preview) || r.photo1_path) : k==='p2' ? ((small && r.photo2_preview) || r.photo2_path) : ((small && pkExtra(r,k).preview) || pkExtra(r,k).path);
+const pkCover = r => pkList(r).find(k=>!pkHid(r).includes(k));
+/* 목록의 작은 사진: 순서를 정한 기록은 표지, 아니면 예전처럼 ② → ① */
+const pkThumb = r => pkSet(r) ? (pkPath(r, pkCover(r), true) || null) : (r.photo2_preview || r.photo2_path || r.photo1_preview || r.photo1_path || null);
+function photoSheet(r, opt){
+  opt=opt||{}; const ed=opt.ed||CUR, L=(ko,en)=>opt.staff?ko:btnL(ko,en), E=en=>opt.staff?'':enLine(en), T=(ko,en)=>(!opt.staff&&BIL)?`${ko} · ${en}`:ko;   /* L: 단추(영어만) · T: 글(한영 함께) */
+  const color=pkColor(r), was=JSON.stringify([pkList(r), pkHid(r).slice().sort()]);
+  let list=pkList(r), hid=new Set(pkHid(r).filter(k=>list.includes(k))), urls={}, busy=false;
+  const kind = k => color.includes(k) ? `🎨 ${T('색을 읽은 사진','Color photo')}` : k==='p1' ? tnW(h(badge1(r, ed)), ed) : k==='p2' ? tnW(h(badge2(r, ed)), ed) : T('더 올린 사진','Extra photo');
+  const dirty = () => JSON.stringify([list, [...hid].sort()])!==was;
+  const d=document.createElement('div'); d.className='sheet pks';
+  const draw = () => { const cov=list.find(k=>!hid.has(k));
+    d.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-label="사진 정리">
+      <div class="row between"><h2 class="h2" style="margin:0">${opt.staff?'사진 정리':bi('사진 정리','Photos')}</h2><button type="button" class="link" data-pkclose>${L('닫기 ✕','Close ✕')}</button></div>
+      <p class="small muted" style="margin:0">맨 위 사진이 갤러리 카드에 보여요. 색은 처음 색을 읽은 사진 그대로예요.${E('The top photo is shown on the gallery card. Colors stay as first read.')}</p>
+      <div>${list.map((k,i)=>`<div class="pkrow${hid.has(k)?' hid':''}">
+        <div class="th">${urls[k]?`<img src="${h(urls[k])}" alt="">`:''}</div>
+        <div class="tx"><p><b>${T(`${i+1}번째`,`No. ${i+1}`)}</b>${k===cov?`<span class="cv">${T('표지','Cover')}</span>`:''}${hid.has(k)?` · ${T('숨김','Hidden')}`:''}<br><span class="muted">${kind(k)}</span></p>
+          <div class="acts">${i>0 && !hid.has(k)?`<button type="button" data-pkcover="${k}">★ ${L('표지로','Set as Cover')}</button>`:''}${color.includes(k)?'':`<button type="button" data-pkhide="${k}">${hid.has(k)?'👁 '+L('보이기','Show'):L('숨기기','Hide')}</button>`}</div></div>
+        <div class="mv"><button type="button" data-pkmv="${k}" data-dir="-1" ${i===0?'disabled':''} aria-label="${L('위로','Move up')}">▲</button><button type="button" data-pkmv="${k}" data-dir="1" ${i===list.length-1?'disabled':''} aria-label="${L('아래로','Move down')}">▼</button></div>
+      </div>`).join('')}</div>
+      <div class="rings" style="grid-template-columns:1fr 2fr"><button type="button" class="btn light" data-pkclose>${L('취소','Cancel')}</button><button type="button" class="btn main" data-pksave ${busy?'disabled':''}>${busy?'<span class="spinner"></span>':L('저장','Save')}</button></div>
+    </div>`; };
+  const close = () => { if(busy) return; if(dirty() && !confirm('바꾼 것을 버릴까요?'+(!opt.staff&&BIL?'\n\nDiscard your changes?':''))) return; d.remove(); };
+  d.addEventListener('click', async e=>{
+    if(e.target===d || e.target.closest('[data-pkclose]')){ close(); return; }
+    const mv=e.target.closest('[data-pkmv]'), cv=e.target.closest('[data-pkcover]'), hd=e.target.closest('[data-pkhide]');
+    if(mv){ const i=list.indexOf(mv.dataset.pkmv), j=i+(+mv.dataset.dir); if(i<0 || j<0 || j>=list.length) return; [list[i], list[j]]=[list[j], list[i]]; draw(); return; }
+    if(cv){ const k=cv.dataset.pkcover; list=[k].concat(list.filter(x=>x!==k)); draw(); return; }
+    if(hd){ const k=hd.dataset.pkhide; if(color.includes(k)) return; hid.has(k) ? hid.delete(k) : hid.add(k); draw(); return; }
+    if(e.target.closest('[data-pksave]')){
+      if(!dirty()){ d.remove(); return; }
+      busy=true; draw();
+      const {data, error}=await sb.from('records').update({photo_order:list, photo_hidden:[...hid]}).eq('id', r.id).select().single();
+      busy=false;
+      const ok=!error && data && JSON.stringify(data.photo_order)===JSON.stringify(list) && JSON.stringify((data.photo_hidden||[]).slice().sort())===JSON.stringify([...hid].sort());
+      if(!ok){ draw(); toast(/color photo/.test((error&&error.message)||'') ? '색을 읽은 사진은 숨길 수 없어요.' : '저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); return; }
+      Object.assign(r, data); delete S.thumbs[r.id]; S.gallery={}; d.remove(); if(opt.after) opt.after(r);
+    }
+  });
+  draw(); document.body.appendChild(d);
+  sb.storage.from(BUCKET).createSignedUrls(list.map(k=>pkPath(r,k,true)).filter(Boolean), 3600).then(({data})=>{ const u={}; (data||[]).forEach(x=>{ if(x && x.path && x.signedUrl) u[x.path]=x.signedUrl; });
+    list.forEach(k=>{ const a=u[pkPath(r,k,true)]; if(a) urls[k]=a; }); if(d.isConnected) draw(); }).catch(()=>{});
+}
+document.addEventListener('click', e=>{ if(e.target.id!=='pkopen') return; const r=S.records.find(x=>x.id===sub().slice(4)); if(!r) return;
+  photoSheet(r, {after:()=>{ if(sub().startsWith('rec/')) render(); toast(BIL?'Saved':'사진 순서를 저장했어요', 2000, true); }}); });
+
 /* ---------- 이름(제목)·쓰임·이야기 고치기 ---------- */
 const canEditText = r => r && r.status!=='rejected' && r.status!=='held';
 /* 확인 중·인정 기록: 현장에서 빨리 올리고 나중에 컴퓨터로 분류·동네·찍은 때·날씨까지 고친다 (울릉) */
@@ -6272,7 +6359,8 @@ function admDetail(r){
       <p class="xs muted" style="margin:0" id="rptlist"></p>
       <div class="row"><button class="btn main" data-flagok>괜찮음 — flag 지우기</button>${isHidden(r)?'<button class="btn light" data-hide="0">되살리기</button>':'<button class="btn light" data-hide="1">숨김</button>'}<button class="btn light" data-set="rejected">반려</button></div></div>`:''}
     ${r.is_memory?'<p><span class="tag">기억 카드 — 사진 없음</span></p>':`<div class="pics"><figure><div class="ph" data-big="${h(r.photo1_path||'')}">${r.photo1_path?'불러오는 중':`${tnH(ED[A.ed])} 사진 없음`}</div><figcaption class="xs muted">${tnW(h(badge1(r, ED[A.ed])), ED[A.ed])} · ${tnW(h(toolName(r.keyring, r.tool_note, ED[A.ed])||NO_TOOL), ED[A.ed])} · ${fmt(r.photo1_taken_at)}</figcaption></figure><figure><div class="ph" data-big="${h(r.photo2_path||'')}">${r.photo2_path?'불러오는 중':'없음'}</div><figcaption class="xs muted">${tnW(h(badge2(r, ED[A.ed])), ED[A.ed])} · ${fmt(r.photo2_taken_at)}</figcaption></figure></div>`}
-    ${extrasOf(r).length?`<div><p class="xs muted" style="margin:0 0 6px">더 올린 사진 ${extrasOf(r).length}장</p><div class="xgrid">${extrasOf(r).map(e=>`<div class="xth" data-big="${h(e.path)}"></div>`).join('')}</div></div>`:''}
+    ${extrasOf(r).length?`<div><p class="xs muted" style="margin:0 0 6px">더 올린 사진 ${extrasOf(r).length}장</p><div class="xgrid">${extrasOf(r).map(e=>`<div class="xth${pkHid(r).includes(pkX(e))?' pkhid':''}" data-big="${h(e.path)}"${pkHid(r).includes(pkX(e))?' title="숨김"':''}></div>`).join('')}</div></div>`:''}
+    ${pkKeys(r).length>1?`<div class="row" style="gap:8px;align-items:center"><button type="button" class="btn light" id="admpk" style="min-height:34px;padding:2px 10px;font-size:13px">🖼 사진 정리</button>${pkSet(r)?`<span class="xs muted">보이는 순서: ${pkList(r).map(k=>({p1:'①',p2:'②'}[k]||('더'+k[1]))+(pkHid(r).includes(k)?'(<b style="color:var(--warn-ink)">숨김</b>)':'')).join(' → ')}${r.photo_edited_at?' · 사진 정리 '+fmt(r.photo_edited_at):''}</span>`:''}</div>`:''}
     ${gap!=null&&gap>GAP_WARN_MIN?`<div class="notice small">두 사진 촬영 간격 ${gap}분</div>`:''}
     ${cmtOn(ED[A.ed])?'<button type="button" class="cmtjump" data-cmtjump hidden></button>':''}
     <dl><dt>분류</dt><dd>${admCatField(r)}</dd>${r.tool?`<dt>고른 칸</dt><dd>${chipLabel(r.tool, r.chip_code, r.no_match, r.chip_hex)}</dd>`:''}<dt>${h(ED[A.ed].placeLabel)}</dt><dd>${h(r.area||'—')}${r.lat?` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">지도</a> (${h(r.loc_method)})`:' · 좌표 없음'}</dd>
@@ -6296,6 +6384,7 @@ function admDetail(r){
 function bindDetail(r){
   const A=S.adm;
   if($('#admcmt')) cmtMount($('#admcmt'), {id:r.id, askOpen:r.ask_open, askNote:r.ask_note, askBy:A.authors[r.author], staff:true});
+  if($('#admpk')) $('#admpk').onclick=()=>photoSheet(r, {staff:true, ed:ED[A.ed], after:()=>{ toast('사진 순서를 저장했어요'); renderAdmin(); }});
   document.querySelectorAll('[data-big]').forEach(async el=>{ const p=el.dataset.big; if(!p) return; const u=await admUrl(p); if(u) el.innerHTML=`<a href="${h(u)}" target="_blank" rel="noopener" style="display:block;width:100%;height:100%"><img src="${h(u)}" alt=""></a>`; });
   /* 확인 필요: 신고 내역(사유·몇 번째 사진·때)을 보여 주고, «괜찮음»이면 flag만 지운다(기록 상태는 그대로) */
   const rl=$('#rptlist'); if(rl) sb.from('record_reports').select('reason,photo,created_at').eq('record_id', r.id).order('created_at').then(({data})=>{ if(data && data.length && rl.isConnected) rl.textContent='신고 '+data.length+'건 — '+data.map(x=>`${flagText('report:'+x.reason).slice(4)}${x.photo?` (${x.photo}번째 사진)`:''} ${fmt(x.created_at)}`).join(' · '); }, ()=>{});
@@ -6408,7 +6497,7 @@ function admIssues(list, places){
 const admOpenInReview = id => { const A = S.adm; A.tab = 'review'; A.view = 'one'; A.filter = 'all'; A.sel = id; A.memo = ''; A.reasons = []; renderAdmin(); };
 /* 작은 사진 채우기: [data-qt="<기록 id>"] 칸마다 미리보기를 받아 넣는다 */
 function admThumbs(list, max){
-  list.slice(0, max||80).forEach(async r=>{ const p = r.photo2_preview||r.photo2_path||r.photo1_preview||r.photo1_path; if(!p) return; const u = await admUrl(p);
+  list.slice(0, max||80).forEach(async r=>{ const p = pkThumb(r); if(!p) return; const u = await admUrl(p);
     document.querySelectorAll(`[data-qt="${r.id}"]`).forEach(el=>{ if(u) el.innerHTML = `<img src="${h(u)}" alt="">`; }); });
 }
 /* ===== 색 구성 채우기 (ED.*.compFill) =====
@@ -6882,7 +6971,7 @@ function a2hsLastSet(){
 function a2hsSync(){
   const el=$('#a2hs'); if(!el) return;
   a2hsLastSet();
-  const r=route(), about=r.startsWith('about/'), land=document.body.classList.contains('land') && r!=='story';
+  const r=route(), about=r.startsWith('about/') && !/\/p\//.test(r), land=document.body.classList.contains('land') && r!=='story';
   const on = !!a2hsKind() && !a2hsClosed() && (about || land);
   document.body.classList.toggle('a2hs-on', on);
   if(!on){ el.hidden=true; return; }
