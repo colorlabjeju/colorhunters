@@ -18,6 +18,12 @@ const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 �
 //  · 숨김 = 운영진이 review_reasons에 «숨김»을 넣은 기록. 올린 사람이 고쳐 다시 내 상태가 바뀌어도 사유가 남아 있는 동안은 계속 빠진다.
 //  · 올린 사람이 스스로 내리는 것은 공개 동의(share)를 끄는 것.
 const OPEN_EDITIONS = new Set(["camellia", "andong"]);
+// 요약 모드(?summary=1)에서만 쓴다 — 랜딩 지도의 핀(건수·색 고리)용.
+// 여기 든 미션은 요약을 «인정 + 공개 동의»로 센다(운영진 «공개 선정» 여부와 상관없이). 시험 기록(이름이 zztest로 시작 · 사유 «시험 기록»)은 뺀다.
+// 요약이 내보내는 것은 건수·마지막 날짜·색(hex)뿐이라 사진·이름·이야기·자리는 나가지 않는다.
+// 기록 목록(갤러리)·색 지도·최근 기록의 공개 범위는 이 Set과 상관없이 그대로다(울릉은 주민 전용).
+const SUMMARY_MEMBER_EDITIONS = new Set(["ulleung"]);
+const TEST_REASON = "시험 기록";
 // 어디서든 기록하는 미션: 숫자 줄의 «장소»를 참여 장소 밖 기록까지 반경 500m 단위로 센다
 const ANYWHERE_EDITIONS = new Set(["camellia", "andong"]);
 const PLACE_M = 500;
@@ -123,6 +129,7 @@ Deno.serve(async (req: Request) => {
 
   // 요약 모드(?summary=1): 랜딩 지도용. 기록 대신 미션마다 {edition, total, last_at, colors, colors_at}만 내보낸다.
   //  · 공개 범위는 바깥(누구나)과 똑같다: 인정 + 공개 동의 + 운영진 «공개 선정». 로그인 여부와 상관없이 늘 이 범위(수집단 모드와 섞지 않는다).
+  //    예외: SUMMARY_MEMBER_EDITIONS에 든 미션은 «인정 + 공개 동의»(공개 선정 상관없음, 시험 기록 제외). 이 예외는 요약 모드뿐이다.
   //  · colors: 최근 순 24건의 «내가 본 색»(colors.colors[0].hex). colors_at은 그 기록이 올라온 때(여러 미션의 색을 최근 순으로 합칠 때 쓴다).
   //  · ?edition=<slug> 이면 객체 하나, ?editions=a,b,c 이면 배열. 10분 캐시.
   if (url.searchParams.get("summary") === "1") {
@@ -130,7 +137,12 @@ Deno.serve(async (req: Request) => {
     const slugs = (many != null ? many.split(",") : [edition]).map((x) => x.trim()).filter(Boolean);
     if (!slugs.length || slugs.length > 8 || !slugs.every((x) => SLUG.test(x))) return json({ error: "bad edition" }, 400);
     const sbs = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    const pub = (q: any, slug: string) => OPEN_EDITIONS.has(slug) ? openScope(q.eq("edition", slug)) : q.eq("edition", slug).eq("share", true).eq("status", "approved").eq("public_pick", true);
+    const member = (q: any) => q.eq("share", true).eq("status", "approved")
+      .or("color_name.is.null,color_name.not.ilike.zztest*").or("local_name.is.null,local_name.not.ilike.zztest*")
+      .or(`review_reasons.is.null,review_reasons.not.cs.{"${TEST_REASON}"}`);
+    const pub = (q: any, slug: string) => OPEN_EDITIONS.has(slug) ? openScope(q.eq("edition", slug))
+      : SUMMARY_MEMBER_EDITIONS.has(slug) ? member(q.eq("edition", slug))
+      : q.eq("edition", slug).eq("share", true).eq("status", "approved").eq("public_pick", true);
     const one = async (slug: string) => {
       const { count, error: e1 } = await pub(sbs.from("records").select("id", { count: "exact", head: true }), slug);
       const { data, error: e2 } = await pub(sbs.from("records").select("created_at,colors"), slug).order("created_at", { ascending: false }).order("id").limit(24);

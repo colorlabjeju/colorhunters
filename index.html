@@ -3120,9 +3120,9 @@ const LAND_PICK = ['C02','C05','C11','C14','C21','C26']; /* 먼저 보이는 6�
 const LAND_MOOD = ['#E2C987','#C8AE71','#A9772F','#7A5A33','#5E6B3A'];
 /* 지도: 미션이 열린 곳과 준비 중인 곳. 건수는 공개 기록이 쌓이면 붙인다. */
 const LAND_SPOTS = [
-  /* editions: 이 핀에 모이는 미션들(요약을 합친다). to: 핀을 누르면 가는 미션 소개 */
+  /* editions: 이 핀에 모이는 미션들(요약을 합친다). to: 핀을 누르면 가는 미션 소개. pre: 건수 앞에 붙이는 말(울릉만 «주민 기록 N건») */
   {n:'제주', s:'동백 · 제주블루스 진행 중', at:[33.38,126.55], live:true, editions:['camellia','jejublues'], to:'camellia'},
-  {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung'},
+  {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung', pre:'주민 '},
   {n:'태백', s:'(곧 열림)', at:[37.164,128.986], up:true},
   {n:'홍성', s:'(곧 열림)', at:[36.601,126.661]},
   {n:'안동', s:'기록 진행 중', at:[36.568,128.729], live:true, editions:['andong'], to:'andong'},
@@ -3199,7 +3199,7 @@ function vNoInvite(){
     <div class="L-mapbox">
       <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도, 안동. 곧 열리는 지역: 태백, 홍성, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
         return p.to ? `<a class="${cls}" data-spot="${i}" href="#/about/${h(p.to)}" style="${landSpotPos(p.at)}">${inner}</a>` : `<span class="${cls}" style="${landSpotPos(p.at)}">${inner}</span>`; }).join('')}</div></div>
-      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 공개된 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
+      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 모인 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
       <div id="lrecent" hidden><p class="xs" style="margin:0 0 6px;color:var(--e-ink2)">최근 모인 색</p><div class="cband" style="height:14px"></div></div>
     </div>
   </div></section>
@@ -3318,7 +3318,7 @@ async function fillLandMap(){
     const d=landRingSize(total), dot=el.querySelector('i'), sm=el.querySelector('small');
     if(cs.length){ el.classList.add('cring'); el.style.setProperty('--d', d+'px'); dot.style.background=landRing(cs, d); }
     const t=last?new Date(last):null;
-    sm.textContent=`기록 ${total}건`+(t && !isNaN(t) ? ` · ${new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul', month:'long', day:'numeric'}).format(t)}` : '');
+    sm.textContent=`${p.pre||''}기록 ${total}건`+(t && !isNaN(t) ? ` · ${new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul', month:'long', day:'numeric'}).format(t)}` : '');
     el.setAttribute('aria-label', `${p.n} — ${sm.textContent}. 미션 소개 보기`);
   });
   const all=recent(Object.keys(by)).slice(0,30), box=$('#lrecent');
