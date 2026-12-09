@@ -597,7 +597,9 @@ body{font-size:17px;letter-spacing:-.01em;color:var(--ink2)}
 a{color:var(--accent-text)}
 
 /* ===== 휴대폰 비율 ===== */
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden;overscroll-behavior-x:none}   /* overscroll-behavior-x: 트랙패드를 옆으로 밀 때 페이지가 통째로 끌려 나오는 것(브라우저의 뒤로·앞으로 밀기)을 막는다 */
+/* clip은 스크롤 칸을 만들지 않아 트랙패드·scrollIntoView로도 옆으로 밀리지 않고, position:sticky도 그대로 듣는다. clip을 모르는 옛 브라우저는 위의 hidden */
+@supports (overflow:clip){ html,body{overflow-x:clip} }
 /* 미션 소개: body가 스크롤 상자가 되면 position:sticky(왼쪽 단·머리글)가 듣지 않아서, 이 화면에서는 자르기만 한다 */
 html.about body{overflow-x:clip}
 /* 미션 소개의 바탕색은 랜딩과 같게 */
