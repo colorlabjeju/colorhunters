@@ -785,6 +785,26 @@ a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-o
 .L-colors code{margin-top:auto;font-family:var(--e-mono);font-size:11px;opacity:.85}
 .L-colors:not(.all) li:not(.pick){display:none}
 .L-note{font-size:13px;color:var(--e-mute)}
+/* 랜딩 영어 줄: 한국어 바로 아래 작은 회색 줄. .in = 같은 줄에 이어 붙임(참여 방식·지도 범례·안내 알림) */
+.L-en{display:block;font-size:.84em;line-height:1.5;color:var(--e-mute,#5E6250);margin-top:4px;font-weight:400}
+.L-en.in{display:inline;margin:0 0 0 6px}
+.L-m .body b .L-en,.L-intro b .L-en{white-space:normal;letter-spacing:0}
+/* 앱처럼 쓰기 자세한 안내(#/app-guide) */
+.G{max-width:720px;display:flex;flex-direction:column;gap:14px;padding-bottom:40px}
+.G h1{margin:0;font-size:clamp(24px,3vw,32px);font-weight:400;letter-spacing:-.02em;line-height:1.3}
+.G h2{margin:14px 0 0;font-size:17px}
+.G p{margin:0;line-height:1.6}
+.G details{border:1px solid var(--e-line);border-radius:12px;background:#fff;padding:0 16px}
+.G summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:16px}
+.G details[open] summary{border-bottom:1px solid var(--e-line)}
+.G details>div{padding:14px 0 16px;display:flex;flex-direction:column;gap:12px}
+.G ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.G li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.G li>i{flex:none;width:26px;height:26px;border-radius:50%;background:#224653;color:#fff;font-style:normal;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.G li svg{width:18px;height:18px;vertical-align:-3px;color:#0A7AFF}
+.G .en{display:block;font-size:.84em;line-height:1.5;color:var(--e-mute);margin-top:2px}
+.G dl{margin:0;display:flex;flex-direction:column;gap:12px}body.ed .G dt{font-weight:700;color:var(--e-ink)}.G dd{margin:4px 0 0}
+.a2s .more{align-self:center;font-size:14px;color:inherit;text-underline-offset:4px}
 /* 컬러헌터가 된다는 것 */
 .L-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .L-steps li{border-radius:10px;background:var(--e-sand);padding:20px;display:flex;flex-direction:column;gap:8px}
@@ -2659,7 +2679,7 @@ function vLogin(){
     <a class="link" href="${c.back}" style="align-self:flex-start">${h(c.backText)}</a>
     <div class="stack" style="gap:4px"><p class="eyebrow">${h(c.name)}</p><h1 class="h1">${bi('로그인','Log In')}</h1>
       <p>아이디와 비밀번호로 어느 휴대폰에서나 내 기록을 이어 갈 수 있어요.${enLine('Use your ID and password to continue on any phone.')}</p></div>
-    ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 누른 뒤 다시 로그인해 주세요.</div>`:''}
+    ${inApp?`<div class="notice small">${h(a2hsEnv().app||'앱')} 안에서 열었어요. 사진 올리기가 잘 안 되면 ⋯ 메뉴에서 <b>«다른 브라우저로 열기»</b>를 눌러 주세요. 새 브라우저에서는 다시 로그인해 주세요.${LEN(`Opened inside ${h(a2hsEnv().appEn||'an app')}. If photo upload doesn’t work, choose “Open in browser” from the ⋯ menu.`)}</div>`:''}
     <form id="loginf" class="card stack" style="gap:12px" novalidate>
       ${idField('lid')}
       ${pwField('lpw','비밀번호','current-password')}
@@ -3010,7 +3030,8 @@ function topRight(){
   s += outLink;
   /* 로그인 없이 보는 랜딩·미션 소개는 에디토리얼 모양(body.ed). 울릉 초대가 없는 사람(공개 미션 계정 포함)에게 울릉 주소는 랜딩 */
   const story = r==='story';   /* About(#/story) — 랜딩과 같은 바탕·머리줄 */
-  const land = story || (!about && CUR.mode==='invite' && ((!S.me && r!=='login' && r!=='signup') || r==='home'));
+  const guide = r==='app-guide';   /* 앱처럼 쓰기 자세한 안내 — 랜딩과 같은 바탕·머리줄 */
+  const land = story || guide || (!about && CUR.mode==='invite' && ((!S.me && r!=='login' && r!=='signup') || r==='home'));
   document.body.classList.toggle('ed', land || about);
   document.body.classList.toggle('land', land);
   document.documentElement.classList.toggle('about', about);
@@ -3019,7 +3040,7 @@ function topRight(){
   $('#topright').innerHTML = s;
   $('#topnav').innerHTML = land ? `<a href="#/story"${story?' aria-current="page"':''}>About</a>` + [['journal','컬러저널'],['archive','둘러보기'],['colors','제주의 색']].map(([k,t])=>`<button data-scroll="${k}">${t}</button>`).join('') : '';
   $('#topsub').textContent = (hasId() && !about && !land) ? CUR.name : '';
-  document.title = story ? 'About · 컬러헌터스' : (hasId() && !about && !land) ? '컬러헌터스 · '+CUR.name : '컬러헌터스 · 오늘, 이 자리의 색을 찾다';
+  document.title = story ? 'About · 컬러헌터스' : guide ? '앱처럼 쓰기 · 컬러헌터스' : (hasId() && !about && !land) ? '컬러헌터스 · '+CUR.name : '컬러헌터스 · 오늘, 이 자리의 색을 찾다';
   $('main').className = land ? 'land' : about ? 'about' : r.startsWith('admin') ? 'wide' : '';
 }
 
@@ -3037,6 +3058,7 @@ async function render(){
   const v = $('#view');
   if(r.startsWith('about/')){ v.innerHTML = await vAbout(r.slice(6)); return; }
   if(r==='story'){ v.innerHTML = vStory(); return; }   /* About — 로그인 여부와 상관없이 */
+  if(r==='app-guide'){ v.innerHTML = vAppGuide(); return; }
   if(CUR.mode==='public'){
     if(!S.part[CUR.slug]){ v.innerHTML = vJoin(); bindJoin(); return; }
     /* 별칭만으로 참여한 사람이 아이디를 만드는 화면. 이미 아이디가 있으면 미션 홈으로 */
@@ -3100,19 +3122,21 @@ function projImage(x){
    지어낸 숫자·없는 글은 넣지 않는다: 기록 건수는 공개 기록이 쌓이면, «이달의 색» 읽을거리는 글이 생기면 추가. 사진은 LANDING_IMG에 경로를 적으면 카드에 들어간다. */
 const LAND_ORDER = ['andong','camellia','ulleung','jejublues'];
 const LAND_CARD = {
-  camellia:{badge:'진행중', d:'제주관광공사 나우다와 함께 찾는 겨울 동백색', acc:'누구나 참여', icon:'user'},
-  ulleung:{badge:'진행중', d:'울릉의 자연과 삶이 만든 고유한 색', acc:'참여 코드', note:'(주민 전용)', icon:'lock'},
-  jejublues:{badge:'진행중', d:'제주의 바다를 걸으며 기록하는 색', acc:'누구나 참여', icon:'user'},
-  andong:{badge:'진행중', d:'한옥과 전통건축에서 찾는 색', acc:'누구나 참여', icon:'user'}
+  camellia:{badge:'진행중', d:'제주관광공사 나우다와 함께 찾는 겨울 동백색', acc:'누구나 참여', icon:'user', te:'Colors of Jeju Camellia', de:'Winter camellia colors, with NOWDA of Jeju Tourism Organization', ae:'Open to all'},
+  ulleung:{badge:'진행중', d:'울릉의 자연과 삶이 만든 고유한 색', acc:'참여 코드', note:'(주민 전용)', icon:'lock', te:'Ulleung Color Archive Project', de:'Colors shaped by the nature and life of Ulleung', ae:'Invite only'},
+  jejublues:{badge:'진행중', d:'제주의 바다를 걸으며 기록하는 색', acc:'누구나 참여', icon:'user', te:'Jeju Blues', de:'Colors recorded while walking the Jeju coast', ae:'Open to all'},
+  andong:{badge:'진행중', d:'한옥과 전통건축에서 찾는 색', acc:'누구나 참여', icon:'user', te:'Colors of Andong Hanok', de:'Colors found in hanok and traditional architecture', ae:'Open to all'}
 };
 const LAND_ICON = {
   user:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.7 3.6-5.2 7-5.2s6.100 1.500 7 5.200"/></svg>',
   lock:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10.500" width="14" height="10" rx="1.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></svg>',
   cal:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5.500" width="16" height="14.500" rx="1.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg>'
 };
+/* 랜딩 영어 줄 (.L-en). in=true 이면 같은 줄에 이어 붙인다 */
+const LEN = (t, inl)=> t ? `<span class="L-en${inl?' in':''}" lang="en">${t}</span>` : '';
 const LAND_STEPS = [
   ['01 NOTICE','천천히 본다','걷다가 멈추는 자리에서 시작합니다. 빛이 어디서 오는지 먼저 봅니다.'],
-  ['02 COMPARE','톤파인더에 견준다','대상 옆, 같은 빛 아래 톤파인더를 두고 한 장. 대상만 한 장 더.'],
+  ['02 CAPTURE','색을 찍는다','사진 한 장이면 기록이 됩니다. 컬러카드·컬러칩·톤파인더를 같은 빛 아래 곁에 두고 한 장 더 찍으면, 현장 보정값까지 남길 수 있어요.'],
   ['03 NAME','이름을 붙인다','그 자리에서 떠오른 말로. 이름은 정답이 아니라 그날의 기억입니다.'],
   ['04 SHARE','함께 쌓는다','한 사람의 기록이 모여 지역의 색이 됩니다.']
 ];
@@ -3148,25 +3172,25 @@ function vNoInvite(){
     <div class="txt">
       <p class="eyebrow">AN INVITATION TO SEE DIFFERENTLY</p>
       <h1 id="hero-h" lang="en">Life is full of colors.</h1>
-      <p class="sub">세상의 색을 발견하는 사람들</p>
+      <p class="sub">세상의 색을 발견하는 사람들<span class="L-en" lang="en">People who discover the colors of the world</span></p>
     </div>
     <img src="img/hero-sea-keyring.jpg" alt="바다를 배경으로 푸른 색 키링을 들어 올린 사람의 뒷모습" width="1578" height="882">
   </div>
   </section>
 
   <section class="L-intro" aria-label="컬러헌터스 소개"><div class="wrap"><div class="box">
-    <b>컬러헌터스는</b>
-    <p>자연과 사람, 지역의 색을 함께 찾고 기록하는 시민참여 색채 아카이브입니다.<br>색을 찍고, 그 자리의 이름과 이야기를 남깁니다.</p>
-    <a class="cta line" href="#/story">더 알아보기 →</a>
+    <b>컬러헌터스는<span class="L-en" lang="en">Color Hunters</span></b>
+    <p>자연과 사람, 지역의 색을 함께 찾고 기록하는 시민참여 색채 아카이브입니다.<br>색을 찍고, 그 자리의 이름과 이야기를 남깁니다.<span class="L-en" lang="en">A citizen color archive where we find and record the colors of nature, people and places together. Photograph a color, then leave its name and its story.</span></p>
+    <a class="cta line" href="#/story">더 알아보기 → · Learn more</a>
   </div></div></section>
 
   <section id="missions" class="L-missions" aria-labelledby="missions-h"><div class="wrap sec">
-    <div class="bar"><div class="head"><p class="eyebrow">COLOR MISSIONS</p><h2 class="t" id="missions-h">지금, 열린 미션</h2><p class="lead">지금 참여할 수 있는 컬러헌팅 미션입니다.</p></div></div>
+    <div class="bar"><div class="head"><p class="eyebrow">COLOR MISSIONS</p><h2 class="t" id="missions-h">지금, 열린 미션</h2><p class="lead">지금 참여할 수 있는 컬러헌팅 미션입니다.<span class="L-en" lang="en">Color Hunting missions you can join now.</span></p></div></div>
     <div class="L-mlist">${ms.map(x=>{ const c=LAND_CARD[x.key]||{}; return `
       <button class="L-m" data-land="${x.key}" aria-label="${h(x.title)} 살펴보기">
         <span class="ph">${landPhoto(x)}${partnerMark(x)}<span class="badge${c.soon?' soon':''}">${h(c.badge||'')}</span>${LAND_PARTNER[x.key]?`<span class="badge sp">${h(LAND_PARTNER[x.key].badge)}</span>`:''}</span>
-        <span class="body"><b>${h(x.title)}</b><span class="d">${h(c.d||x.card)}</span></span>
-        <span class="acc">${LAND_ICON[c.icon]||''}${h(c.acc||'')}${c.note?` <small>${h(c.note)}</small>`:''}</span>
+        <span class="body"><b>${h(x.title)}${LEN(c.te)}</b><span class="d">${h(c.d||x.card)}${LEN(c.de)}</span></span>
+        <span class="acc">${LAND_ICON[c.icon]||''}${h(c.acc||'')}${c.note?` <small>${h(c.note)}</small>`:''}${LEN(c.ae, true)}</span>
       </button>`; }).join('')}</div>
   </div></section>
 
@@ -3174,14 +3198,14 @@ function vNoInvite(){
     <div class="head">
       <p class="eyebrow">MY COLOR JOURNAL</p>
       <h2 class="t" id="journal-h">나만의 컬러저널</h2>
-      <p class="lead">발견한 색, 사진, 장소, 이야기를 모아 나만의 컬러 스토리를 만들어보세요.</p>
-      <button class="cta" data-scroll="missions">첫 기록하기 →</button>
+      <p class="lead">발견한 색, 사진, 장소, 이야기를 모아 나만의 컬러 스토리를 만들어보세요.<span class="L-en" lang="en">Gather the colors, photos, places and stories you find into your own color story.</span></p>
+      <button class="cta" data-scroll="missions">첫 기록하기 → · Start recording</button>
     </div>
     <div class="L-jcard" role="img" aria-label="컬러저널 기록 예시: 곶자왈의 노란 잎">
       <img src="img/hero-forest-keyring.jpg" alt="" loading="lazy">
       <div class="j">
         <p class="jt" lang="en">My Color Journal</p>
-        <p class="lab">기록 색 <small>(키링에 견준 색)</small></p>
+        <p class="lab">기록 색 <small>(내가 본 색)</small></p>
         <div class="one"><i style="background:#C8AE71"></i><span>노란 잎 · 곶자왈<code>#C8AE71</code></span></div>
         <p class="lab">분위기 팔레트 <small>(참고)</small></p>
         <div class="pal">${LAND_MOOD.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
@@ -3193,22 +3217,22 @@ function vNoInvite(){
     <div class="head">
       <p class="eyebrow">COLOR ARCHIVE</p>
       <h2 class="t" id="archive-h">지도로 만나는<br>컬러아카이브</h2>
-      <p class="lead">컬러헌터들이 기록한 지역의 색을 지도로 탐색해보세요.</p>
-      <p class="note">확인을 거친 기록은 각 미션의 «모인 기록»에 차례로 쌓입니다.</p>
+      <p class="lead">컬러헌터들이 기록한 지역의 색을 지도로 탐색해보세요.<span class="L-en" lang="en">Explore the local colors recorded by Color Hunters on the map.</span></p>
+      <p class="note">모인 기록은 각 미션의 «모인 기록»에서 볼 수 있어요.<span class="L-en" lang="en">Find them in each mission’s collection.</span></p>
     </div>
     <div class="L-mapbox">
       <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도, 안동. 곧 열리는 지역: 태백, 홍성, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
         return p.to ? `<a class="${cls}" data-spot="${i}" href="#/about/${h(p.to)}" style="${landSpotPos(p.at)}">${inner}</a>` : `<span class="${cls}" style="${landSpotPos(p.at)}">${inner}</span>`; }).join('')}</div></div>
-      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 모인 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
+      <div class="L-legend"><span><i></i><span>기록이 있는 지역<span class="L-en in" lang="en">Regions with records</span></span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<span class="L-en in" lang="en">Color ring · recent colors</span><small>최근 모인 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<span class="L-en in" lang="en">Coming soon</span><small>(준비 중)</small></span></span></div>
       <div id="lrecent" hidden><p class="xs" style="margin:0 0 6px;color:var(--e-ink2)">최근 모인 색</p><div class="cband" style="height:14px"></div></div>
     </div>
   </div></section>
 
   <section id="colors" aria-labelledby="colors-h"><div class="wrap sec line" id="lcolbox">
-    <div class="bar"><div class="head"><p class="eyebrow">COLORS OF JEJU</p><h2 class="t" id="colors-h">제주의 색 이야기 · 서른 가지 색</h2><p class="lead">백서향 꽃술부터 오래된 고목까지, 제주 자연에서 이름 붙인 30색 컬러카드의 색입니다.</p></div>
-      <button class="more" id="lmore">전체 보기 →</button></div>
+    <div class="bar"><div class="head"><p class="eyebrow">COLORS OF JEJU</p><h2 class="t" id="colors-h">제주의 색 이야기 · 서른 가지 색</h2><p class="lead">백서향 꽃술부터 오래된 고목까지, 제주 자연에서 이름 붙인 30색 컬러카드의 색입니다.<span class="L-en" lang="en">Thirty colors named after Jeju’s nature, from daphne stamens to old trees.</span></p></div>
+      <button class="more" id="lmore">전체 보기 → · See all</button></div>
     <ul class="L-colors" id="lcolors" aria-label="30색 컬러카드의 색"></ul>
-    <p class="L-note">도구와 함께 찍으면 색을 더 정확히 남길 수 있어요.</p>
+    <p class="L-note">도구 없이 찍은 사진도 똑같이 기록이 됩니다. 톤파인더나 관찰 프레임을 곁에 두고 찍으면 색을 더 또렷하게 견줄 수 있어요.<span class="L-en" lang="en">Photos without a color tool count just the same. With a Tone Finder or observation frame beside the subject, you can match the color more closely.</span></p>
   </div></section>
 
   <section id="become" aria-label="구매 · 문의 · 새 소식"><div class="wrap sec line onlylinks">
@@ -3225,9 +3249,9 @@ function vNoInvite(){
 </div>`;
 }
 function landFoot(){ return `<footer class="L-foot wrap">
-    <div class="row1"><b>COLOR HUNTERS</b><span>자연과 사람, 지역의 색을 기록하고 나누는 컬러 라이프스타일 플랫폼</span>
+    <div class="row1"><b>COLOR HUNTERS</b><span>자연과 사람, 지역의 색을 기록하고 나누는 컬러 라이프스타일 플랫폼<span class="L-en" lang="en">A color lifestyle platform for recording and sharing the colors of nature, people and places</span></span>
       <a href="https://www.instagram.com/colors_of_jeju/" target="_blank" rel="noopener" aria-label="인스타그램"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#242A26" stroke-width="1.600"><rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.700"/><circle cx="16.600" cy="7.400" r=".7" fill="#242A26"/></svg></a></div>
-    <p class="tm"><span>컬러헌터스®·컬러헌팅™은 컬러랩제주의 상표입니다.</span><a href="#/story">About →</a></p>
+    <p class="tm"><span>컬러헌터스®·컬러헌팅™은 컬러랩제주의 상표입니다.<span class="L-en" lang="en">Color Hunters® and Color Hunting™ are trademarks of Color Lab Jeju.</span></span><a href="#/story">About →</a></p>
     <p class="legal">운영 컬러랩제주 · 컬러헌팅™ 방법으로 기록합니다 · 문의: <a href="https://colorhunting.org" target="_blank" rel="noopener">colorhunting.org</a><br>${h(LAND_CREDIT)}</p>
   </footer>`; }
 function landTab(){ return `<nav class="L-tab" aria-label="아래 탭">
@@ -3255,7 +3279,7 @@ function vStory(){
     <img src="img/hero-forest-keyring.jpg" alt="숲에서 노란 잎 옆에 톤파인더를 대어 보는 모습" width="1400" height="1050">
   </div></section>
   ${row('01','WHY','색은 언어입니다', `<p>같은 바다도 계절과 빛, 바라보는 사람에 따라 다른 이름을 가집니다. 마을 사람들이 부르는 색, 그 색에 얽힌 쓰임과 기억은 기록하지 않으면 조용히 사라집니다.</p><p class="em">컬러헌터스는 그 색을 지역의 언어로 남깁니다.</p>`)}
-  ${row('02','HOW','컬러헌팅™으로 기록합니다', `<p>휴대폰 카메라는 빛과 기종에 따라 색을 바꿉니다. 실제로 측정한 색 칸이 있는 톤파인더를 함께 찍으면, 사진이 바꾼 색을 되돌려 현장에서 본 색에 가까운 숫자로 남길 수 있습니다.</p>
+  ${row('02','HOW','컬러헌팅™으로 기록합니다', `<p>기록은 언제든 사진만으로 자유롭게 남길 수 있습니다. 다만 휴대폰 카메라는 빛과 기종에 따라 색을 바꿉니다. 컬러카드·컬러칩·톤파인더처럼 실제로 측정한 색 칸이 있는 보정 도구를 함께 찍은 기록만, 사진이 바꾼 색을 되돌려 현장의 색에 가까운 값(현장 보정값)을 얻을 수 있습니다.</p>
     <ol class="L-steps">${LAND_STEPS.map(([n,t,d])=>`<li><span class="n">${n}</span><b>${t}</b><span class="d">${d}</span></li>`).join('')}</ol>`)}
   ${row('03','WHAT','이렇게 쌓입니다', `<p>색 데이터(CIELAB)와 함께, 그 색을 부르는 이름, 쓰임과 이야기, 장소와 계절이 한 기록에 담깁니다. 모인 기록은 지역의 색 지도·도감·전시로 이어집니다.</p>
     <div class="A-ms">${ms.map(x=>`<a href="#/about/${h(x.key)}">${landPhoto(x)}<b>${h(x.title)}</b><span class="d">${h((LAND_CARD[x.key]||{}).d||x.card)}</span></a>`).join('')}</div>`)}
@@ -3336,7 +3360,7 @@ async function fillLandColors(){
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-scroll]');
-  if(b){ const id=b.dataset.scroll, here=sub()!=='story';   /* About에서는 랜딩으로 옮긴 뒤 그 칸으로 */
+  if(b){ const id=b.dataset.scroll, here=sub()!=='story' && sub()!=='app-guide';   /* About에서는 랜딩으로 옮긴 뒤 그 칸으로 */
     if(!here){ e.preventDefault(); landGoto(id); }
     else if(id==='top') window.scrollTo({top:0, behavior:'smooth'});
     else { const el=document.getElementById(id); if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); } }
@@ -4654,7 +4678,7 @@ function vHome(){
   ${htabs('mine')}
   ${cmtOn()?'<div id="cmtnews"></div>':''}
   ${accAsk() && S.records.length>0 && !accLater('home') ? `<div class="notice small row between" id="accbar" style="gap:8px;align-items:center"><span>${BIL?'기록을 내 컬러저널에 남기려면 / To keep your records: ':'기록을 내 컬러저널에 남기려면 '}<a href="${homeHref()}account"><b>${btnL('아이디 만들기','Create ID')}</b></a></span><button type="button" class="link" data-acclater="home" aria-label="닫기" style="flex:none;padding:4px 6px">✕</button></div>` : ''}
-  ${inApp?`<div class="notice small">카카오톡 안에서 열었어요. 사진 올리기가 잘 안 되면 오른쪽 아래 <b>⋯ → 다른 브라우저로 열기</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}</div>`:''}
+  ${inApp?`<div class="notice small">${h(a2hsEnv().app||'앱')} 안에서 열었어요. 사진 올리기가 잘 안 되면 ⋯ 메뉴에서 <b>«다른 브라우저로 열기»</b>를 눌러 주세요.${CUR.mode==='invite'?' 새 브라우저에서 아이디로 다시 로그인하면 기록이 그대로 이어집니다.':' 기록은 그대로 이어집니다.'}${LEN(`Opened inside ${h(a2hsEnv().appEn||'an app')}. If photo upload doesn’t work, choose “Open in browser” from the ⋯ menu.`)}</div>`:''}
   <div class="stats">
     <div class="stat"><b>${c.total}</b><span>${bi('올린 기록','Records')}</span></div>
     ${CUR.noReview ? `<div class="stat"><b>${c.approved + c.pending}</b><span>${bi('공개됨','Posted')}</span></div>${q?`<div class="stat"><b>${q}</b><span>${bi('보내는 중','Sending')}</span></div>`:''}`
@@ -6959,7 +6983,8 @@ function a2hsEnv(){
   const ipad=/iPad/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   const ios=ipad || /iPhone|iPod/i.test(ua), and=/Android/i.test(ua);
   const app=/KAKAOTALK/i.test(ua)?'카카오톡' : /Instagram/i.test(ua)?'인스타그램' : /NAVER\(/i.test(ua)?'네이버 앱' : /BAND\//i.test(ua)?'밴드' : /FBAN|FBAV|FB_IAB/i.test(ua)?'페이스북' : /Line\//i.test(ua)?'라인' : /DaumApps/i.test(ua)?'다음 앱' : '';
-  return {ios, and, ipad, app, kakao:/KAKAOTALK/i.test(ua), safari: ios && !/CriOS|FxiOS|EdgiOS|Whale/i.test(ua), samsung:/SamsungBrowser/i.test(ua)};
+  const appEn=({'카카오톡':'KakaoTalk','인스타그램':'Instagram','네이버 앱':'NAVER','밴드':'BAND','페이스북':'Facebook','라인':'LINE','다음 앱':'Daum'})[app]||'';
+  return {ios, and, ipad, app, appEn, kakao:/KAKAOTALK/i.test(ua), crios: ios && /CriOS/i.test(ua), safari: ios && !/CriOS|FxiOS|EdgiOS|Whale/i.test(ua), samsung:/SamsungBrowser/i.test(ua)};
 }
 /* '' = 안내 없음(PC·홈 화면 아이콘으로 연 경우), 'inapp' | 'ios' | 'android' */
 function a2hsKind(){ if(isStandalone()) return ''; const e=a2hsEnv(); if(!e.ios && !e.and) return ''; return e.app ? 'inapp' : e.ios ? 'ios' : 'android'; }
@@ -6975,48 +7000,71 @@ function a2hsLastSet(){
 function a2hsSync(){
   const el=$('#a2hs'); if(!el) return;
   a2hsLastSet();
-  const r=route(), about=r.startsWith('about/') && !/\/p\//.test(r), land=document.body.classList.contains('land') && r!=='story';
+  const r=route(), about=r.startsWith('about/') && !/\/p\//.test(r), land=document.body.classList.contains('land') && r!=='story' && r!=='app-guide';
   const on = !!a2hsKind() && !a2hsClosed() && (about || land);
   document.body.classList.toggle('a2hs-on', on);
   if(!on){ el.hidden=true; return; }
-  el.innerHTML=`<img src="icon-192.png?v=5" alt="" width="34" height="34"><span class="t"><b>홈 화면에 추가하기</b><span>앱처럼 한 번에 열려요${BIL?' · Add to Home Screen':''}</span></span><button type="button" class="add" data-a2hs>${btnL('추가','Add')}</button><button type="button" class="x" data-a2hsx aria-label="${btnL('닫기','Close')}">✕</button>`;
+  el.innerHTML=`<img src="icon-192.png?v=5" alt="" width="34" height="34"><span class="t"><b>홈 화면에 추가하기</b><span>앱처럼 한 번에 열려요 · <span lang="en">Add to Home Screen</span></span></span><button type="button" class="add" data-a2hs>${btnL('추가','Add')}</button><button type="button" class="x" data-a2hsx aria-label="${btnL('닫기','Close')}">✕</button>`;
   el.hidden=false;
   /* 아래에 붙어 있는 단추 줄(첫 화면 탭·소개의 «기록하기»)이 있으면 그 바로 위에 놓는다 */
   let b=0; document.querySelectorAll('.L-tab,.ab-bar').forEach(x=>{ if(getComputedStyle(x).display!=='none'){ const t=x.getBoundingClientRect().top; if(t>0) b=Math.max(b, window.innerHeight-t); } });
   el.style.bottom=Math.round(b)+'px'; el.classList.toggle('low', !b);
 }
 const SHARE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+/* 안내 문구(한영 간결 버전) — 안내 창과 #/app-guide가 같은 단계를 쓴다.
+   버튼 자리는 «아래»·«오른쪽 위»로 못 박지 않는다(브라우저 판마다 다르다). 한 덩어리 = {t:[한,영], steps:[[한,영]…]} */
+const A2_NOTE=['홈 화면 아이콘으로 열면 주소창 없이 앱처럼 보여요. 처음 한 번은 별명·로그인을 다시 해 주세요.','It opens like an app. Enter your nickname or log in once more the first time.'];
+function a2Steps(key){
+  const add=['<b>«홈 화면에 추가»</b>를 골라요','Choose “Add to Home Screen”.'], ok=['<b>«추가»</b>를 눌러요','Tap “Add”.'];
+  if(key==='iossafari') return {t:['iPhone · Safari','iPhone · Safari'], steps:[[`주소창 옆이나 ⋯ 안의 <b>공유 버튼</b> ${SHARE_SVG} 을 눌러요`,'Tap the Share button (next to the address bar or in the ⋯ menu).'], add, ok]};
+  if(key==='ioschrome') return {t:['iPhone · Chrome','iPhone · Chrome'], steps:[[`이 안내 창을 닫은 뒤, 주소창 옆 <b>공유 버튼</b> ${SHARE_SVG} (없으면 ⋯ → 공유)을 눌러요`,'Close this guide, then tap Share next to the address bar (or ⋯ → Share).'], add, ok]};
+  if(key==='samsung') return {t:['Android · 삼성 인터넷','Android · Samsung Internet'], steps:[['<b>≡ 메뉴</b>를 눌러요','Tap the ≡ menu.'],['<b>«현재 페이지 추가» → «홈 화면»</b>','Choose “Add page to” → “Home screen”.']]};
+  if(key==='inapp') return {t:['앱 안 브라우저','In-app browser'], steps:[['<b>⋯ 메뉴</b>에서 <b>«다른 브라우저로 열기»</b>를 골라요','In the ⋯ menu, choose “Open in browser”.'],['메뉴에 없으면 <b>주소 복사</b>를 눌러 Safari·Chrome 주소창에 붙여 넣어요','If it’s not there, tap Copy Link and paste it into Safari or Chrome.']]};
+  return {t:['Android · Chrome','Android · Chrome'], steps:[['<b>⋮ 메뉴</b>를 눌러요','Tap the ⋮ menu.'],['<b>«홈 화면에 추가»</b>(또는 «앱 설치»)를 골라요','Choose “Add to Home screen” or “Install app”.']]};
+}
+const a2Ol = key => `<ol>${a2Steps(key).steps.map(([ko,en],i)=>`<li><i>${i+1}</i><span>${ko}<span class="en" lang="en">${en}</span></span></li>`).join('')}</ol>`;
+/* 앱 안 브라우저의 단추: 주소 복사(어디서나) + 카카오톡은 바깥 브라우저로 바로 열기 */
+const a2InappBtns = e => `<button type="button" class="btn main block" data-a2copy>주소 복사 · Copy Link</button>${e.kakao?`<button type="button" class="btn light block" data-a2open>Safari·Chrome으로 열기 · Open in browser</button>`:''}`;
 function a2hsSheet(kind){
   document.querySelectorAll('.sheet.a2s').forEach(x=>x.remove());
-  const e=a2hsEnv(), en=t=>BIL?`<span class="en">${t}</span>`:'', li=(n,ko,t)=>`<li><i>${n}</i><span>${ko}${en(t)}</span></li>`;
-  const note=`<p class="note">홈 화면 아이콘으로 열면 주소창 없이 앱처럼 보여요. 처음 한 번은 별명·로그인을 다시 해 주세요.${en('It opens like an app, without the address bar. Enter your nickname or log in once more the first time.')}</p>`;
-  const close=`<button type="button" class="btn light block" data-close>${btnL('닫기','Close')}</button>`;
+  const e=a2hsEnv(), en=t=>`<span class="en" lang="en">${t}</span>`;
+  const note=`<p class="note">${A2_NOTE[0]}${en(A2_NOTE[1])}</p>`;
+  const close=`<button type="button" class="btn light block" data-close>닫기 · Close</button><a class="more" href="#/app-guide" data-close>자세히 보기 · More</a>`;
   let html='';
   if(kind==='inapp'){
-    const br=e.ios?'Safari':'Chrome', brRo=e.ios?'Safari로':'Chrome으로';
-    html=`<h2>지금은 ${h(e.app)} 안에서 열려 있어 홈 화면에 추가할 수 없어요${en(`You’re inside another app’s browser. Open this page in ${br} to add it to your Home Screen.`)}</h2>
-      ${e.kakao ? `<p style="margin:0">${brRo} 연 다음 «홈 화면에 추가»를 눌러 주세요.</p><button type="button" class="btn main block" data-a2open>${BIL?'Open in Safari · Chrome':'Safari·Chrome으로 열기'}</button>`
-        : `<ol>${li(1,'화면 위나 아래의 <b>⋯</b>(또는 ⋮) 메뉴를 눌러요','Tap the ⋯ menu.')}${li(2,`<b>«다른 브라우저로 열기»</b>(${brRo} 열기)를 골라요`,`Choose “Open in ${br}”.`)}</ol><button type="button" class="btn main block" data-a2copy>${btnL('주소 복사','Copy Link')}</button>`}
-      ${close}`;
-  } else if(kind==='ios'){
-    const where = e.ipad ? '위쪽' : e.safari ? '아래' : '주소창 옆';
-    html=`<h2>홈 화면에 추가하기${en('Add to Home Screen')}</h2>
-      <ol>${li(1,`${where} <b>공유 버튼</b> ${SHARE_SVG} 을 눌러요`,'Tap the Share button.')}${li(2,'<b>«홈 화면에 추가»</b>를 골라요','Choose “Add to Home Screen”.')}${li(3,'오른쪽 위 <b>«추가»</b>를 눌러요','Tap “Add” at the top right.')}</ol>
-      ${note}${close}${(e.safari && !e.ipad)?'<span class="arrow" aria-hidden="true">▼</span>':''}`;
+    html=`<h2>지금은 ${h(e.app)} 안에서 열려 있어요. Safari나 Chrome에서 열어야 홈 화면에 추가할 수 있어요.${en(`You’re in ${h(e.appEn||'an app')}’s browser. Open this page in Safari or Chrome to add it to your Home Screen.`)}</h2>
+      ${a2Ol('inapp')}${a2InappBtns(e)}${close}`;
   } else {
-    html=`<h2>홈 화면에 추가하기${en('Add to Home Screen')}</h2>
-      <ol>${e.samsung ? li(1,'아래 <b>≡ 메뉴</b>를 눌러요','Tap the ≡ menu.')+li(2,'<b>«현재 페이지 추가» → «홈 화면»</b>을 골라요','Choose “Add page to” → “Home screen”.')
-        : li(1,'오른쪽 위 <b>⋮ 메뉴</b>를 눌러요','Tap the ⋮ menu at the top right.')+li(2,'<b>«홈 화면에 추가»</b>(또는 «앱 설치»)를 골라요','Choose “Add to Home screen” or “Install app”.')}</ol>
-      ${note}${close}`;
+    const key = kind==='ios' ? (e.crios?'ioschrome':'iossafari') : (e.samsung?'samsung':'android');
+    html=`<h2>홈 화면에 추가하기${en('Add to Home Screen')}</h2>${a2Ol(key)}${note}${close}`;
   }
   const d=document.createElement('div'); d.className='sheet a2s';
   d.innerHTML=`<div class="sheet-in" role="dialog" aria-modal="true" aria-label="홈 화면에 추가하기">${html}</div>`;
-  d.addEventListener('click', async ev=>{
-    if(ev.target===d || ev.target.closest('[data-close]')){ d.remove(); return; }
-    if(ev.target.closest('[data-a2open]')){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); return; }
-    if(ev.target.closest('[data-a2copy]')){ try{ await navigator.clipboard.writeText(location.href); toast(BIL?'Link copied':'주소를 복사했어요'); }catch(x){ toast(location.href, 6000); } }
-  });
+  d.addEventListener('click', ev=>{ if(ev.target===d || ev.target.closest('[data-close]')) d.remove(); });
   document.body.appendChild(d);
+}
+/* #/app-guide — 앱처럼 쓰기 자세한 안내. 지금 기기에 맞는 칸을 맨 위에 펼치고 나머지는 접어 둔다(PC는 모두 펼침) */
+function vAppGuide(){
+  const e=a2hsEnv(), en=t=>`<span class="en" lang="en">${t}</span>`;
+  const mine = e.app ? 'inapp' : e.ios ? (e.crios?'ioschrome':'iossafari') : e.and ? 'android' : '';
+  const box = {
+    iossafari:['iPhone · Safari', a2Ol('iossafari')],
+    ioschrome:['iPhone · Chrome', a2Ol('ioschrome')],
+    android:['Android · Chrome · 삼성 인터넷', `<p><b>Chrome</b></p>${a2Ol('android')}<p><b>삼성 인터넷</b> <span lang="en">· Samsung Internet</span></p>${a2Ol('samsung')}`],
+    inapp:[`카카오톡·네이버 앱에서 열었을 때${en('Opened inside KakaoTalk, NAVER or another app')}`, `<p>${e.app?`지금은 ${h(e.app)} 안에서 열려 있어요. `:''}Safari나 Chrome에서 열어야 홈 화면에 추가할 수 있어요.${en(`${e.app?`You’re in ${h(e.appEn||'an app')}’s browser. `:''}Open this page in Safari or Chrome to add it to your Home Screen.`)}</p>${a2Ol('inapp')}${a2InappBtns(e)}`]
+  };
+  const order=['iossafari','ioschrome','android','inapp'].sort((a,b)=>(b===mine)-(a===mine));
+  return `<div class="L"><section aria-labelledby="g-h"><div class="wrap sec G">
+    <p class="eyebrow">ADD TO HOME SCREEN</p>
+    <h1 id="g-h">컬러헌터스를 앱처럼 쓰기${en('Use Color Hunters like an app')}</h1>
+    <p>설치할 것 없이 홈 화면에 아이콘을 두면, 다음부터 한 번에 열려요.${en('No download needed. Put an icon on your Home Screen and open it in one tap.')}</p>
+    ${order.map(k=>`<details data-g="${k}"${(!mine || k===mine)?' open':''}><summary>${box[k][0]}</summary><div>${box[k][1]}</div></details>`).join('')}
+    <p class="L-note">${A2_NOTE[0]}${en(A2_NOTE[1])}</p>
+    <h2>자주 묻는 것 <span lang="en" style="font-weight:400">· FAQ</span></h2>
+    <dl><div><dt>«홈 화면에 추가»가 안 보여요</dt><dd>앱 안 브라우저일 가능성이 커요. Safari·Chrome에서 다시 열어 주세요.${en('Not seeing it? You’re probably in an in-app browser. Reopen in Safari or Chrome.')}</dd></div>
+      <div><dt>아이콘으로 열었더니 로그인이 풀렸어요</dt><dd>처음 한 번만 다시 로그인하면 돼요.${en('Logged out? Log in once more; it stays after that.')}</dd></div></dl>
+    <p><a class="cta line" href="#/home">처음 화면으로 · Back to home</a></p>
+  </div></section>${landFoot()}</div>`;
 }
 async function a2hsGo(){
   const k=a2hsKind(); if(!k) return;
@@ -7030,6 +7078,8 @@ async function a2hsGo(){
 document.addEventListener('click', e=>{
   if(e.target.closest('[data-a2hsx]')){ try{ localStorage.setItem(A2.KEY_X, String(Date.now())); }catch(x){} a2hsSync(); return; }
   if(e.target.closest('[data-a2hs]')){ e.preventDefault(); a2hsGo(); return; }
+  if(e.target.closest('[data-a2open]')){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.replace(/#\/app-guide$/, '#/home')); return; }
+  if(e.target.closest('[data-a2copy]')){ const u=location.href.replace(/#\/app-guide$/, '#/home'); navigator.clipboard.writeText(u).then(()=>toast('주소를 복사했어요 · Link copied'), ()=>toast(u, 6000)); return; }
   /* 홈 화면 아이콘으로 연 화면에서는 바깥 사이트 링크를 새 창으로 — 앱 화면이 바깥 사이트로 바뀌어 돌아올 길이 없어지지 않게 */
   const a=e.target.closest('a[href]');
   if(a && isStandalone() && !a.target && /^https?:/i.test(a.getAttribute('href')||'') && a.host!==location.host){ e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
