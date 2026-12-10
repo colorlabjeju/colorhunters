@@ -597,7 +597,9 @@ body{font-size:17px;letter-spacing:-.01em;color:var(--ink2)}
 a{color:var(--accent-text)}
 
 /* ===== 휴대폰 비율 ===== */
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden;overscroll-behavior-x:none}   /* overscroll-behavior-x: 트랙패드를 옆으로 밀 때 페이지가 통째로 끌려 나오는 것(브라우저의 뒤로·앞으로 밀기)을 막는다 */
+/* clip은 스크롤 칸을 만들지 않아 트랙패드·scrollIntoView로도 옆으로 밀리지 않고, position:sticky도 그대로 듣는다. clip을 모르는 옛 브라우저는 위의 hidden */
+@supports (overflow:clip){ html,body{overflow-x:clip} }
 /* 미션 소개: body가 스크롤 상자가 되면 position:sticky(왼쪽 단·머리글)가 듣지 않아서, 이 화면에서는 자르기만 한다 */
 html.about body{overflow-x:clip}
 /* 미션 소개의 바탕색은 랜딩과 같게 */
@@ -1665,7 +1667,7 @@ const ED = {
     colorMap:true, showPending:true, noReview:true, openPublish:true, faceCheck:false, faceNote:true, maxPhotos:5, reports:true, colorPanel:true, galleryWide:true, hunterRank:false,
     mapView:{center:[36.62,128.78], zoom:11},
     /* 이름표 지도: 장소(이름·영어 이름·부제·유형 kind·좌표·반경 r·이름표 자리 lo)는 모두 editions.places 값. 장소 추가 = places에 한 줄. 경계는 통계청 2018 시군구(안동시)를 줄인 파일 */
-    mapStyle:'callout', mapBoundary:'img/andong-boundary.geojson', spotKinds:true,
+    autoHide:['cat','tool'], mapStyle:'callout', mapBoundary:'img/andong-boundary.geojson', spotKinds:true,
     mapTitle:['COLORHUNTERS / ANDONG','안동의 한옥과 전통 건축','고택과 서원, 사찰의 색을 찾아 떠나는 여정'],
     mapLegend:['색 고리 = 그곳에서 찍힌 한옥의 색 · 숫자 = 기록 수','Color ring = hanok colors recorded there'],
     noteEx:['비 갠 뒤','눈 온 날','해 질 무렵'], areaPh:'예: 하회마을 골목, 봉정사 대웅전',
@@ -1714,6 +1716,8 @@ const EN = {
 /* 분류를 묻지 않는 미션(askCategory:false)인가 · 지금 보고 있는 소개 페이지(없으면 지금 미션)의 설정 · 그 미션에서 이 분류 글을 숨길까(기본 분류일 때만 — 예전 기록의 다른 분류는 보인다) */
 const noCat = cfg => !!cfg && cfg.askCategory===false;
 const pageCfg = () => ED[sub().slice(6).split('/')[0]] || CUR;
+/* 기록하기 마지막 화면 «자동으로 채운 것»에서 숨길 줄(ED.*.autoHide): 'cat' 분류 · 'tool' 도구. 값은 그대로 저장한다 */
+const autoHid = k => Array.isArray(CUR.autoHide) && CUR.autoHide.includes(k);
 const catHid = (cfg, cat) => noCat(cfg) && (!cat || cat===cfg.defaultCat);
 const catL = v => BIL && EN.cats[v] ? biIn(h(v), EN.cats[v]) : h(v);
 /* editions.period 읽기: «11.22 – 12.11»처럼 월.일만 적은 값과 «2026. 12. 1 ~ 2027. 2. 28»처럼 연도까지 적은 값 모두.
@@ -3116,9 +3120,9 @@ const LAND_PICK = ['C02','C05','C11','C14','C21','C26']; /* 먼저 보이는 6�
 const LAND_MOOD = ['#E2C987','#C8AE71','#A9772F','#7A5A33','#5E6B3A'];
 /* 지도: 미션이 열린 곳과 준비 중인 곳. 건수는 공개 기록이 쌓이면 붙인다. */
 const LAND_SPOTS = [
-  /* editions: 이 핀에 모이는 미션들(요약을 합친다). to: 핀을 누르면 가는 미션 소개 */
+  /* editions: 이 핀에 모이는 미션들(요약을 합친다). to: 핀을 누르면 가는 미션 소개. pre: 건수 앞에 붙이는 말(울릉만 «주민 기록 N건») */
   {n:'제주', s:'동백 · 제주블루스 진행 중', at:[33.38,126.55], live:true, editions:['camellia','jejublues'], to:'camellia'},
-  {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung'},
+  {n:'울릉도', s:'주민 기록 진행 중', at:[37.5,130.86], live:true, left:true, editions:['ulleung'], to:'ulleung', pre:'주민 '},
   {n:'태백', s:'(곧 열림)', at:[37.164,128.986], up:true},
   {n:'홍성', s:'(곧 열림)', at:[36.601,126.661]},
   {n:'안동', s:'기록 진행 중', at:[36.568,128.729], live:true, editions:['andong'], to:'andong'},
@@ -3195,7 +3199,7 @@ function vNoInvite(){
     <div class="L-mapbox">
       <div id="lmap" role="group" aria-label="미션이 열린 지역 지도: 제주, 울릉도, 안동. 곧 열리는 지역: 태백, 홍성, 덕유산"><div class="mapin"><img src="img/korea-map.svg" alt="">${LAND_SPOTS.map((p,i)=>{ const cls=`spot${p.live?' live':''}${p.left?' left':''}${p.up?' up':''}`, inner=`<i></i><span><b>${h(p.n)}</b><small>${h(p.s)}</small></span>`;
         return p.to ? `<a class="${cls}" data-spot="${i}" href="#/about/${h(p.to)}" style="${landSpotPos(p.at)}">${inner}</a>` : `<span class="${cls}" style="${landSpotPos(p.at)}">${inner}</span>`; }).join('')}</div></div>
-      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 공개된 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
+      <div class="L-legend"><span><i></i><span>기록이 있는 지역</span></span><span><i class="cring" style="background:${landRing(['#4F6B3E','#B31E28','#D9B45A','#6F8FA6'], 14)}"></i><span>색 고리<small>최근 모인 기록의 색</small></span></span><span><i class="soon"></i><span>곧 열리는 지역<small>(준비 중)</small></span></span></div>
       <div id="lrecent" hidden><p class="xs" style="margin:0 0 6px;color:var(--e-ink2)">최근 모인 색</p><div class="cband" style="height:14px"></div></div>
     </div>
   </div></section>
@@ -3314,7 +3318,7 @@ async function fillLandMap(){
     const d=landRingSize(total), dot=el.querySelector('i'), sm=el.querySelector('small');
     if(cs.length){ el.classList.add('cring'); el.style.setProperty('--d', d+'px'); dot.style.background=landRing(cs, d); }
     const t=last?new Date(last):null;
-    sm.textContent=`기록 ${total}건`+(t && !isNaN(t) ? ` · ${new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul', month:'long', day:'numeric'}).format(t)}` : '');
+    sm.textContent=`${p.pre||''}기록 ${total}건`+(t && !isNaN(t) ? ` · ${new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul', month:'long', day:'numeric'}).format(t)}` : '');
     el.setAttribute('aria-label', `${p.n} — ${sm.textContent}. 미션 소개 보기`);
   });
   const all=recent(Object.keys(by)).slice(0,30), box=$('#lrecent');
@@ -5606,7 +5610,7 @@ function vDraft(){
       <div class="field"><label for="sto">${biIn('들려줄 이야기','Story')} ${isMemory(d)?'<span style="color:var(--bad-ink)">*</span>':''}</label><textarea id="sto" class="input" maxlength="1000" placeholder="${h(isMemory(d)?CUR.storyPh:uq.story)}">${h(d.story)}</textarea>
       <span class="hint">🎤 키보드의 마이크 버튼을 누르고 말하면 글로 바뀌어요.${enLine('Tap the mic on your keyboard to dictate. Any language is fine.')}</span></div>
       ${CUR.bloom && !isMemory(d) ? [['bloom','꽃 상태','Bloom',BLOOMS],['form','꽃 모양','Flower form',FORMS]].map(([k2,ko,en,list])=>`<div class="field"><span class="label" style="font-weight:600">${biIn(ko,en)} <span class="small muted" style="font-weight:400">${biT('(선택)','(optional)')}</span></span><div style="display:flex;flex-wrap:wrap;gap:8px">${list.map(([v,e])=>`<button type="button" class="chip" data-${k2}="${h(v)}" aria-pressed="${d[k2]===v}">${biIn(h(v), e)}</button>`).join('')}</div></div>`).join('') : ''}
-      <div class="card"><p class="small" style="margin:0 0 6px"><b>${biIn('자동으로 채운 것','Auto-filled')}</b></p><dl class="autodl">${catHid(CUR, d.category)?'':`<dt>${biIn('분류','Category')}</dt><dd><span>${catL(d.category)}${d.sub?' · '+h(d.sub):''}</span>${fix('what')}</dd>`}${!isMemory(d)?`<dt>${CUR.tools?TOOL_WORD:biIn(tnH(),TN()?tnEnH():'Keyring')}</dt><dd><span>${noRing(d)?(CUR.tools?h(NO_TOOL):biIn('없음 (사진 한 장)','None (photo only)')):tnW(h(toolName(d.keyring, d.toolNote)))}</span>${fix(CUR.ringFixed?(noRing(d)?'p2':'p1'):'ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${biIn(h(CUR.placeLabel),'Spot')}</dt><dd><span><span translate="no">${h(d.area||(CUR.anywhere&&d.areaOther?biT(OTHER_NAME,'Somewhere else'):''))}</span> · ${d.lat?'지도 위치 있음':'지도 위치 없음'}</span>${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>${biIn('찍은 때','Time')}</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
+      <div class="card"><p class="small" style="margin:0 0 6px"><b>${biIn('자동으로 채운 것','Auto-filled')}</b></p><dl class="autodl">${(catHid(CUR, d.category) || autoHid('cat'))?'':`<dt>${biIn('분류','Category')}</dt><dd><span>${catL(d.category)}${d.sub?' · '+h(d.sub):''}</span>${fix('what')}</dd>`}${(!isMemory(d) && !autoHid('tool'))?`<dt>${CUR.tools?TOOL_WORD:biIn(tnH(),TN()?tnEnH():'Keyring')}</dt><dd><span>${noRing(d)?(CUR.tools?h(NO_TOOL):biIn('없음 (사진 한 장)','None (photo only)')):tnW(h(toolName(d.keyring, d.toolNote)))}</span>${fix(CUR.ringFixed?(noRing(d)?'p2':'p1'):'ring')}</dd>`:''}${CUR.chips&&!d.p2&&!d.oldP2?`<dt>② 사진</dt><dd>건너뜀${fix('p2')}</dd>`:''}${CUR.chips?`<dt>고른 칸</dt><dd>${chipLabel(CUR.tool, d.chip, d.noMatch)}${fix('chip')}</dd>`:''}<dt>${biIn(h(CUR.placeLabel),'Spot')}</dt><dd><span><span translate="no">${h(d.area||(CUR.anywhere&&d.areaOther?biT(OTHER_NAME,'Somewhere else'):''))}</span> · ${d.lat?'지도 위치 있음':'지도 위치 없음'}</span>${fix('where')}</dd>${CUR.conditions&&!isMemory(d)?`<dt>${biIn('찍은 때','Time')}</dt><dd>${h([d.when.src==='unknown'?'시각 모름':whenOut(d.when,d.lat,d.lng), d.when.note, d.weather].filter(Boolean).join(' · ')||'—')}${fix('where')}</dd>`:''}</dl></div>
       <label class="check"><input type="checkbox" id="dshare" ${d.share?'checked':''}><span><b>${CUR.mode==='invite'?'수집단과 함께 보고, 골라서 도감·지도에 실어도 좋아요':'도감·지도에 실어도 좋아요'}</b>${enLine('OK to show this in the archive and on the map')}${BIL?'':'<br>'}<span class="small muted">${CUR.usage?'정확한 위치는 흐리게 표시해요.':'공개 지도에는 약 100m 단위로 흐리게 표시해요.'}${CUR.memberGallery?' 체크를 끄면 수집단원도 볼 수 없고 나와 운영진만 봐요.':''}${enLine('The location is blurred to about 100 m on public maps.')}</span></span></label>
       ${d.error?`<div class="err">${h(d.error)}</div>`:''}`;
     foot=`${CUR.faceNote?`<p class="small muted" style="margin:0 0 8px;text-align:center">사람 얼굴이 크게 나오지 않게 찍어 주세요${BIL?' / Please avoid clear faces of people':''}</p>`:''}<button class="btn main block" id="submit" ${S.busy?'disabled':''} aria-disabled="${wordsOk(d)?'false':'true'}">${S.busy?`<span class="spinner"></span> ${btnL('올리는 중…','Uploading…')}${(d.p1||d.p2)?' ('+mb((d.p1?d.p1.sent:0)+(d.p2?d.p2.sent:0)+(d.extra||[]).reduce((a,e)=>a+(e.sent||0),0))+')':''}`:(d.mode==='edit'?btnL('고쳐서 다시 내기','Resubmit'):btnL('제출하기','Submit'))}</button>`;
