@@ -3714,6 +3714,8 @@ async function uwLoad(key, toGal){
     if(U.mode==='public'){
       try{ const all = []; for(let off=0; off<3000; off+=100){ const rows = (await loadGallery(key, {limit:100, offset:off})).records||[]; all.push(...rows); if(rows.length<100) break; } U.list = all; }
       catch(e){ U.err = true; U.at = 0; }
+      /* 사진·이야기는 닫혀 있어도 숫자(건수·장소 수·분류 수)는 보여 준다 — 요약 모드에서 숫자만 받는다. 못 받으면 예전 숫자 줄 그대로 */
+      try{ const q = (await landSummary()).find(x=>x && x.edition===key); if(q && +q.total>0) U.sum = {total:+q.total, places:+q.places||0, categories:+q.categories||0}; }catch(e){}
     }
     S.uw = U;
     if(U.mode==='member') sb.rpc('comment_news', {p_edition:key, p_since:cseenGet(key) || null}).then(({data})=>{ const n = (data && data[0]) || {}; U.news = (n.on_mine||0)+(n.on_joined||0); if(S.uw===U) uwNews(); }, ()=>{});
@@ -3750,10 +3752,11 @@ function uwDraw(){
   const areasAll = [...new Set(all.map(r=>r.area||'').filter(Boolean))], cnt = {}; all.forEach(r=>{ const c = catOf(r); if(c) cnt[c] = (cnt[c]||0)+1; });
   const nPlaces = (S.edition && S.edition.slug===U.key) ? (S.places||[]).length : 0, w0 = cmWeek0();
   const cells = m ? [[all.length, '모인 기록'], [new Set(all.map(r=>r.nickname||'')).size, '수집단원'], [`${areasAll.length}${nPlaces?` <small>/ ${nPlaces}</small>`:''}`, '기록한 동네'], ['+'+all.filter(r=>mgT(r.created_at)>=w0).length, '이번 주']]
+    : U.sum ? [[U.sum.total, '모인 기록'], ...(all.length ? [[all.length, '공개된 기록']] : []), ...(U.sum.places ? [[U.sum.places, '기록한 장소']] : []), ...(U.sum.categories ? [[U.sum.categories, '분류']] : [])]
     : [[all.length, '공개된 기록'], [areasAll.length, '기록한 동네'], [Object.keys(cnt).length, '분류']];
   const nm = $('#uwnums'); nm.style.gridTemplateColumns = `repeat(${cells.length},minmax(0,1fr))`; nm.innerHTML = cells.map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
   $('#uwtotal').textContent = all.length ? String(all.length) : '';
-  $('#uwsay').textContent = m ? '수집단 안에서만 보이는 화면이에요. 바깥에는 컬러랩제주가 고른 기록만 나가요.' : '울릉 주민 색채수집단이 모은 기록 가운데 컬러랩제주가 골라 공개한 것이에요.';
+  $('#uwsay').textContent = m ? '수집단 안에서만 보이는 화면이에요. 바깥에는 컬러랩제주가 고른 기록만 나가요.' : (U.sum && !all.length) ? '주민이 공유에 동의하고 컬러랩제주가 확인한 기록의 수예요. 사진과 이야기는 주민끼리 먼저 봅니다.' : '울릉 주민 색채수집단이 모은 기록 가운데 컬러랩제주가 골라 공개한 것이에요.';
   uwNews();
   /* 거르기 줄: 분류 칩(건수 많은 순, 0건은 없음) · 동네 · 사람 · 이야기 · 사진|색만 */
   const cats = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || a.localeCompare(b,'ko')), areas = areasAll.sort((a,b)=>a.localeCompare(b,'ko')), whos = m ? [...new Set(all.map(r=>mgNick(r.nickname)))].sort((a,b)=>a.localeCompare(b,'ko')) : [];

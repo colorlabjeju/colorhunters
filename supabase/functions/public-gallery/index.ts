@@ -20,7 +20,7 @@ const HIDE_COORDS = new Set(["나물·약초", "식물·꽃·열매", "기억 �
 const OPEN_EDITIONS = new Set(["camellia", "andong"]);
 // 요약 모드(?summary=1)에서만 쓴다 — 랜딩 지도의 핀(건수·색 고리)용.
 // 여기 든 미션은 요약을 «인정 + 공개 동의»로 센다(운영진 «공개 선정» 여부와 상관없이). 시험 기록(이름이 zztest로 시작 · 사유 «시험 기록»)은 뺀다.
-// 요약이 내보내는 것은 건수·마지막 날짜·색(hex)뿐이라 사진·이름·이야기·자리는 나가지 않는다.
+// 요약이 내보내는 것은 건수·마지막 날짜·색(hex)과, 여기 든 미션만 장소·분류가 «몇 가지»인지(places·categories 숫자)뿐이라 사진·이름·이야기·자리(장소 이름·좌표)는 나가지 않는다.
 // 기록 목록(갤러리)·색 지도·최근 기록의 공개 범위는 이 Set과 상관없이 그대로다(울릉은 주민 전용).
 const SUMMARY_MEMBER_EDITIONS = new Set(["ulleung"]);
 const TEST_REASON = "시험 기록";
@@ -149,7 +149,14 @@ Deno.serve(async (req: Request) => {
       if (e1 || e2) throw new Error("load failed");
       const rows = data ?? [], colors: string[] = [], colors_at: string[] = [];
       rows.forEach((r: any) => { const hex = r.colors?.colors?.[0]?.hex; if (HEX.test(hex ?? "")) { colors.push(String(hex).toUpperCase()); colors_at.push(r.created_at); } });
-      return { edition: slug, total: count ?? 0, last_at: rows[0]?.created_at ?? null, colors, colors_at };
+      const base = { edition: slug, total: count ?? 0, last_at: rows[0]?.created_at ?? null, colors, colors_at };
+      if (!SUMMARY_MEMBER_EDITIONS.has(slug)) return base;
+      // 소개 페이지의 숫자 줄용: 장소와 분류가 몇 가지인지만 센다(이름은 내보내지 않는다). 예전 분류 «나물·약초»는 화면(catOf)과 같이 «식물·꽃·열매»로 친다
+      const { data: kinds, error: e3 } = await pub(sbs.from("records").select("area,category"), slug).limit(5000);
+      if (e3) throw new Error("load failed");
+      const areas = new Set<string>(), cats = new Set<string>();
+      (kinds ?? []).forEach((r: any) => { const a = String(r.area ?? "").trim(), c = r.category === "나물·약초" ? "식물·꽃·열매" : r.category; if (a) areas.add(a); if (c) cats.add(c); });
+      return { ...base, places: areas.size, categories: cats.size };
     };
     try {
       const out = await Promise.all(slugs.map(one));
