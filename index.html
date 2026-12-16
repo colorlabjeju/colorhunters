@@ -3185,9 +3185,9 @@ function landPhoto(x){
 /* 다른 화면(About)에서 랜딩의 한 칸으로 가기: 랜딩으로 옮긴 뒤 그 칸으로 내린다 */
 let LAND_GOTO = null;
 function landGoto(id){ LAND_GOTO = id; if(sub()==='home' && route()==='home'){ render(); } else location.hash = '#/home'; }
-/* 랜딩 «제주의 색» 아래의 별도 체험 카드(jejucolor/ · 실험 운영). 끄려면 false로. QR 주소를 거치는 것은 누른 횟수를 세기 위해서다 */
+/* 랜딩 «제주의 색» 아래의 별도 체험 카드(jejucolor/ · 실험 운영). 끄려면 false로 */
 const SHOW_JEJUCOLOR = true;
-const JEJUCOLOR_URL = 'https://wyzgzidtholzrokhvzrr.supabase.co/functions/v1/qr/jejucolor';
+const JEJUCOLOR_URL = '/jejucolor/';   /* 체험 페이지로 바로 연다(QR 이미지도 https://colorhunters.app/jejucolor/ 를 담는다) */
 const jejuColorCard = () => SHOW_JEJUCOLOR ? `<a class="L-jc" href="${JEJUCOLOR_URL}">
       <span class="dots" aria-hidden="true">${['#ed262c','#f79535','#00a654','#2cbdbf','#50449a'].map(c=>`<i style="background:${c}"></i>`).join('')}</span>
       <span class="tx"><span class="hd"><b>색으로 찾는 나의 제주</b><span class="tagx">별도 체험 · 실험 운영</span></span><span class="d">끌리는 다섯 색으로 찾는 제주 여행지${LEN('Find your Jeju spot by color · Just for fun')}</span></span>
