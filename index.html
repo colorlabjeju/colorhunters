@@ -785,6 +785,16 @@ a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-o
 .L-colors code{margin-top:auto;font-family:var(--e-mono);font-size:11px;opacity:.85}
 .L-colors:not(.all) li:not(.pick){display:none}
 .L-note{font-size:13px;color:var(--e-mute)}
+.L-jc{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin-top:18px;padding:14px 18px 14px 16px;border:1px solid var(--e-line);background:#fff;color:var(--e-ink);text-decoration:none}
+.L-jc:hover{border-color:var(--e-ink)}
+.L-jc .dots{display:grid;grid-template-columns:repeat(3,10px);gap:4px;flex:none}
+.L-jc .dots i{width:10px;height:10px;border-radius:50%}
+.L-jc .tx{flex:1;min-width:0;word-break:keep-all}
+.L-jc .hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.L-jc .hd b{font-size:15px;font-weight:700}
+.L-jc .tagx{font-size:11px;font-weight:700;line-height:1.5;color:#8A6A1F;background:#F6EBCB;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.L-jc .d{display:block;margin-top:3px;font-size:13px;line-height:1.55;color:var(--e-mute)}
+.L-jc .ar{flex:none;font-size:18px;font-weight:700}
 /* 랜딩 영어 줄: 한국어 바로 아래 작은 회색 줄. .in = 같은 줄에 이어 붙임(참여 방식·지도 범례·안내 알림) */
 .L-en{display:block;font-size:.84em;line-height:1.5;color:var(--e-mute,#5E6250);margin-top:4px;font-weight:400}
 .L-en.in{display:inline;margin:0 0 0 6px}
@@ -3175,6 +3185,13 @@ function landPhoto(x){
 /* 다른 화면(About)에서 랜딩의 한 칸으로 가기: 랜딩으로 옮긴 뒤 그 칸으로 내린다 */
 let LAND_GOTO = null;
 function landGoto(id){ LAND_GOTO = id; if(sub()==='home' && route()==='home'){ render(); } else location.hash = '#/home'; }
+/* 랜딩 «제주의 색» 아래의 별도 체험 카드(jejucolor/ · 실험 운영). 끄려면 false로. QR 주소를 거치는 것은 누른 횟수를 세기 위해서다 */
+const SHOW_JEJUCOLOR = true;
+const JEJUCOLOR_URL = 'https://wyzgzidtholzrokhvzrr.supabase.co/functions/v1/qr/jejucolor';
+const jejuColorCard = () => SHOW_JEJUCOLOR ? `<a class="L-jc" href="${JEJUCOLOR_URL}">
+      <span class="dots" aria-hidden="true">${['#ed262c','#f79535','#00a654','#2cbdbf','#50449a'].map(c=>`<i style="background:${c}"></i>`).join('')}</span>
+      <span class="tx"><span class="hd"><b>색으로 찾는 나의 제주</b><span class="tagx">별도 체험 · 실험 운영</span></span><span class="d">끌리는 다섯 색으로 찾는 제주 여행지${LEN('Find your Jeju spot by color · Just for fun')}</span></span>
+      <span class="ar" aria-hidden="true">→</span></a>` : '';
 function vNoInvite(){
   setTimeout(()=>{ fillLand(); const id=LAND_GOTO; LAND_GOTO=null; if(id && id!=='top'){ const el=document.getElementById(id); if(el) el.scrollIntoView({block:'start'}); } }, 0);
   const ms = LAND_ORDER.map(k=>LANDING.find(x=>x.key===k)).filter(Boolean);
@@ -3254,6 +3271,7 @@ function vNoInvite(){
       <button class="more" id="lmore">전체 보기 → · See all</button></div>
     <ul class="L-colors" id="lcolors" aria-label="30색 컬러카드의 색"></ul>
     <p class="L-note">도구 없이 찍은 사진도 똑같이 기록이 됩니다. 톤파인더나 관찰 프레임을 곁에 두고 찍으면 색을 더 또렷하게 견줄 수 있어요.<span class="L-en" lang="en">Photos without a color tool count just the same. With a Tone Finder or observation frame beside the subject, you can match the color more closely.</span></p>
+    ${jejuColorCard()}
   </div></section>
 
   <section id="become" aria-label="구매 · 문의 · 새 소식"><div class="wrap sec line onlylinks">

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제주색 · 색으로 찾는 나의 관광지</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg:#f7f3ea; --paper:#fffdf8; --ink:#2f3a36; --soft:#6f7b72;
+    --line:#e7ded0; --accent:#3f8f7c; --accent2:#e2a64b; --shadow:0 14px 40px rgba(60,72,66,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:
+      radial-gradient(120% 80% at 50% -10%, #fbf7ee 0%, var(--bg) 60%);
+      color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Helvetica Neue",
+      "PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:26px 18px 70px}
+  .screen{display:none;animation:fade .5s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}
+  .brand .dots{display:flex;gap:5px}
+  .brand .dots i{width:11px;height:11px;border-radius:50%}
+  .brand h1{font-size:19px;letter-spacing:.04em;margin:0;font-weight:800}
+  .hero{background:var(--paper);border:1px solid var(--line);border-radius:26px;
+      padding:38px 26px;text-align:center;box-shadow:var(--shadow);margin-top:14px}
+  .entitle{margin:0 0 10px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;
+      color:var(--accent);font-weight:800}
+  .entitle span{display:block;font-size:11px;letter-spacing:.1em;color:var(--accent2);font-weight:700;margin-top:3px}
+  .langhint{margin:10px 0 0;font-size:10.5px;color:#a7afa8;line-height:1.45;letter-spacing:.01em}
+  .hero h2{font-size:27px;line-height:1.35;margin:8px 0 10px;font-weight:800}
+  .hero p{color:var(--soft);margin:0 auto;max-width:440px;font-size:15px}
+  .langbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 4px}
+  .langbar button{border:1px solid var(--line);background:#fff;color:var(--soft);
+      padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;transition:.2s;font-family:inherit}
+  .langbar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn{display:inline-block;border:none;cursor:pointer;font-family:inherit;font-weight:700;
+      border-radius:999px;padding:15px 34px;font-size:16px;transition:transform .12s,box-shadow .2s}
+  .btn.primary{background:linear-gradient(135deg,#46987f,#3f8f7c);color:#fff;
+      box-shadow:0 10px 24px rgba(63,143,124,.30)}
+  .btn.primary:hover{transform:translateY(-2px)}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--soft)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;
+      padding:26px 22px;box-shadow:var(--shadow);margin-top:18px}
+  .steplead{text-align:center;margin-bottom:18px}
+  .steplead .tag{display:inline-block;font-size:12px;letter-spacing:.12em;color:var(--accent);
+      font-weight:700;text-transform:uppercase}
+  .steplead h2{font-size:22px;margin:6px 0 6px;font-weight:800}
+  .steplead p{color:var(--soft);font-size:14px;margin:0}
+  label.field{display:block;margin:16px 0}
+  label.field span{display:block;font-size:13px;color:var(--soft);margin-bottom:7px;font-weight:600}
+  input[type=text],input[type=date]{width:100%;padding:14px 16px;border:1px solid var(--line);
+      border-radius:14px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--accent)}
+  .dob{display:flex;gap:8px}
+  .dob select{flex:1;padding:14px 10px;border:1px solid var(--line);border-radius:14px;font-size:15px;
+      font-family:inherit;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 12px center}
+  .dob select:focus{outline:none;border-color:var(--accent)}
+  .caltog{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:9px}
+  .caltog button{border:none;background:#fff;color:var(--soft);padding:9px 18px;font-size:13px;
+      font-family:inherit;font-weight:600;cursor:pointer;transition:.18s}
+  .caltog button.on{background:var(--accent);color:#fff}
+  .hoursel{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;font-size:15px;
+      font-family:inherit;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 14px center}
+  .hoursel:focus{outline:none;border-color:var(--accent)}
+  .birthnote{font-size:11.5px;color:#9aa39c;margin:8px 2px 0;line-height:1.5}
+  .rowbtn{display:flex;gap:10px;justify-content:space-between;margin-top:22px;align-items:center}
+  .counter{font-weight:800;color:var(--accent);font-size:17px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:6px}
+  .sw{position:relative;border-radius:16px;aspect-ratio:1/1.12;cursor:pointer;border:2px solid transparent;
+      overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;
+      transition:transform .12s, box-shadow .2s}
+  .sw:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.14)}
+  .sw .nm{font-size:10.5px;font-weight:700;line-height:1.2}
+  .sw .sub{font-size:8.5px;font-weight:500;opacity:.82;line-height:1.15;margin-top:1px}
+  .sw .cd{font-size:9px;opacity:.8;letter-spacing:.05em;margin-top:2px}
+  .sw.sel{border-color:#fff;box-shadow:0 0 0 3px var(--accent),0 8px 18px rgba(0,0,0,.18)}
+  .sw .check{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;
+      background:var(--accent);color:#fff;display:none;align-items:center;justify-content:center;
+      font-size:17px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.28);border:2px solid #fff;z-index:2}
+  .sw.sel .check{display:flex}
+  /* result */
+  .resblock{margin-top:22px}
+  .resblock>h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);
+      font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .resblock>h3::before{content:"";width:22px;height:2px;background:var(--accent2);border-radius:2px}
+  .dna{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#fffdf8,#f6efe2);
+      border:1px solid var(--line);border-radius:20px;padding:20px}
+  .dna .chip{width:78px;height:78px;border-radius:18px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .dna .meta h4{margin:0 0 2px;font-size:18px}
+  .dna .meta .code{font-size:12px;color:var(--soft);letter-spacing:.06em}
+  .dna .meta p{margin:8px 0 0;font-size:13.5px;color:var(--soft)}
+  .dna .meta .jejumatch{font-size:12.5px;color:#4b7d6e}
+  .dna .meta .jejumatch b{color:var(--accent);font-weight:700;margin-right:3px}
+  .canalysis{display:grid;grid-template-columns:1fr;gap:12px}
+  .crow{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);
+      border-radius:16px;padding:14px}
+  .crow .chip{width:54px;height:54px;border-radius:13px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .crow .info{flex:1;min-width:0}
+  .crow .info .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .crow .info h4{margin:0;font-size:15px}
+  .crow .info h4 .csub{font-size:11.5px;font-weight:500;color:var(--soft)}
+  .crow .info .code{font-size:11px;color:var(--soft);letter-spacing:.05em}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .tags span{font-size:11px;background:#f1ece1;color:#6a6051;border-radius:999px;padding:3px 9px;font-weight:600}
+  .emo{margin-top:6px;font-size:14px;font-weight:700;color:#41514a}
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .pcell{text-align:center}
+  .pcell .pc{width:100%;aspect-ratio:1/1;border-radius:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+  .pcell .pn{font-size:10px;color:#5d6b63;margin-top:5px;line-height:1.2;font-weight:600}
+  .pcell .pcd{font-size:9px;color:#9aa39c;letter-spacing:.04em}
+  .tonemap{margin-top:4px}
+  .hidden-wrap{background:linear-gradient(135deg,#f3eef7,#efeaf3);border:1px solid #e4dcec}
+  .hidden-wrap .crow{background:rgba(255,255,255,.7)}
+  .note{font-size:13px;color:var(--soft);margin:0 0 12px}
+  .spots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .spot{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:6px}
+  .spot .dot{width:30px;height:30px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+  .spot h4{margin:2px 0 0;font-size:16px}
+  .spot .cat{font-size:12px;color:var(--soft)}
+  .spot .why{font-size:12.5px;color:#5d6b63;margin-top:2px;border-top:1px dashed var(--line);padding-top:7px}
+  .palmsg{background:linear-gradient(135deg,#eef5f1,#f4efe4);border:1px solid var(--line);
+      border-radius:18px;padding:17px 20px;margin-top:12px;position:relative;overflow:hidden}
+  .palmsg .pt{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+      color:var(--accent);font-weight:800;margin-bottom:7px}
+  .palmsg .pm{display:block;font-size:14.5px;line-height:1.75;color:#41514a;font-weight:500}
+  .palmsg::before{content:"\201C";position:absolute;top:2px;right:16px;font-size:46px;
+      color:#cdab63;opacity:.30;font-family:Georgia,serif}
+  .method{font-size:12.5px;color:#6a7a70;background:#f3efe5;border:1px solid var(--line);
+      border-radius:14px;padding:13px 16px;margin:0 0 4px;line-height:1.6}
+  .method b{color:var(--accent);font-weight:700}
+  .disc{font-size:11.5px;color:#9aa39c;text-align:center;margin-top:24px;line-height:1.55}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .loading{text-align:center;padding:60px 0}
+  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid #e7ded0;border-top-color:var(--accent);
+      margin:0 auto 18px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:560px){.spots{grid-template-columns:1fr}.hero h2{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back" style="display:inline-block;font-size:13px;color:#6f7b72;text-decoration:none;margin-bottom:8px">← 컬러헌터스 COLOR HUNTERS</a>
+
+  <!-- START -->
+  <section id="s-start" class="screen on">
+    <div class="brand">
+      <span class="dots"><i style="background:#ed262c"></i><i style="background:#f79535"></i>
+      <i style="background:#00a654"></i><i style="background:#2cbdbf"></i><i style="background:#50449a"></i></span>
+      <h1>제주색 · JEJU COLOR</h1>
+    </div>
+    <div class="hero">
+      <p class="entitle">Colors of Jeju<span>Find Your Spot by Color</span></p>
+      <h2 data-i="startTitle"></h2>
+      <p data-i="startSub"></p>
+      <div class="langbar" id="langbar"></div>
+      <p class="langhint">Tap a language above to take the test in that language.</p>
+      <div style="margin-top:18px"><button class="btn primary" id="go1" data-i="startBtn"></button></div>
+    </div>
+    <p class="disc" data-i="startDisc"></p>
+  </section>
+
+  <!-- INPUT -->
+  <section id="s-input" class="screen">
+    <div class="card">
+      <div class="steplead">
+        <span class="tag">STEP 1</span>
+        <h2 data-i="inTitle"></h2>
+        <p data-i="inSub"></p>
+      </div>
+      <label class="field"><span data-i="nickLabel"></span>
+        <input type="text" id="nick" maxlength="20" data-iph="nickPh"></label>
+      <label class="field"><span data-i="birthLabel"></span>
+        <div class="caltog" id="caltog">
+          <button type="button" data-cal="solar" class="on" data-i="calSolar"></button>
+          <button type="button" data-cal="lunar" data-i="calLunar"></button>
+        </div>
+        <div class="dob">
+          <select id="by"></select>
+          <select id="bm"></select>
+          <select id="bd"></select>
+        </div></label>
+      <label class="field"><span data-i="hourLabel"></span>
+        <select id="bh" class="hoursel"></select></label>
+      <p class="birthnote" data-i="birthNote"></p>
+      <div class="rowbtn">
+        <button class="btn ghost" id="back1" data-i="back"></button>
+        <button class="btn primary" id="go2" data-i="next"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DNA reveal -->
+  <section id="s-dna" class="screen">
+    <div class="card">
+      <div class="steplead"><span class="tag">STEP 2</span><h2 data-i="dnaTitle"></h2>
+        <p data-i="dnaSub"></p></div>
+      <div class="dna" id="dnaBox"></div>
+      <div class="rowbtn"><button class="btn ghost" id="back2" data-i="back"></button>
+        <button class="btn primary" id="go3" data-i="dnaNext"></button></div>
+    </div>
+  </section>
+
+  <!-- PICK -->
+  <section id="s-pick" class="screen">
+    <div class="card">
+      <div class="steplead"><span class="tag">STEP 3</span><h2 data-i="pickTitle"></h2>
+        <p data-i="pickSub"></p></div>
+      <div class="rowbtn" style="margin-top:0;margin-bottom:10px">
+        <button class="btn ghost" id="back3" data-i="back"></button>
+        <span class="counter"><span id="cnt">0</span>/5</span>
+        <button class="btn primary" id="analyze" disabled data-i="analyzeBtn"></button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section id="s-load" class="screen">
+    <div class="card"><div class="loading"><div class="spinner"></div>
+      <p data-i="loadingTxt" style="color:var(--soft)"></p></div></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="s-result" class="screen">
+    <div class="card" id="capture">
+      <div class="brand" style="margin-bottom:14px">
+        <span class="dots"><i style="background:#ed262c"></i><i style="background:#f79535"></i>
+        <i style="background:#00a654"></i><i style="background:#2cbdbf"></i><i style="background:#50449a"></i></span>
+        <h1 data-i="resHeader"></h1>
+      </div>
+
+      <div class="resblock"><h3 data-i="rDna"></h3><div class="dna" id="rDnaBox"></div>
+        <div class="palmsg" id="palMsg"></div></div>
+
+      <div class="resblock"><h3 data-i="rPalette"></h3>
+        <div class="palette" id="paletteStrip"></div></div>
+
+      <div class="resblock"><h3 data-i="rSpots"></h3>
+        <p class="note" id="spotNote"></p>
+        <div class="spots" id="spotList"></div></div>
+
+      <div class="resblock"><h3 data-i="rTone"></h3>
+        <p class="note" id="toneNote"></p>
+        <div class="tonemap" id="toneMap"></div></div>
+
+      <div class="resblock"><h3 data-i="rToday"></h3>
+        <p class="note" id="todayNote"></p>
+        <div class="canalysis" id="todayList"></div></div>
+
+      <div class="resblock"><h3 data-i="rHidden"></h3>
+        <p class="note" id="hiddenNote"></p>
+        <div class="canalysis hidden-wrap" id="hiddenList" style="padding:14px;border-radius:18px"></div></div>
+
+      <p class="method" data-i="method"></p>
+
+      <p class="disc" data-i="resDisc"></p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="dl" data-i="download"></button>
+      <button class="btn ghost" id="restart" data-i="restart"></button>
+    </div>
+  </section>
+
+</div>
+<script>
+/* ============ DATA ============ */
+const COLORS = [{"code":"RR59","hex":"#ff2e17","en":"Sweet Viburnum","enSub":"Dense Red","ko":"아왜나무 열매","koSub":"짙은 결실","family":"red_yellow"},{"code":"RR37","hex":"#da2c23","en":"Holly Tree","enSub":"Red Berry","ko":"먼나무","koSub":"붉은 겨울 열매","family":"red_yellow"},{"code":"RP48","hex":"#f32e73","en":"Hallasan Azalea","enSub":"Spring Mountain Blush","ko":"한라산 털진달래","koSub":"봄 산 빛기운","family":"red_yellow"},{"code":"RR82","hex":"#f8d6d7","en":"Jeju Cherry Blossom","enSub":"Blossom Wind","ko":"제주왕벚꽃","koSub":"흩날린 바람","family":"red_yellow"},{"code":"YR59","hex":"#ff6422","en":"Hallabong","enSub":"Sunset Bulb","ko":"한라봉","koSub":"새콤달콤 알전구","family":"red_yellow"},{"code":"YR68","hex":"#fe9134","en":"Hallabong","enSub":"Juicy Sunrise","ko":"한라봉","koSub":"별빛 주황","family":"red_yellow"},{"code":"YY78","hex":"#ffc847","en":"Young Mandarin","enSub":"Sun-Kissed Yellow","ko":"조생귤","koSub":"햇살 머금은 노랑","family":"red_yellow"},{"code":"YY84","hex":"#ffdb83","en":"Mandarin Flower","enSub":"Butter Yellow","ko":"귤꽃","koSub":"초록 연노랑","family":"red_yellow"},{"code":"YY89","hex":"#ffe344","en":"Canola Flower","enSub":"Yellow Joy","ko":"유채","koSub":"제주 유채 들판","family":"red_yellow"},{"code":"YY82","hex":"#fcebc0","en":"Golden Barley","enSub":"Sunlit Fields","ko":"황금보리","koSub":"빛 여문 들녘","family":"red_yellow"},{"code":"RP35","hex":"#98296e","en":"Halla Chive","enSub":"Mystic Blossom","ko":"한라부추","koSub":"자줏빛 꽃송이","family":"red_yellow"},{"code":"GY73","hex":"#e5da5e","en":"Green Barley","enSub":"Spike Green","ko":"청보리","koSub":"높은 연둣빛","family":"green"},{"code":"GY55","hex":"#a3cf44","en":"Young Mandarin","enSub":"Sunny Peel","ko":"조생귤","koSub":"풋풋 연초록","family":"green"},{"code":"GY43","hex":"#93b35e","en":"Mandarin Flower","enSub":"Shadow Green","ko":"귤꽃","koSub":"빛 머문 초록잎","family":"green"},{"code":"GY62","hex":"#a0c38d","en":"Jeju Buckwheat","enSub":"Serene Green","ko":"제주 메밀","koSub":"고요한 여린 잎","family":"green"},{"code":"GG57","hex":"#85c354","en":"Bracken Fern","enSub":"Sun-lit Green","ko":"고사리","koSub":"햇살 닿은 초록","family":"green"},{"code":"GG47","hex":"#28b34c","en":"Forest of Healing","enSub":"Summer Forest Green","ko":"치유의 숲","koSub":"여름 초록","family":"green"},{"code":"GG45","hex":"#609b3f","en":"Jeju Carrot","enSub":"Green Carpet","ko":"제주 당근","koSub":"짙은 초록 융단","family":"green"},{"code":"GG35","hex":"#3d6d47","en":"Jeju Torreya","enSub":"Bija Forest Green","ko":"비자나무","koSub":"비자 숲길","family":"green"},{"code":"BG23","hex":"#1b5b5d","en":"Soesokkak","enSub":"Lava Canyon Teal","ko":"쇠소깍","koSub":"용암 물길","family":"blue"},{"code":"BG45","hex":"#288980","en":"Yongmeori Coast","enSub":"Emerald Abyss","ko":"용머리해안","koSub":"초록 심연","family":"blue"},{"code":"BG62","hex":"#5bcdc3","en":"Gimnyeong Beach","enSub":"Sheer Water","ko":"김녕 해변","koSub":"투명 물빛","family":"blue"},{"code":"BG56","hex":"#43b0b5","en":"Hamdeok Beach","enSub":"Bright Water Blue","ko":"함덕 해변","koSub":"청량 물빛","family":"blue"},{"code":"BG72","hex":"#b3ddd1","en":"Hamdeok Beach","enSub":"Soft Aqua","ko":"함덕 해변","koSub":"여린 물보라","family":"blue"},{"code":"BG63","hex":"#95caba","en":"Geumneung Beach","enSub":"Jade Blue","ko":"금능 해변","koSub":"비색 파도거품","family":"blue"},{"code":"BB36","hex":"#0065b7","en":"Hadori Port","enSub":"Anchored Blue","ko":"하도리 포구","koSub":"포구 정박 파랑","family":"blue"},{"code":"BB24","hex":"#1c567c","en":"Baksu-gijeong","enSub":"Isle Blue","ko":"박수기정","koSub":"섬푸른 바다","family":"blue"},{"code":"BB25","hex":"#133b80","en":"Dodubong Coast","enSub":"Anchored Deep Blue","ko":"도두봉 해안가","koSub":"깊은 물빛","family":"blue"},{"code":"BB53","hex":"#86b4cb","en":"Winter Hallasan","enSub":"Winter Sky","ko":"한라산","koSub":"고요한 겨울","family":"blue"},{"code":"BB55","hex":"#57a7da","en":"Hydrangea","enSub":"Blooming Blue","ko":"수국","koSub":"피어난 물빛","family":"blue"},{"code":"BB73","hex":"#aae2ef","en":"Hydrangea","enSub":"Summer Sky Blue","ko":"수국","koSub":"하늘하늘 여름","family":"blue"},{"code":"PB26","hex":"#282a67","en":"Udo Sanho","enSub":"Stillnight Blue","ko":"우도 산호","koSub":"짙푸른 깊은 밤","family":"earth"},{"code":"PB27","hex":"#48399e","en":"Hydrangea","enSub":"Layered Purple","ko":"수국","koSub":"보랏빛 꽃무리","family":"earth"},{"code":"PB63","hex":"#b7bfe3","en":"Hydrangea","enSub":"Romantic Purple","ko":"수국","koSub":"보랏빛 속삭임","family":"earth"},{"code":"PP51","hex":"#a79999","en":"Jeju Cabbage","enSub":"Purple Blush","ko":"제주 양배추","koSub":"연보랏빛 여운","family":"earth"},{"code":"ER55","hex":"#e4923c","en":"Bracken Fern","enSub":"Golden Dust","ko":"고사리","koSub":"금빛 가루","family":"earth"},{"code":"ER44","hex":"#a85425","en":"Jeju Kiwi","enSub":"Fluffy Brown","ko":"제주 키위","koSub":"보송보송 갈색","family":"earth"},{"code":"ER34","hex":"#763322","en":"Jeju Volcano","enSub":"Scoria Brown","ko":"제주 화산송이","koSub":"짙붉은 화산송이","family":"earth"},{"code":"ER42","hex":"#705649","en":"Gwangchigi Beach","enSub":"Brown Boulder","ko":"광치기 해변","koSub":"갈색 갯바위","family":"earth"},{"code":"ER22","hex":"#564221","en":"St.Isidore Farm","enSub":"Cedar Tree","ko":"성이시돌 목장","koSub":"삼나무 그늘아래","family":"earth"},{"code":"ER21","hex":"#4a3c39","en":"Yongmeori Coast","enSub":"Primeval Land","ko":"용머리해안","koSub":"태초의 땅","family":"earth"},{"code":"NT90","hex":"#f7f6f1","en":"Winter Hallasan","enSub":"Serene Snowfield","ko":"한라산","koSub":"고요한 설원","family":"earth"},{"code":"NT91","hex":"#f8f5ec","en":"Jeju Kohlrabi","enSub":"Ivory Bite","ko":"제주 콜라비","koSub":"아삭아삭 한입","family":"earth"},{"code":"NT60","hex":"#cecfd1","en":"Winter Hallasan","enSub":"Sheer Snow Shadow","ko":"한라산","koSub":"눈 그늘빛","family":"earth"},{"code":"NT51","hex":"#8c99a2","en":"Geumneung Beach","enSub":"Tidal Silver","ko":"금능 해변","koSub":"잔빛 언저리","family":"earth"},{"code":"NT00","hex":"#04080b","en":"Jeju Lava Tube","enSub":"Cave Black","ko":"제주 용암동굴","koSub":"용암 흑빛","family":"earth"}];
+const SPOTS = [{"n":"카멜리아힐","e":"Camellia Hill","c":"자연/휴양","code":"RR59","m":"확신/열정, 활력/생명력","f":"red_yellow"},{"n":"동백포레스트","e":"Dongbaek Forest","c":"자연/생태","code":"RR37","m":"묵직한/강인한, 깊은/단단한","f":"red_yellow"},{"n":"휴애리 자연생활공원","e":"Hueree Natural Park","c":"테마공원","code":"RR59","m":"확신/열정, 활력/생명력","f":"red_yellow"},{"n":"납읍난대림","e":"Nabeup Warm-temperate Forest","c":"숲/생태","code":"RR37","m":"묵직한/강인한, 깊은/단단한","f":"red_yellow"},{"n":"한라산 영실기암(봄)","e":"Hallasan Yeongsil Rocks (Spring)","c":"명산/트레킹","code":"RP48","m":"대담한/화사한, 창의적인/생동하는","f":"red_yellow"},{"n":"제주왕벚꽃길","e":"Jeju King Cherry Blossom Road","c":"테마거리","code":"RR82","m":"투명한/설레는, 순수한/부드러운","f":"red_yellow"},{"n":"전농로 벚꽃거리","e":"Jeonnong-ro Cherry Blossom Street","c":"테마거리","code":"RR82","m":"투명한/설레는, 순수한/부드러운","f":"red_yellow"},{"n":"신천목장","e":"Sincheon Ranch","c":"마을/농장","code":"YR59","m":"대담한/역동적인, 활기찬/다정한","f":"red_yellow"},{"n":"감귤박물관","e":"Citrus Museum","c":"문화/전시","code":"YR68","m":"환한/풍요로운, 생기있는/긍정적인","f":"red_yellow"},{"n":"제주민속촌","e":"Jeju Folk Village","c":"문화/역사","code":"YR68","m":"환한/풍요로운, 생기있는/긍정적인","f":"red_yellow"},{"n":"에코랜드 테마파크","e":"Eco Land Theme Park","c":"테마공원","code":"YR68","m":"환한/풍요로운, 생기있는/긍정적인","f":"red_yellow"},{"n":"하효마을 (감귤체험)","e":"Hahyo Village","c":"마을관광","code":"YY78","m":"환영하는/풍성한, 따스한/충만한","f":"red_yellow"},{"n":"최남단 감귤체험농장","e":"Southernmost Citrus Farm","c":"농촌경관","code":"YY78","m":"환영하는/풍성한, 따스한/충만한","f":"red_yellow"},{"n":"섭지코지 유채꽃밭","e":"Seopjikoji Canola Flower Field","c":"해안경관","code":"YY84","m":"부드러운/낙천적인, 잔잔한/편안한","f":"red_yellow"},{"n":"항몽유적지 해바라기","e":"Hangpaduri Hangmong Historical Site","c":"문화/역사","code":"YY84","m":"부드러운/낙천적인, 잔잔한/편안한","f":"red_yellow"},{"n":"성산일출봉","e":"Seongsan Ilchulbong Tuff Cone","c":"세계자연유산","code":"YY89","m":"찬란한/환희, 생명력 있는/환한","f":"red_yellow"},{"n":"가시리 녹산로","e":"Gasiri Noksan-ro","c":"드라이브/경관","code":"YY89","m":"찬란한/환희, 생명력 있는/환한","f":"red_yellow"},{"n":"산방산 앞 유채밭","e":"Sanbangsan Canola Flower Field","c":"테마경관","code":"YY89","m":"찬란한/환희, 생명력 있는/환한","f":"red_yellow"},{"n":"오라동 메밀밭","e":"Ora-dong Buckwheat Field","c":"테마경관","code":"YY82","m":"따뜻한/부드러운, 포근한/편안한","f":"red_yellow"},{"n":"제주마방목지","e":"Jeju Horse Pasture","c":"자연/생태","code":"RP35","m":"고혹적인/품격, 우아한/신비로운","f":"red_yellow"},{"n":"제주허브동산","e":"Jeju Herb Dongsan","c":"테마공원","code":"RP35","m":"고혹적인/품격, 우아한/신비로운","f":"red_yellow"},{"n":"한림공원","e":"Hallimpark","c":"테마공원","code":"RP48","m":"대담한/화사한, 창의적인/생동하는","f":"red_yellow"},{"n":"보롬왓 (맨드라미/튤립)","e":"Boromwat","c":"테마농원","code":"RR59","m":"확신/열정, 활력/생명력","f":"red_yellow"},{"n":"상효원","e":"Sanghyowon","c":"수목원","code":"RR37","m":"묵직한/강인한, 깊은/단단한","f":"red_yellow"},{"n":"귤밭76번지","e":"Gyulbat 76st","c":"카페/농장","code":"YR59","m":"대담한/역동적인, 활기찬/다정한","f":"red_yellow"},{"n":"가파도 청보리밭","e":"Gapado Green Barley Field","c":"섬/도보여행","code":"GY73","m":"밝은/유연한, 희망찬/싱그러운","f":"green"},{"n":"오설록 티 뮤지엄","e":"Osulloc Tea Museum","c":"녹차밭/문화","code":"GY73","m":"밝은/유연한, 희망찬/싱그러운","f":"green"},{"n":"다희연","e":"Daheeyeon","c":"녹차밭/동굴","code":"GY73","m":"밝은/유연한, 희망찬/싱그러운","f":"green"},{"n":"하례리 생태마을","e":"Harye-ri Eco Village","c":"마을관광","code":"GY55","m":"상큼한/싱그러운, 경쾌한/풋풋한","f":"green"},{"n":"우도 땅콩밭 길","e":"Udo Peanut Field Road","c":"농촌경관","code":"GY55","m":"상큼한/싱그러운, 경쾌한/풋풋한","f":"green"},{"n":"방선문 계곡","e":"Bangseonmun Valley","c":"자연/경관","code":"GY43","m":"안정된/회복, 온화한/편안한","f":"green"},{"n":"송당리 마을길","e":"Songdang-ri Village Road","c":"마을관광","code":"GY43","m":"안정된/회복, 온화한/편안한","f":"green"},{"n":"곶자왈 도립공원","e":"Gotjawal Provincial Park","c":"생태공원","code":"GG57","m":"성장/희망, 싱그러운/회복하는","f":"green"},{"n":"선흘 동백동산","e":"Seonheul Dongbaekdongsan","c":"람사르습지","code":"GG57","m":"성장/희망, 싱그러운/회복하는","f":"green"},{"n":"머체왓숲길","e":"Meochewat Forest Trail","c":"숲/트레킹","code":"GG57","m":"성장/희망, 싱그러운/회복하는","f":"green"},{"n":"수악길","e":"Suak-gil","c":"한라산둘레길","code":"GG57","m":"성장/희망, 싱그러운/회복하는","f":"green"},{"n":"서귀포 치유의 숲","e":"Seogwipo Healing Forest","c":"산림휴양","code":"GG47","m":"균형/싱그러운, 성장/활력","f":"green"},{"n":"천지연폭포","e":"Cheonjiyeon Falls","c":"폭포/자연","code":"GG47","m":"균형/싱그러운, 성장/활력","f":"green"},{"n":"천제연폭포","e":"Cheonjeyeon Falls","c":"폭포/자연","code":"GG47","m":"균형/싱그러운, 성장/활력","f":"green"},{"n":"한라수목원","e":"Halla Arboretum","c":"수목원","code":"GG47","m":"균형/싱그러운, 성장/활력","f":"green"},{"n":"구좌읍 당근밭 길","e":"Gujwa-eup Carrot Field Road","c":"농촌경관","code":"GG45","m":"차분한/평화로운, 안정된/고요한","f":"green"},{"n":"한라생태숲","e":"Halla Eco-forest","c":"숲/생태","code":"GG45","m":"차분한/평화로운, 안정된/고요한","f":"green"},{"n":"절물자연휴양림","e":"Jeolmul Natural Recreation Forest","c":"산림휴양","code":"GG45","m":"차분한/평화로운, 안정된/고요한","f":"green"},{"n":"화순곶자왈","e":"Hwasun Gotjawal","c":"숲/트레킹","code":"GG45","m":"차분한/평화로운, 안정된/고요한","f":"green"},{"n":"비자림","e":"Bijarim Forest","c":"숲/트레킹","code":"GG35","m":"사색적인/깊은, 진중한/평화로운","f":"green"},{"n":"사려니숲길","e":"Saryeoni Forest Trail","c":"산림휴양","code":"GG35","m":"사색적인/깊은, 진중한/평화로운","f":"green"},{"n":"한라산 관음사 코스","e":"Hallasan Gwaneumsa Trail","c":"명산/트레킹","code":"GG35","m":"사색적인/깊은, 진중한/평화로운","f":"green"},{"n":"안덕계곡","e":"Andeok Valley","c":"명승/계곡","code":"GG35","m":"사색적인/깊은, 진중한/평화로운","f":"green"},{"n":"보롬왓 메밀길","e":"Boromwat Buckwheat Field","c":"테마농원","code":"GY62","m":"온화한/부드러운, 조용한/고요한","f":"green"},{"n":"영주산","e":"Yeongjusan Mountain","c":"오름","code":"GY62","m":"온화한/부드러운, 조용한/고요한","f":"green"},{"n":"쇠소깍","e":"Soesokkak Estuary","c":"명승/계곡","code":"BG23","m":"이성적인/깊이 있는, 고요한/안정된","f":"blue"},{"n":"용머리해안 바닷길","e":"Yongmeori Coast","c":"해안절경","code":"BG45","m":"잔잔한/깊은, 청명한/평온한","f":"blue"},{"n":"애월 한담해안산책로","e":"Aewol Handam Coastal Trail","c":"해안경관","code":"BG45","m":"잔잔한/깊은, 청명한/평온한","f":"blue"},{"n":"김녕해수욕장","e":"Gimnyeong Beach","c":"해변/해수욕장","code":"BG62","m":"청량/환기/투명한, 개방감/여유","f":"blue"},{"n":"이호테우해변","e":"Iho Tewoo Beach","c":"해변/경관","code":"BG62","m":"청량/환기/투명한, 개방감/여유","f":"blue"},{"n":"우도 서빈백사","e":"Udo Seobin Baeksa Beach","c":"해변/도보","code":"BG62","m":"청량/환기/투명한, 개방감/여유","f":"blue"},{"n":"월정리해변","e":"Woljeong-ri Beach","c":"해변/카페거리","code":"BG62","m":"청량/환기/투명한, 개방감/여유","f":"blue"},{"n":"함덕해수욕장","e":"Hamdeok Beach","c":"해변/해수욕장","code":"BG56","m":"깨끗한/가벼운, 시원한/청량한","f":"blue"},{"n":"세화해변","e":"Sehwa Beach","c":"해변/오일장","code":"BG56","m":"깨끗한/가벼운, 시원한/청량한","f":"blue"},{"n":"함덕 얕은바다","e":"Hamdeok Shallow Sea","c":"해변/산책","code":"BG72","m":"깨끗한/투명한, 청초한/낙천적인","f":"blue"},{"n":"곽지해수욕장","e":"Gwakji Beach","c":"해변/해수욕장","code":"BG72","m":"깨끗한/투명한, 청초한/낙천적인","f":"blue"},{"n":"금능해수욕장","e":"Geumneung Beach","c":"해변/해수욕장","code":"BG63","m":"안온한/차분한, 조용한/여유로운","f":"blue"},{"n":"논짓물","e":"Nonjinmul","c":"천연해수욕장","code":"BG63","m":"안온한/차분한, 조용한/여유로운","f":"blue"},{"n":"하도리 철새도래지","e":"Hado-ri Migratory Bird Habitat","c":"생태/포구","code":"BB36","m":"신뢰/안정, 명료한/이성적인","f":"blue"},{"n":"중문색달해변","e":"Jungmun Saekdal Beach","c":"해변/서핑","code":"BB36","m":"신뢰/안정, 명료한/이성적인","f":"blue"},{"n":"박수기정","e":"Baksugijeong","c":"해안절벽","code":"BB24","m":"고요한/단단한, 신뢰감/안정된","f":"blue"},{"n":"차귀도","e":"Chagwido Island","c":"섬/유람선","code":"BB24","m":"고요한/단단한, 신뢰감/안정된","f":"blue"},{"n":"외돌개","e":"Oedolgae Rock","c":"해안절경","code":"BB24","m":"고요한/단단한, 신뢰감/안정된","f":"blue"},{"n":"도두봉 전망대","e":"Dodubong Peak Observatory","c":"오름/전망","code":"BB25","m":"깊은/신뢰감/차분한, 안정된/평온한","f":"blue"},{"n":"마라도","e":"Marado Island","c":"섬/명승지","code":"BB25","m":"깊은/신뢰감/차분한, 안정된/평온한","f":"blue"},{"n":"백록담 (겨울하늘)","e":"Baengnokdam Crater (Winter Sky)","c":"산/트레킹","code":"BB53","m":"차분한/이성적인, 담백한/잔잔한","f":"blue"},{"n":"종달리 해안도로","e":"Jongdal-ri Coastal Road","c":"드라이브코스","code":"BB55","m":"청량한/경쾌한, 맑은/시원한","f":"blue"},{"n":"신창풍차해안도로","e":"Sinchang Windmill Coastal Road","c":"드라이브코스","code":"BB55","m":"청량한/경쾌한, 맑은/시원한","f":"blue"},{"n":"협재해수욕장","e":"Hyeopjae Beach","c":"해변/해수욕장","code":"BB73","m":"맑은/청량한, 가벼운/투명한","f":"blue"},{"n":"표선해수욕장","e":"Pyoseon Beach","c":"해변/해수욕장","code":"BB73","m":"맑은/청량한, 가벼운/투명한","f":"blue"},{"n":"우도 산호해변 (밤)","e":"Udo Sanho Beach (Night)","c":"섬/해안","code":"PB26","m":"깊숙한/진중한, 고요한/안정적인","f":"earth"},{"n":"혼인지","e":"Honinji","c":"문화/역사","code":"PB27","m":"고결한/신비로운, 우아한/영감을 주는","f":"earth"},{"n":"안덕면 수국길","e":"Andeok-myeon Hydrangea Road","c":"테마거리","code":"PB63","m":"평온한/다정한, 여유로운/섬세한","f":"earth"},{"n":"북촌리 정서마을","e":"Bukchon-ri Village","c":"마을관광","code":"PB63","m":"평온한/다정한, 여유로운/섬세한","f":"earth"},{"n":"애월 양배추밭","e":"Aewol Cabbage Field","c":"농촌경관","code":"PP51","m":"차분한/우아한, 세련된/고요한","f":"earth"},{"n":"따라비오름","e":"Ttarabi Oreum","c":"오름/트레킹","code":"ER55","m":"성숙한/고귀한, 풍요로운/따뜻한","f":"earth"},{"n":"아부오름","e":"Abu Oreum","c":"오름/경관","code":"ER55","m":"성숙한/고귀한, 풍요로운/따뜻한","f":"earth"},{"n":"새별오름","e":"Saebyeol Oreum","c":"오름/경관","code":"ER44","m":"따뜻한/포근한, 안정된/온화한","f":"earth"},{"n":"무릉리 농장","e":"Mureung-ri Farm","c":"마을관광","code":"ER44","m":"따뜻한/포근한, 안정된/온화한","f":"earth"},{"n":"산굼부리","e":"Sangumburi Crater","c":"오름/자연","code":"ER44","m":"따뜻한/포근한, 안정된/온화한","f":"earth"},{"n":"백약이오름","e":"Baekyagi Oreum","c":"오름/트레킹","code":"ER44","m":"따뜻한/포근한, 안정된/온화한","f":"earth"},{"n":"송악산 둘레길","e":"Songaksan Mountain Trail","c":"해안트레킹","code":"ER34","m":"묵직한/뿌리 깊은, 듬직한/단단한","f":"earth"},{"n":"섭지코지 해안절벽","e":"Seopjikoji Coastal Cliff","c":"해안경관","code":"ER34","m":"묵직한/뿌리 깊은, 듬직한/단단한","f":"earth"},{"n":"광치기해변","e":"Gwangchigi Beach","c":"해변/지질","code":"ER42","m":"묵직한/단단한, 안정적인/포용하는","f":"earth"},{"n":"김녕미로공원 흙길","e":"Gimnyeong Maze Park","c":"테마공원","code":"ER42","m":"묵직한/단단한, 안정적인/포용하는","f":"earth"},{"n":"성이시돌목장","e":"St. Isidore Farm","c":"건축/목장","code":"ER22","m":"무게 있는/굳건한, 안정적인/고요한","f":"earth"},{"n":"산방산 (지질)","e":"Sanbangsan Mountain (Geopark)","c":"지질공원","code":"ER21","m":"묵직한/안정감, 침착/신중함","f":"earth"},{"n":"1100고지 설원","e":"1100 Altitude Wetland Snowfield","c":"명산/겨울","code":"NT90","m":"순수한/깨끗한, 밝은/무한한","f":"earth"},{"n":"한림 콜라비밭","e":"Hallim Kohlrabi Field","c":"농촌경관","code":"NT91","m":"깨끗한/부드러운, 고요한/온화한","f":"earth"},{"n":"제주돌문화공원","e":"Jeju Stone Park","c":"문화/전시","code":"NT60","m":"차분한/은은한, 안정된/세련된","f":"earth"},{"n":"제주 4.3 평화공원","e":"Jeju 4.3 Peace Park","c":"문화/역사","code":"NT60","m":"차분한/은은한, 안정된/세련된","f":"earth"},{"n":"수월봉 지질트레일","e":"Suwolbong Peak Trail","c":"지질/해안","code":"NT51","m":"고요한/이성적인, 절제된/도회적인","f":"earth"},{"n":"대포주상절리","e":"Daepo Jusangjeolli Cliff","c":"지질/명승","code":"NT51","m":"고요한/이성적인, 절제된/도회적인","f":"earth"},{"n":"만장굴","e":"Manjanggul Cave","c":"세계자연유산","code":"NT00","m":"깊은/절대적인, 단단한/위엄 있는","f":"earth"},{"n":"검멀레 해변 동굴","e":"Geommeolle Beach Cave","c":"해변/동굴","code":"NT00","m":"깊은/절대적인, 단단한/위엄 있는","f":"earth"}];
+
+/* ============ i18n ============ */
+const LANGS=[["ko","한국어"],["en","English"],["ja","日本語"],["zh","简体中文"],["zhTW","繁體中文"],["fr","Français"]];
+const HUE=["red","orange","yellow","lime","green","teal","blue","indigo","violet","pink","neutral"];
+const T={
+ ko:{startTitle:"색으로 찾는<br>나의 제주",startSub:"지금 끌리는 다섯 가지 색이, 나에게 꼭 맞는 제주 여행지를 알려줘요.",
+  startBtn:"테스트 시작",langHint:"위 언어 버튼을 누르면 해당 언어로 테스트를 진행할 수 있어요.",startDisc:"본 테스트는 색채 심리·색채학 이론에 기반한 추천 콘텐츠입니다.",
+  inTitle:"나를 소개하기",inSub:"타고난 기질의 색, 당신의 ‘컬러 DNA’를 먼저 읽어드릴게요.",
+  nickLabel:"별명 (선택)",nickPh:"비워둬도 괜찮아요",birthLabel:"생년월일",back:"이전",next:"다음",
+  dnaTitle:"나의 컬러 DNA",dnaSub:"태어난 날의 기운(일간)으로 읽은 당신의 타고난 기질색이에요.",dnaNext:"오늘의 색 고르기",
+  pickTitle:"지금 마음에 드는 색 5가지",pickSub:"끌리는 순서대로 다섯 가지 색을 골라보세요.",analyzeBtn:"내 색채 분석하기",
+  loadingTxt:"당신의 색을 읽는 중이에요…",
+  resHeader:"제주색 컬러 리포트",rDna:"나의 컬러 DNA",rToday:"메인 컬러 그룹 · 오늘의 색",
+  rHidden:"대비 컬러 그룹 · 또 다른 결",rSpots:"당신을 위한 제주 관광지 4곳",
+  rPalette:"오늘 고른 색 팔레트",rTone:"명도·채도·색상 톤맵",tmMain:"메인",tmContrast:"대비",tmNeutral:"무채색·흙빛",
+  matchAlign:"타고난 기질과 오늘의 색이 같은 결이에요. 본질을 살릴 핵심 명소를 골랐습니다.",matchComplement:"타고난 기질과는 다른 색에 끌리고 있어요. 지금 마음이 원하는 에너지를 채워줄 곳을 골랐습니다.",heatHot:"여름 기운이 강해, 열을 식혀줄 물빛·서늘한 공간을 더했어요.",heatCold:"겨울 기운이 강해, 온기를 더해줄 볕 좋은 공간을 더했어요.",
+  toneNoteHue:"이번 팔레트는 유사색 위주여서, 색상이 가장 다른 색을 대비로 보았어요.",
+  toneNoteTone:"색상이 다양한 팔레트라, 톤(명도·채도)이 가장 다른 색을 대비로 보았어요.",
+  yL:"년",mL:"월",dL:"일",calSolar:"양력",calLunar:"음력",hourLabel:"태어난 시각 (선택)",hourUnknown:"모름",birthNote:"입력하신 정보는 저장되지 않습니다. 컬러 DNA는 명리학(命理學) 음력 기준으로 추천돼요. 양력으로 입력하면 자동으로 음력 변환됩니다.",
+  download:"결과 이미지 저장",restart:"다시 하기",
+  method:"이 리포트는 색채학의 <b>배색 원리</b>(주조색과 대비색의 관계), 각 색이 지닌 <b>색채 심리</b>, 그리고 색이 전하는 <b>컬러 이미지</b> 이론을 바탕으로 당신의 색 선택을 분석한 결과입니다.",
+  resDisc:"색채 심리와 배색 이론, 비짓제주 관광지 데이터를 바탕으로 구성한 추천입니다.",
+  lblHue:"색상",lblTemp:"온도",lblVal:"명도",lblSat:"채도",
+  warm:"따뜻함",cool:"차가움",neutralT:"중성",deep:"깊은 톤",mid:"중간 톤",light:"밝은 톤",
+  vivid:"선명함",moderate:"중간 채도",muted:"차분함",
+  hue:{red:"빨강",orange:"주황",yellow:"노랑",lime:"연두",green:"초록",teal:"청록",blue:"파랑",indigo:"남색",violet:"보라",pink:"분홍",neutral:"무채색"},
+  todayNote:f=>`당신이 오늘 끌린 색의 중심에는 <b>${f}</b>의 기운이 흐릅니다. 지금 마음이 향하는 욕구예요.`,
+  hiddenNote:"결이 다른 이 색(들)은 주조 정서와 또렷이 대비됩니다. 평소엔 잘 드러내지 않는 면일 수도, 지금 새롭게 끌리는 방향일 수도 있어요 — 어느 쪽이든 당신을 이루는 또 하나의 결입니다.",
+  spotNote:"타고난 기질과 오늘의 마음을 함께 반영해, 정서가 맞닿는 네 곳을 골랐어요.",
+  fam:{red_yellow:{name:"에너지 · 열정",dna:"당신은 타고나길 에너지가 밖으로 향하는 사람입니다. 망설이기보다 먼저 다가가고, 주변을 환하게 데우는 따뜻함이 당신의 바탕색이에요. 붉은빛과 노란빛이 컬러 DNA에 깊이 새겨져 있습니다.",why:"당신의 열정과 생명력이 닿는 곳"},
+   green:{name:"성장 · 회복",dna:"당신은 안에서부터 천천히 차오르는 사람입니다. 빠르게 타오르기보다 꾸준히 자라나고, 스스로를 회복시키는 초록의 기질이 바탕에 흐릅니다.",why:"당신이 회복하고 자라나는 곳"},
+   blue:{name:"투명 · 이성",dna:"당신은 한 걸음 물러서서 전체를 보는 사람입니다. 감정에 휩쓸리기보다 맑게 정리하고, 신뢰를 차곡차곡 쌓아 올립니다. 파란빛의 명료함이 당신의 컬러 DNA예요.",why:"당신의 사유가 맑아지는 곳"},
+   earth:{name:"사유 · 단단함",dna:"당신은 쉽게 흔들리지 않는 사람입니다. 화려함보다 깊이를, 소란보다 단단한 고요를 택합니다. 흙빛과 보랏빛의 묵직함이 당신의 바탕을 이룹니다.",why:"당신의 중심이 단단해지는 곳"}},
+  dnaLead:n=>n?`${n}님의 바탕색`:"당신의 바탕색"},
+ en:{startTitle:"Find My Jeju<br>Through Color",startSub:"Five colors you love right now reveal the Jeju spots made for you.",
+  startBtn:"Start the Test",langHint:"Tap a language button above to take the test in that language.",startDisc:"A recommendation experience based on color psychology and color theory.",
+  inTitle:"About You",inSub:"First, let’s read your innate ‘Color DNA’.",
+  nickLabel:"Nickname (optional)",nickPh:"You can leave this blank",birthLabel:"Date of birth",back:"Back",next:"Next",
+  dnaTitle:"Your Color DNA",dnaSub:"Your innate temperament color, read from the energy of your birth day (Day Stem).",dnaNext:"Pick Today’s Colors",
+  pickTitle:"Five colors you love right now",pickSub:"Choose five colors in the order they draw you.",analyzeBtn:"Analyze My Colors",
+  loadingTxt:"Reading your colors…",
+  resHeader:"Jeju Color Report",rDna:"Your Color DNA",rToday:"Main Color Group · Today’s Colors",
+  rHidden:"Contrast Color Group · Another Facet",rSpots:"4 Jeju Spots For You",
+  rPalette:"Your Color Palette",rTone:"Value · Saturation · Hue Map",tmMain:"Main",tmContrast:"Contrast",tmNeutral:"Neutral / Earth",
+  matchAlign:"Your innate temperament and today’s colors align — we picked landmarks that amplify your essence.",matchComplement:"You’re drawn to colors beyond your innate temperament — we picked places that replenish the energy you crave now.",heatHot:"Strong summer energy — we added cool, water-toned places to temper the heat.",heatCold:"Strong winter energy — we added sunlit, warm places to bring heat.",
+  toneNoteHue:"Your palette leans analogous, so the color differing most in hue is read as the contrast.",
+  toneNoteTone:"Your palette spans varied hues, so the color differing most in tone (value·saturation) is read as the contrast.",
+  yL:"Year",mL:"Month",dL:"Day",calSolar:"Solar",calLunar:"Lunar",hourLabel:"Birth time (optional)",hourUnknown:"Unknown",birthNote:"Your information is not stored. Your Color DNA is suggested on a Myeongri (East Asian astrology) lunar basis — solar dates are converted to lunar automatically.",
+  download:"Save Result Image",restart:"Start Over",
+  method:"This report analyzes your color choices through the principles of <b>color harmony</b> (the relationship between dominant and contrasting colors), the <b>color psychology</b> each hue carries, and <b>color-image</b> theory — the impression a color conveys.",
+  resDisc:"Built on color psychology, harmony theory, and Visit Jeju spot data.",
+  lblHue:"Hue",lblTemp:"Temp.",lblVal:"Value",lblSat:"Saturation",
+  warm:"Warm",cool:"Cool",neutralT:"Neutral",deep:"Deep",mid:"Medium",light:"Light",
+  vivid:"Vivid",moderate:"Moderate",muted:"Muted",
+  hue:{red:"Red",orange:"Orange",yellow:"Yellow",lime:"Yellow-green",green:"Green",teal:"Teal",blue:"Blue",indigo:"Indigo",violet:"Violet",pink:"Pink",neutral:"Neutral"},
+  todayNote:f=>`At the center of the colors you chose today flows the spirit of <b>${f}</b> — the desire your heart leans toward right now.`,
+  hiddenNote:"These colors stand in clear contrast to your dominant tone. They may be a side you usually hold back, or a direction you’re newly drawn to — either way, another facet of who you are.",
+  spotNote:"Reflecting both your innate temperament and today’s mood, here are four places that resonate.",
+  fam:{red_yellow:{name:"Energy · Passion",dna:"You’re someone whose energy naturally radiates outward. You approach before you hesitate, warming everything around you. Reds and yellows are written deep into your Color DNA.",why:"Where your passion and vitality belong"},
+   green:{name:"Growth · Recovery",dna:"You’re someone who fills up slowly from within. Rather than burning fast, you grow steadily — a green temperament of self-renewal runs through you.",why:"Where you recover and grow"},
+   blue:{name:"Clarity · Reason",dna:"You’re someone who steps back to see the whole. Rather than being swept by emotion, you sort things clearly and build trust piece by piece. The clarity of blue is your Color DNA.",why:"Where your thoughts grow clear"},
+   earth:{name:"Depth · Steadiness",dna:"You’re someone not easily shaken. You choose depth over flash, solid quiet over noise. The weight of earth and violet forms your foundation.",why:"Where your center grows steady"}},
+  dnaLead:n=>n?`${n}’s base color`:"Your base color"},
+ zh:{startTitle:"用色彩找到<br>我的济州",startSub:"此刻喜欢的五种颜色，为你找到最适合的济州旅行地。",
+  startBtn:"开始测试",langHint:"点击上方语言按钮，即可用该语言进行测试。",startDisc:"基于色彩心理学与色彩学理论的推荐体验。",
+  inTitle:"介绍你自己",inSub:"先为你解读与生俱来的气质之色——你的「色彩DNA」。",
+  nickLabel:"昵称（选填）",nickPh:"留空也可以",birthLabel:"出生日期",back:"上一步",next:"下一步",
+  dnaTitle:"你的色彩DNA",dnaSub:"由你出生当天的天干（日干）读出的先天气质色。",dnaNext:"挑选今日之色",
+  pickTitle:"此刻喜欢的五种颜色",pickSub:"按吸引你的顺序选出五种颜色。",analyzeBtn:"分析我的色彩",
+  loadingTxt:"正在解读你的色彩…",
+  resHeader:"济州色彩报告",rDna:"你的色彩DNA",rToday:"主色组 · 今日之色",
+  rHidden:"对比色组 · 另一面的你",rSpots:"为你挑选的4个济州景点",
+  rPalette:"今日选色调色板",rTone:"明度·饱和度·色相图",tmMain:"主色",tmContrast:"对比",tmNeutral:"无彩色·土色",
+  matchAlign:"先天气质与今日选色同一脉络——为你挑选了能放大本质的核心名所。",matchComplement:"你正被先天气质以外的色彩吸引——为你挑选了能补充当下所需能量的去处。",heatHot:"夏气偏旺，加入了清凉水色空间为你降温。",heatCold:"冬气偏旺，加入了阳光充足的温暖空间为你添暖。",
+  toneNoteHue:"此次以相近色为主，因此色相差异最大的颜色被视为对比色。",
+  toneNoteTone:"此次色相多样，因此色调（明度·饱和度）差异最大的颜色被视为对比色。",
+  yL:"年",mL:"月",dL:"日",calSolar:"阳历",calLunar:"农历",hourLabel:"出生时间（选填）",hourUnknown:"不详",birthNote:"您输入的信息不会被保存。色彩DNA以命理学（命理學）农历为准推荐；输入阳历会自动转换为农历。",
+  download:"保存结果图片",restart:"重新开始",
+  method:"本报告依据色彩学的<b>配色原理</b>（主色与对比色的关系）、各色彩所蕴含的<b>色彩心理</b>，以及色彩所传达的<b>色彩意象</b>理论，对你的选色进行分析。",
+  resDisc:"基于色彩心理、配色理论及Visit Jeju景点数据生成的推荐。",
+  lblHue:"色相",lblTemp:"冷暖",lblVal:"明度",lblSat:"饱和度",
+  warm:"暖色",cool:"冷色",neutralT:"中性",deep:"深色调",mid:"中间调",light:"明亮",
+  vivid:"鲜艳",moderate:"中等",muted:"柔和",
+  hue:{red:"红",orange:"橙",yellow:"黄",lime:"黄绿",green:"绿",teal:"青",blue:"蓝",indigo:"靛蓝",violet:"紫",pink:"粉",neutral:"中性"},
+  todayNote:f=>`你今天所选色彩的核心，流动着<b>${f}</b>的气息——这是此刻你内心所向往的渴望。`,
+  hiddenNote:"这（些）颜色与你的主调形成鲜明对比。它可能是你平时不轻易显露的一面，也可能是你此刻新生的向往——无论哪种，都是构成你的另一面。",
+  spotNote:"结合你天生的气质与今日的心境，为你挑选了情绪相契的四个地方。",
+  fam:{red_yellow:{name:"能量 · 热情",dna:"你天生是能量向外散发的人。与其犹豫，不如先迈出一步，用温暖点亮周围。红色与黄色深深刻在你的色彩DNA之中。",why:"你的热情与生命力所至之处"},
+   green:{name:"成长 · 恢复",dna:"你是从内在缓缓充盈的人。不急于燃烧，而是稳步生长，自我修复的绿色气质在你心底流淌。",why:"你恢复与成长之地"},
+   blue:{name:"通透 · 理性",dna:"你是退后一步纵观全局的人。不被情绪左右，而是清晰梳理、稳稳积累信任。蓝色的明澈正是你的色彩DNA。",why:"让你思绪澄明之地"},
+   earth:{name:"沉思 · 坚定",dna:"你是不轻易动摇的人。比起华丽更重深度，比起喧嚣更爱坚实的宁静。土色与紫色的厚重构成你的底色。",why:"让你内心更坚定之地"}},
+  dnaLead:n=>n?`${n}的底色`:"你的底色"},
+ zhTW:{startTitle:"用色彩找到<br>我的濟州",startSub:"此刻喜歡的五種顏色，為你找到最適合的濟州旅行地。",
+  startBtn:"開始測驗",langHint:"點擊上方語言按鈕，即可用該語言進行測試。",startDisc:"基於色彩心理學與色彩學理論的推薦體驗。",
+  inTitle:"介紹你自己",inSub:"先為你解讀與生俱來的氣質之色——你的「色彩DNA」。",
+  nickLabel:"暱稱（選填）",nickPh:"留空也可以",birthLabel:"出生日期",back:"上一步",next:"下一步",
+  dnaTitle:"你的色彩DNA",dnaSub:"由你出生當天的天干（日干）讀出的先天氣質色。",dnaNext:"挑選今日之色",
+  pickTitle:"此刻喜歡的五種顏色",pickSub:"按吸引你的順序選出五種顏色。",analyzeBtn:"分析我的色彩",
+  loadingTxt:"正在解讀你的色彩…",
+  resHeader:"濟州色彩報告",rDna:"你的色彩DNA",rToday:"主色組 · 今日之色",
+  rHidden:"對比色組 · 另一面的你",rSpots:"為你挑選的4個濟州景點",
+  rPalette:"今日選色調色板",rTone:"明度·飽和度·色相圖",tmMain:"主色",tmContrast:"對比",tmNeutral:"無彩色·土色",
+  matchAlign:"先天氣質與今日選色同一脈絡——為你挑選了能放大本質的核心名所。",matchComplement:"你正被先天氣質以外的色彩吸引——為你挑選了能補充當下所需能量的去處。",heatHot:"夏氣偏旺，加入了清涼水色空間為你降溫。",heatCold:"冬氣偏旺，加入了陽光充足的溫暖空間為你添暖。",
+  toneNoteHue:"此次以相近色為主，因此色相差異最大的顏色被視為對比色。",
+  toneNoteTone:"此次色相多樣，因此色調（明度·飽和度）差異最大的顏色被視為對比色。",
+  yL:"年",mL:"月",dL:"日",calSolar:"陽曆",calLunar:"農曆",hourLabel:"出生時間（選填）",hourUnknown:"不詳",birthNote:"您輸入的資訊不會被保存。色彩DNA以命理學農曆為準推薦；輸入陽曆會自動轉換為農曆。",
+  download:"儲存結果圖片",restart:"重新開始",
+  method:"本報告依據色彩學的<b>配色原理</b>（主色與對比色的關係）、各色彩所蘊含的<b>色彩心理</b>，以及色彩所傳達的<b>色彩意象</b>理論，對你的選色進行分析。",
+  resDisc:"基於色彩心理、配色理論及Visit Jeju景點數據生成的推薦。",
+  lblHue:"色相",lblTemp:"冷暖",lblVal:"明度",lblSat:"飽和度",
+  warm:"暖色",cool:"冷色",neutralT:"中性",deep:"深色調",mid:"中間調",light:"明亮",
+  vivid:"鮮豔",moderate:"中等",muted:"柔和",
+  hue:{red:"紅",orange:"橙",yellow:"黃",lime:"黃綠",green:"綠",teal:"青",blue:"藍",indigo:"靛藍",violet:"紫",pink:"粉",neutral:"中性"},
+  todayNote:f=>`你今天所選色彩的核心，流動著<b>${f}</b>的氣息——這是此刻你內心所嚮往的渴望。`,
+  hiddenNote:"這（些）顏色與你的主調形成鮮明對比。它可能是你平時不輕易顯露的一面，也可能是你此刻新生的嚮往——無論哪種，都是構成你的另一面。",
+  spotNote:"結合你天生的氣質與今日的心境，為你挑選了情緒相契的四個地方。",
+  fam:{red_yellow:{name:"能量 · 熱情",dna:"你天生是能量向外散發的人。與其猶豫，不如先邁出一步，用溫暖點亮周圍。紅色與黃色深深刻在你的色彩DNA之中。",why:"你的熱情與生命力所至之處"},
+   green:{name:"成長 · 恢復",dna:"你是從內在緩緩充盈的人。不急於燃燒，而是穩步生長，自我修復的綠色氣質在你心底流淌。",why:"你恢復與成長之地"},
+   blue:{name:"通透 · 理性",dna:"你是退後一步縱觀全局的人。不被情緒左右，而是清晰梳理、穩穩積累信任。藍色的明澈正是你的色彩DNA。",why:"讓你思緒澄明之地"},
+   earth:{name:"沉思 · 堅定",dna:"你是不輕易動搖的人。比起華麗更重深度，比起喧囂更愛堅實的寧靜。土色與紫色的厚重構成你的底色。",why:"讓你內心更堅定之地"}},
+  dnaLead:n=>n?`${n}的底色`:"你的底色"},
+ fr:{startTitle:"Mon Jeju<br>par la couleur",startSub:"Cinq couleurs que vous aimez révèlent les lieux de Jeju faits pour vous.",
+  startBtn:"Commencer le test",langHint:"Appuyez sur une langue ci-dessus pour faire le test dans cette langue.",startDisc:"Une expérience de recommandation fondée sur la psychologie et la théorie des couleurs.",
+  inTitle:"À propos de vous",inSub:"D’abord, lisons votre « ADN couleur » inné.",
+  nickLabel:"Surnom (option)",nickPh:"Vous pouvez laisser vide",birthLabel:"Date de naissance",back:"Retour",next:"Suivant",
+  dnaTitle:"Votre ADN couleur",dnaSub:"Votre couleur de tempérament innée, lue d’après l’énergie de votre jour de naissance (tronc du jour).",dnaNext:"Choisir les couleurs du jour",
+  pickTitle:"Cinq couleurs que vous aimez",pickSub:"Choisissez cinq couleurs dans l’ordre où elles vous attirent.",analyzeBtn:"Analyser mes couleurs",
+  loadingTxt:"Lecture de vos couleurs…",
+  resHeader:"Rapport Couleur de Jeju",rDna:"Votre ADN couleur",rToday:"Groupe principal · Couleurs du jour",
+  rHidden:"Groupe contrastant · Une autre facette",rSpots:"4 lieux de Jeju pour vous",
+  rPalette:"Votre palette du jour",rTone:"Carte · valeur · saturation · teinte",tmMain:"Principal",tmContrast:"Contraste",tmNeutral:"Neutre / Terre",
+  matchAlign:"Votre tempérament inné et vos couleurs du jour s’accordent — des lieux qui amplifient votre essence.",matchComplement:"Vous êtes attiré par des couleurs au-delà de votre tempérament inné — des lieux qui reconstituent l’énergie recherchée.",heatHot:"Forte énergie estivale — nous avons ajouté des lieux frais et aquatiques pour tempérer la chaleur.",heatCold:"Forte énergie hivernale — nous avons ajouté des lieux ensoleillés et chaleureux.",
+  toneNoteHue:"Votre palette est plutôt analogue : la couleur dont la teinte diffère le plus est vue comme contrastante.",
+  toneNoteTone:"Votre palette couvre des teintes variées : la couleur dont le ton (valeur·saturation) diffère le plus est vue comme contrastante.",
+  yL:"Année",mL:"Mois",dL:"Jour",calSolar:"Solaire",calLunar:"Lunaire",hourLabel:"Heure de naissance (option)",hourUnknown:"Inconnue",birthNote:"Vos informations ne sont pas enregistrées. Votre ADN couleur suit la base lunaire du Myeongri ; les dates solaires sont converties en lunaire automatiquement.",
+  download:"Enregistrer l’image",restart:"Recommencer",
+  method:"Ce rapport analyse vos choix de couleurs selon les principes de l’<b>harmonie des couleurs</b> (la relation entre couleurs dominantes et contrastantes), la <b>psychologie</b> propre à chaque teinte et la théorie de l’<b>image couleur</b> — l’impression qu’une couleur transmet.",
+  resDisc:"Élaboré à partir de la psychologie des couleurs, de la théorie de l’harmonie et des données Visit Jeju.",
+  lblHue:"Teinte",lblTemp:"Temp.",lblVal:"Valeur",lblSat:"Saturation",
+  warm:"Chaud",cool:"Froid",neutralT:"Neutre",deep:"Profond",mid:"Moyen",light:"Clair",
+  vivid:"Vif",moderate:"Modéré",muted:"Doux",
+  hue:{red:"Rouge",orange:"Orange",yellow:"Jaune",lime:"Vert-jaune",green:"Vert",teal:"Sarcelle",blue:"Bleu",indigo:"Indigo",violet:"Violet",pink:"Rose",neutral:"Neutre"},
+  todayNote:f=>`Au centre des couleurs choisies aujourd’hui circule l’esprit du <b>${f}</b> — le désir vers lequel votre cœur penche en ce moment.`,
+  hiddenNote:"Ces couleurs contrastent nettement avec votre tonalité dominante. Elles peuvent être une facette que vous retenez d’ordinaire, ou une direction vers laquelle vous vous tournez à présent — dans les deux cas, une autre part de vous.",
+  spotNote:"En reflétant votre tempérament inné et votre humeur du jour, voici quatre lieux qui résonnent.",
+  fam:{red_yellow:{name:"Énergie · Passion",dna:"Votre énergie rayonne naturellement vers l’extérieur. Vous avancez avant d’hésiter, réchauffant tout autour de vous. Les rouges et les jaunes sont inscrits au cœur de votre ADN couleur.",why:"Là où vivent votre passion et votre vitalité"},
+   green:{name:"Croissance · Renouveau",dna:"Vous vous remplissez lentement de l’intérieur. Plutôt que de brûler vite, vous grandissez avec constance — un tempérament vert de renouveau vous traverse.",why:"Là où vous vous régénérez et grandissez"},
+   blue:{name:"Clarté · Raison",dna:"Vous prenez du recul pour voir l’ensemble. Plutôt que d’être emporté par l’émotion, vous clarifiez et bâtissez la confiance pas à pas. La clarté du bleu est votre ADN couleur.",why:"Là où vos pensées s’éclaircissent"},
+   earth:{name:"Profondeur · Stabilité",dna:"Vous n’êtes pas facilement ébranlé. Vous choisissez la profondeur plutôt que l’éclat, le calme solide plutôt que le bruit. Le poids de la terre et du violet forme votre socle.",why:"Là où votre centre se raffermit"}},
+  dnaLead:n=>n?`Couleur de base de ${n}`:"Votre couleur de base"},
+ ja:{startTitle:"色で見つける<br>わたしの済州",startSub:"いま惹かれる5つの色が、あなたにぴったりの済州の旅先を教えてくれます。",
+  startBtn:"テストを始める",langHint:"上の言語ボタンを押すと、その言語でテストできます。",startDisc:"色彩心理と色彩学の理論にもとづくおすすめ体験です。",
+  inTitle:"あなたについて",inSub:"まず、生まれ持った「カラーDNA」を読み解きます。",
+  nickLabel:"ニックネーム（任意）",nickPh:"空欄でも大丈夫です",birthLabel:"生年月日",back:"戻る",next:"次へ",
+  dnaTitle:"あなたのカラーDNA",dnaSub:"生まれた日の気（日干）から読み解く、生まれ持った気質色です。",dnaNext:"今日の色を選ぶ",
+  pickTitle:"いま好きな色を5つ",pickSub:"惹かれる順に5つの色を選んでください。",analyzeBtn:"色を分析する",
+  loadingTxt:"あなたの色を読み解いています…",
+  resHeader:"済州カラーレポート",rDna:"あなたのカラーDNA",rToday:"メインカラー群 · 今日の色",
+  rHidden:"対比カラー群 · もう一つの色",rSpots:"あなたへの済州スポット4選",
+  rPalette:"今日選んだ色パレット",rTone:"明度·彩度·色相マップ",tmMain:"メイン",tmContrast:"対比",tmNeutral:"無彩色·土色",
+  matchAlign:"生まれ持った気質と今日の色が同じ流れです。本質を活かす代表スポットを選びました。",matchComplement:"生まれ持った気質とは違う色に惹かれています。いま求めているエネルギーを満たす場所を選びました。",heatHot:"夏の気が強めなので、熱を冷ます水辺·涼やかな空間を加えました。",heatCold:"冬の気が強めなので、温もりを添える陽当たりのよい空間を加えました。",
+  toneNoteHue:"今回は近い色相のパレットなので、色相が最も異なる色を対比としました。",
+  toneNoteTone:"色相が多彩なパレットなので、トーン（明度·彩度）が最も異なる色を対比としました。",
+  yL:"年",mL:"月",dL:"日",calSolar:"新暦",calLunar:"旧暦",hourLabel:"生まれた時刻（任意）",hourUnknown:"不明",birthNote:"入力情報は保存されません。カラーDNAは命理学（四柱推命）の旧暦を基準に提案し、新暦入力は自動で旧暦に変換します。",
+  download:"結果画像を保存",restart:"もう一度",
+  method:"本レポートは色彩学の<b>配色原理</b>（主調色と対比色の関係）、各色がもつ<b>色彩心理</b>、そして色が伝える<b>カラーイメージ</b>理論にもとづき、あなたの色選びを分析した結果です。",
+  resDisc:"色彩心理·配色理論とVisit Jejuのスポットデータをもとに構成したおすすめです。",
+  lblHue:"色相",lblTemp:"温度",lblVal:"明度",lblSat:"彩度",
+  warm:"暖色",cool:"寒色",neutralT:"中性",deep:"深いトーン",mid:"中間トーン",light:"明るいトーン",
+  vivid:"鮮やか",moderate:"中間",muted:"落ち着き",
+  hue:{red:"赤",orange:"橙",yellow:"黄",lime:"黄緑",green:"緑",teal:"青緑",blue:"青",indigo:"藍",violet:"紫",pink:"ピンク",neutral:"無彩色"},
+  todayNote:f=>`今日あなたが選んだ色の中心には<b>${f}</b>の気が流れています。いま心が向かう欲求です。`,
+  hiddenNote:"主調のトーンとはっきり対比するこの色（たち）は、ふだんはあまり見せない一面かもしれませんし、いま新しく惹かれている方向かもしれません — どちらにせよ、あなたを形づくるもう一つの色です。",
+  spotNote:"生まれ持った気質と今日の気分をあわせて、心に響く4つの場所を選びました。",
+  fam:{red_yellow:{name:"エネルギー · 情熱",dna:"あなたはエネルギーが自然と外へ向かう人です。ためらう前にまず一歩を踏み出し、まわりを温めます。赤と黄がカラーDNAに深く刻まれています。",why:"あなたの情熱と生命力が息づく場所"},
+   green:{name:"成長 · 回復",dna:"あなたは内側からゆっくり満ちていく人です。速く燃えるより着実に育ち、自らを癒す緑の気質が流れています。",why:"あなたが回復し、育つ場所"},
+   blue:{name:"透明 · 理性",dna:"あなたは一歩引いて全体を見る人です。感情に流されるより澄んだ判断で信頼を積み上げます。青の明晰さがカラーDNAです。",why:"あなたの思考が澄んでいく場所"},
+   earth:{name:"思索 · 芯の強さ",dna:"あなたは容易には揺らがない人です。華やかさより深さ、騒がしさより確かな静けさを選びます。土と紫の重みが土台です。",why:"あなたの芯が強くなる場所"}},
+  dnaLead:n=>n?`${n}さんのベースカラー`:"あなたのベースカラー"}
+};
+
+/* ============ HELPERS ============ */
+function hexToRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h,s,l=(mx+mn)/2;
+ if(mx===mn){h=s=0;}else{const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+  switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h/=6;}
+ return[h*360,s,l];}
+function hsl(h){const[r,g,b]=hexToRgb(h);return rgbToHsl(r,g,b);}
+function lum(h){const[r,g,b]=hexToRgb(h);return(0.299*r+0.587*g+0.114*b)/255;}
+function txtColor(h){return lum(h)>0.62?"#3a3a3a":"#ffffff";}
+function hueCat(H,S){if(S<0.12)return"neutral";
+ if(H<15||H>=345)return"red";if(H<45)return"orange";if(H<66)return"yellow";if(H<90)return"lime";
+ if(H<160)return"green";if(H<195)return"teal";if(H<240)return"blue";if(H<265)return"indigo";
+ if(H<300)return"violet";return"pink";}
+function temp(cat){if(["red","orange","yellow","pink"].includes(cat))return"warm";
+ if(["teal","blue","indigo"].includes(cat))return"cool";
+ if(["lime","green","violet"].includes(cat))return"warm";return"neutral";}
+function valWord(l){return l<0.34?"deep":l<0.66?"mid":"light";}
+function satWord(s){return s<0.25?"muted":s<0.6?"moderate":"vivid";}
+function attrs(c){const[H,S,L]=hsl(c.hex);const cat=hueCat(H,S);
+ const mm=(c.code||"").match(/([A-Z]{2})(\d)(\d)/);
+ const hl=mm?mm[1]:"NT";const Vi=mm?+mm[2]:Math.round(L*9);const Si=mm?+mm[3]:Math.round(S*9);
+ const Vn=Vi/9,Sn=Si/9; // 명도·채도: 컬러 인덱스 코드 숫자 기준
+ return{H,S,L,cat,hl,Vi,Si,Vn,Sn,temp:cat==="neutral"?"neutralT":temp(cat),val:valWord(L),sat:S<0.12?"muted":satWord(S)};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function zodiacElement(m,d){const z=[[1,20,"air"],[2,19,"water"],[3,21,"fire"],[4,20,"earth"],[5,21,"air"],[6,21,"water"],[7,23,"fire"],[8,23,"earth"],[9,23,"air"],[10,23,"water"],[11,22,"fire"],[12,22,"earth"]];
+ // element of month considering cutoff day
+ const cur=z[m-1];const prev=z[(m+10)%12];
+ return d>=cur[1]?cur[2]:prev[2];}
+const ELEM2FAM={fire:"red_yellow",earth:"earth",air:"blue",water:"green"};
+function nameOf(c,lang){return lang==="ko"?c.ko:c.en;}
+function subOf(c,lang){return lang==="ko"?(c.koSub||""):(c.enSub||"");}
+function byCodePrefix(code){return COLORS.find(c=>c.code===code);}
+
+/* ============ LUNAR (KASI, 1925–2050) ============ */
+const LUNAR={Y0:1925,E0:[1925,0,24],LI:[38317,1748,3497,23954,3730,52518,1319,2647,45750,2778,1748,28329,1865,63123,2707,1323,51803,2413,2922,39764,2980,2889,23187,2709,62763,1325,2733,46442,3506,3492,32073,3402,72341,2710,1366,51893,2773,1746,36517,3749,3658,27798,2715,62806,1386,2905,46930,1874,1829,38475,2635,70315,685,1387,52073,3497,3474,39717,3365,88653,2646,694,54701,1748,3497,48530,3730,3366,27222,2647,70326,2906,1748,44745,1865,1683,38183,1323,2651,21850,874,64341,2980,2889,47763,2709,1325,27229,2733,79274,1490,3493,48458,3402,2709,38189,1366,2741,21930,1746,52901,3749,3658,44182,3227,1370,27349,2921,96082,1874,2853,54859,2635,1195,42331,1389,2921,23378,3474,64805,3365,2637,46253,694,1461,26025]};
+function daysFromEpoch(y,m,d){const e=Date.UTC(LUNAR.E0[0],LUNAR.E0[1],LUNAR.E0[2]);const t=Date.UTC(y,m-1,d);return Math.round((t-e)/86400000);}
+// convert a SOLAR date to lunar {y,m,d,leap}; falls back to input if out of range
+function solarToLunar(y,m,d){
+ let delta=daysFromEpoch(y,m,d);
+ if(delta<0||y>LUNAR.Y0+LUNAR.LI.length-1)return{y:y,m:m,d:d,leap:false};
+ let ly=LUNAR.Y0;
+ while(true){const v=LUNAR.LI[ly-LUNAR.Y0];const leap=v>>13;const nm=12+(leap?1:0);
+  let ytot=0;for(let k=0;k<nm;k++)ytot+=((v>>k)&1)?30:29;
+  if(delta<ytot)break;delta-=ytot;ly++;
+  if(ly-LUNAR.Y0>=LUNAR.LI.length)return{y:y,m:m,d:d,leap:false};}
+ const v=LUNAR.LI[ly-LUNAR.Y0];const leap=v>>13;const nm=12+(leap?1:0);
+ for(let k=0;k<nm;k++){const ln=((v>>k)&1)?30:29;
+  if(delta<ln){let mm,isleap=false;
+   if(!leap)mm=k+1;else if(k<leap)mm=k+1;else if(k===leap){mm=leap;isleap=true;}else mm=k;
+   return{y:ly,m:mm,d:delta+1,leap:isleap};}
+  delta-=ln;}
+ return{y:y,m:m,d:d,leap:false};}
+// effective lunar date for analysis (명리학 음력 기준)
+function effLunar(){const[y,m,d]=state.birth.split("-").map(Number);
+ return state.cal==="lunar"?{y,m,d,leap:false}:solarToLunar(y,m,d);}
+const SEASON2FAM={1:"green",2:"green",3:"green",4:"red_yellow",5:"red_yellow",6:"red_yellow",7:"earth",8:"earth",9:"earth",10:"blue",11:"blue",12:"blue"};
+// lunar -> solar (역변환): 입력이 음력일 때 정확한 일간 계산에 필요
+function lunarToSolar(ly,lm,ld,leap){
+ if(ly<LUNAR.Y0||ly>LUNAR.Y0+LUNAR.LI.length-1)return{y:ly,m:lm,d:ld};
+ let off=0;
+ for(let y=LUNAR.Y0;y<ly;y++){const v=LUNAR.LI[y-LUNAR.Y0];const lp=v>>13;const nm=12+(lp?1:0);for(let k=0;k<nm;k++)off+=((v>>k)&1)?30:29;}
+ const v=LUNAR.LI[ly-LUNAR.Y0];const lp=v>>13;const nm=12+(lp?1:0);
+ for(let k=0;k<nm;k++){let mm,isl=false;
+  if(!lp)mm=k+1;else if(k<lp)mm=k+1;else if(k===lp){mm=lp;isl=true;}else mm=k;
+  if(mm===lm&&isl===!!leap){off+=ld-1;break;}
+  off+=((v>>k)&1)?30:29;}
+ const e=Date.UTC(LUNAR.E0[0],LUNAR.E0[1],LUNAR.E0[2]);const dt=new Date(e+off*86400000);
+ return{y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};}
+// 진짜 양력 생년월일 (일간 계산용)
+function solarBirth(){const[y,m,d]=state.birth.split("-").map(Number);
+ return state.cal==="lunar"?lunarToSolar(y,m,d,false):{y,m,d};}
+// 일간(日干) 0~9: 갑을병정무기경신임계 — 검증: 4000일 0불일치
+const STEMS_KR=["갑","을","병","정","무","기","경","신","임","계"];
+function dayStemIndex(){const s=solarBirth();
+ let dn=Math.floor(Date.UTC(s.y,s.m-1,s.d)/86400000);
+ if(state.hour!==""&&state.hour!=null&&(+state.hour)>=23)dn+=1; // 자시(23시~) 익일로
+ return((dn+7)%10+10)%10;}
+const STEM_ELEM=["wood","wood","fire","fire","earth","earth","metal","metal","water","water"];
+// 계절(조후): 양력 월 기준 한열
+function seasonHeat(m){return[5,6,7].includes(m)?"hot":[11,12,1].includes(m)?"cold":"mild";}
+// ===== 천간 10유형 (일간) =====
+const ELEM_COLOR={
+ wood:{ko:"목(木) · 그린",en:"Wood · Green",ja:"木 · グリーン",zh:"木 · 绿",zhTW:"木 · 綠",fr:"Bois · Vert"},
+ fire:{ko:"화(火) · 레드 & 골드",en:"Fire · Red & Gold",ja:"火 · レッド & ゴールド",zh:"火 · 红与金",zhTW:"火 · 紅與金",fr:"Feu · Rouge & Or"},
+ earth:{ko:"토(土) · 옐로 & 오커",en:"Earth · Yellow & Ochre",ja:"土 · イエロー & オーカー",zh:"土 · 黄与赭",zhTW:"土 · 黃與赭",fr:"Terre · Jaune & Ocre"},
+ metal:{ko:"금(金) · 화이트 & 실버",en:"Metal · White & Silver",ja:"金 · ホワイト & シルバー",zh:"金 · 白与银",zhTW:"金 · 白與銀",fr:"Métal · Blanc & Argent"},
+ water:{ko:"수(水) · 딥블루 & 네이비",en:"Water · Deep Blue & Navy",ja:"水 · ディープブルー & ネイビー",zh:"水 · 深蓝与藏蓝",zhTW:"水 · 深藍與藏藍",fr:"Eau · Bleu profond & Marine"}};
+const JEJULBL={ko:"제주",en:"In Jeju",ja:"済州",zh:"济州",zhTW:"濟州",fr:"À Jeju"};
+const TENGAN=[
+ {dna:"GG35",ko:{name:"갑목 (甲木)",arche:"고목 · 솟구치는 기운",pers:"리더십과 명예욕, 곧은 신념과 추진력. 굽히기보다 부러지는 강직함이 당신의 바탕입니다.",jeju:"곶자왈의 수백 년 거목, 곧게 뻗은 삼나무 숲"},
+  en:{name:"Gap-mok (甲木)",arche:"Ancient Tree · Rising Force",pers:"Leadership and a drive for honor, upright conviction and momentum — you'd rather break than bend.",jeju:"The centuries-old giants of Gotjawal, the straight cedar forests"},
+  ja:{name:"甲木（きのえ）",arche:"大木 · そびえ立つ気",pers:"リーダーシップと名誉欲、まっすぐな信念と推進力。曲がるより折れる剛直さがあなたの土台です。",jeju:"ゴッチャワルの数百年の巨木、まっすぐ伸びる杉林"}},
+ {dna:"GY55",ko:{name:"을목 (乙木)",arche:"화초 · 유연한 넝쿨",pers:"뛰어난 적응력과 생명력, 현실 감각과 외유내강. 환경에 맞춰 유연하게 대처합니다.",jeju:"돌담 사이 핀 야생화, 봄을 알리는 유채꽃과 청보리밭"},
+  en:{name:"Eul-mok (乙木)",arche:"Flower & Vine · Supple Growth",pers:"Remarkable adaptability and vitality, practical sense — gentle outside yet firm within.",jeju:"Wildflowers between stone walls, spring canola and green-barley fields"},
+  ja:{name:"乙木（きのと）",arche:"草花 · しなやかな蔓",pers:"優れた適応力と生命力、現実感覚と外柔内剛。環境に合わせて柔軟に対応します。",jeju:"石垣の間に咲く野の花、春を告げる菜の花と青麦畑"}},
+ {dna:"RR59",ko:{name:"병화 (丙火)",arche:"태양 · 공평한 빛",pers:"외향적 표현력과 확산하는 에너지, 솔직 담백함. 숨김없이 자신을 드러내는 기질입니다.",jeju:"성산일출봉 위로 떠오르는 강렬한 태양, 한여름 가파도의 햇살"},
+  en:{name:"Byeong-hwa (丙火)",arche:"Sun · Impartial Light",pers:"Outgoing expressiveness and radiating energy, frank and open — you reveal yourself without hiding.",jeju:"The fierce sunrise over Seongsan Ilchulbong, midsummer light on Gapado"},
+  ja:{name:"丙火（ひのえ）",arche:"太陽 · 分け隔てない光",pers:"外向的な表現力と広がるエネルギー、率直さ。隠さず自分を見せる気質です。",jeju:"城山日出峰にのぼる力強い朝日、真夏の加波島の陽ざし"}},
+ {dna:"YR59",ko:{name:"정화 (丁火)",arche:"등불 · 정교한 열기",pers:"내면의 열정과 헌신, 정교함과 분석력. 겉은 고요하나 안은 예리하고 따뜻합니다.",jeju:"밤바다를 밝히는 갈치배 집어등, 고요한 사찰의 촛불"},
+  en:{name:"Jeong-hwa (丁火)",arche:"Lamplight · Refined Heat",pers:"Inner passion and devotion, precision and analysis — quiet outside, sharp and warm within.",jeju:"The squid-boat lamps on the night sea, a candle in a still temple"},
+  ja:{name:"丁火（ひのと）",arche:"灯火 · 精緻な熱",pers:"内なる情熱と献身、緻密さと分析力。表は静かでも内は鋭く温かい。",jeju:"夜の海を照らす太刀魚船の集魚灯、静かな寺院のろうそく"}},
+ {dna:"ER34",ko:{name:"무토 (戊土)",arche:"높은 산 · 광활한 대지",pers:"묵직한 수용성과 뚜렷한 주관, 감정을 쉽게 드러내지 않는 무게감이 있습니다.",jeju:"제주의 중심을 잡는 거대한 한라산, 끝없이 펼쳐진 중산간"},
+  en:{name:"Mu-to (戊土)",arche:"High Mountain · Vast Earth",pers:"Solid receptiveness and clear conviction — a weight that doesn't show emotion easily.",jeju:"Hallasan holding the island's center, the endless mid-mountain plateau"},
+  ja:{name:"戊土（つちのえ）",arche:"高い山 · 広大な大地",pers:"どっしりとした受容性と明確な主観、感情を簡単には見せない重み。",jeju:"済州の中心を支える漢拏山、果てなく広がる中山間"}},
+ {dna:"ER44",ko:{name:"기토 (己土)",arche:"전원 · 비옥한 흙",pers:"넉넉한 포용력과 어머니 같은 따뜻함, 순발력과 디테일한 케어가 강점입니다.",jeju:"밭담 안의 부드러운 검은 흙, 생명을 키워내는 터전"},
+  en:{name:"Gi-to (己土)",arche:"Field · Fertile Soil",pers:"Generous embrace and warmth, quick wit and attentive care.",jeju:"The soft black soil within field walls, ground that raises life"},
+  ja:{name:"己土（つちのと）",arche:"田園 · 肥沃な土",pers:"ゆたかな包容力と母のような温かさ、機転ときめ細やかなケア。",jeju:"畑石垣の中のやわらかな黒い土、命を育む大地"}},
+ {dna:"NT51",ko:{name:"경금 (庚金)",arche:"무쇠 · 단단한 바위",pers:"원칙주의와 강직함, 결단력과 책임감, 거시적 시스템을 세우는 본능이 있습니다.",jeju:"파도에도 변치 않는 주상절리, 용머리해안의 거대한 기암괴석"},
+  en:{name:"Gyeong-geum (庚金)",arche:"Iron · Solid Rock",pers:"Principle and integrity, decisiveness and responsibility, an instinct to build systems.",jeju:"The columnar joints unmoved by waves, the crags of Yongmeori Coast"},
+  ja:{name:"庚金（かのえ）",arche:"鉄 · 硬い岩",pers:"原則主義と剛直さ、決断力と責任感、大きな仕組みを築く本能。",jeju:"波に削られても変わらない柱状節理、龍頭海岸の巨大な奇岩"}},
+ {dna:"NT90",ko:{name:"신금 (辛金)",arche:"보석 · 완성된 칼",pers:"섬세함과 예리한 통찰, 완벽주의와 미적 감각. 흠 나는 것을 견디지 못합니다.",jeju:"햇빛에 반짝이는 협재 백사장, 정교하게 세공된 보석"},
+  en:{name:"Sin-geum (辛金)",arche:"Jewel · Finished Blade",pers:"Delicacy and keen insight, perfectionism and an aesthetic eye.",jeju:"The white sands of Hyeopjae glinting in the sun, a finely cut gem"},
+  ja:{name:"辛金（かのと）",arche:"宝石 · 磨かれた刃",pers:"繊細さと鋭い洞察、完璧主義と美的感覚。傷つくことを嫌います。",jeju:"陽に輝く挾才の白い砂浜、精緻に磨かれた宝石"}},
+ {dna:"BB25",ko:{name:"임수 (壬水)",arche:"바다 · 거대한 흐름",pers:"넓은 포용력과 유연성, 속을 알 수 없는 깊이와 거침없는 사고의 스케일을 지닙니다.",jeju:"끝없이 펼쳐진 제주의 푸른 바다, 모든 것을 품는 파도"},
+  en:{name:"Im-su (壬水)",arche:"Sea · Great Current",pers:"Wide embrace and flexibility, an unfathomable depth and scale of thought.",jeju:"Jeju's endless blue ocean, waves that hold everything"},
+  ja:{name:"壬水（みずのえ）",arche:"海 · 大いなる流れ",pers:"広い包容力としなやかさ、底知れぬ深さと大胆な思考のスケール。",jeju:"果てなく広がる済州の青い海、すべてを包む波"}},
+ {dna:"BG23",ko:{name:"계수 (癸水)",arche:"빗물 · 맑은 샘물",pers:"지혜와 직관, 감수성과 침투력. 상대의 마음에 조용히 스며드는 에너지입니다.",jeju:"한라산 백록담에 고인 물, 바위 틈에서 솟는 맑은 용천수"},
+  en:{name:"Gye-su (癸水)",arche:"Rain · Clear Spring",pers:"Wisdom and intuition, sensitivity and the power to permeate — energy that quietly seeps in.",jeju:"Water pooled in Baengnokdam, clear spring water rising from the rocks"},
+  ja:{name:"癸水（みずのと）",arche:"雨 · 澄んだ湧き水",pers:"知恵と直感、感受性と浸透力。相手の心に静かにしみ込むエネルギー。",jeju:"漢拏山の白鹿潭にたまる水、岩の間から湧く澄んだ湧水"}}];
+function typeOf(){return TENGAN[state.stem][state.lang]||TENGAN[state.stem].en;}
+function elemColor(){return ELEM_COLOR[state.element][state.lang]||ELEM_COLOR[state.element].en;}
+
+/* ============ STATE ============ */
+let state={lang:"ko",nick:"",birth:"",by:"",bm:"",bd:"",hour:"",cal:"solar",picks:[],dna:null,today:[],hidden:[],spots:[]};
+const $=id=>document.getElementById(id);
+function show(scr){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(scr).classList.add("on");window.scrollTo({top:0,behavior:"smooth"});}
+let current="s-start";
+
+/* ============ RENDER STATIC ============ */
+function applyI18n(){const t=T[state.lang];
+ document.querySelectorAll("[data-i]").forEach(el=>{const k=el.getAttribute("data-i");if(t[k]!==undefined)el.innerHTML=t[k];});
+ document.querySelectorAll("[data-iph]").forEach(el=>{el.placeholder=t[el.getAttribute("data-iph")];});
+ document.documentElement.lang=state.lang;buildDob();}
+function buildDob(){const t=T[state.lang];const cjk=["ko","ja","zh","zhTW"].includes(state.lang);
+ const by=$("by"),bm=$("bm"),bd=$("bd");if(!by)return;
+ const sel=(v,cur)=>v==cur?" selected":"";
+ let yh=`<option value=""${state.by?"":" selected"} disabled>${t.yL}</option>`;
+ for(let y=2025;y>=1925;y--)yh+=`<option value="${y}"${sel(y,state.by)}>${cjk?y+t.yL:y}</option>`;
+ by.innerHTML=yh;
+ let mh=`<option value=""${state.bm?"":" selected"} disabled>${t.mL}</option>`;
+ for(let m=1;m<=12;m++)mh+=`<option value="${m}"${sel(m,state.bm)}>${cjk?m+t.mL:m}</option>`;
+ bm.innerHTML=mh;
+ let dh=`<option value=""${state.bd?"":" selected"} disabled>${t.dL}</option>`;
+ for(let d=1;d<=31;d++)dh+=`<option value="${d}"${sel(d,state.bd)}>${cjk?d+t.dL:d}</option>`;
+ bd.innerHTML=dh;
+ const bh=$("bh");if(bh){let hh=`<option value=""${state.hour===""?" selected":""}>${t.hourUnknown}</option>`;
+  for(let H=0;H<24;H++)hh+=`<option value="${H}"${state.hour===String(H)?" selected":""}>${String(H).padStart(2,"0")}:00</option>`;
+  bh.innerHTML=hh;}}
+function buildLangbar(){const bar=$("langbar");bar.innerHTML="";LANGS.forEach(([code,label])=>{
+  const b=document.createElement("button");b.textContent=label;if(code===state.lang)b.classList.add("active");
+  b.onclick=()=>{state.lang=code;applyI18n();buildLangbar();if(current!=="s-start")rerender();};bar.appendChild(b);});}
+
+/* ============ COLOR GRID ============ */
+function buildGrid(){const g=$("grid");g.innerHTML="";COLORS.forEach(c=>{
+  const d=document.createElement("div");d.className="sw";d.style.background=c.hex;d.style.color=txtColor(c.hex);
+  const sel=state.picks.includes(c.code);if(sel)d.classList.add("sel");
+  d.innerHTML=`<div class="check">${state.picks.indexOf(c.code)+1}</div><div class="nm">${nameOf(c,state.lang)}</div><div class="sub">${subOf(c,state.lang)}</div><div class="cd">${c.code}</div>`;
+  d.onclick=()=>toggle(c.code);g.appendChild(d);});
+ $("cnt").textContent=state.picks.length;$("analyze").disabled=state.picks.length!==5;}
+function toggle(code){const i=state.picks.indexOf(code);
+ if(i>=0)state.picks.splice(i,1);else{if(state.picks.length>=5)return;state.picks.push(code);}buildGrid();}
+
+/* ============ DNA ============ */
+function computeDNA(){state.stem=dayStemIndex();state.element=STEM_ELEM[state.stem];
+ state.dna=COLORS.find(c=>c.code===TENGAN[state.stem].dna);
+ state.heat=seasonHeat(solarBirth().m);}
+function dnaBoxHTML(){const ty=typeOf();const c=state.dna;const jl=JEJULBL[state.lang]||JEJULBL.en;
+ return `<div class="chip" style="background:${c.hex}"></div><div class="meta">
+  <div style="font-size:12px;color:var(--soft)">${T[state.lang].dnaLead(state.nick)} · ${elemColor()}</div>
+  <h4>${ty.name} <span style="font-size:12.5px;font-weight:600;color:var(--soft)">${ty.arche}</span></h4>
+  <p>${ty.pers}</p>
+  <p class="jejumatch"><b>${jl}</b> ${ty.jeju}</p></div>`;}
+
+/* ============ ANALYSIS ============ */
+function circDist(a,b){let d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function analyze(){
+ const items=state.picks.map(code=>{const c=COLORS.find(x=>x.code===code);return{c,a:attrs(c)};});
+ // feature: 명도·채도(톤) 우선, 색상 보조 가중. 2-군집화로 결이 비슷한 색끼리 묶음.
+ const HW=0.25;
+ const feat=it=>[it.a.Vn,it.a.Sn,Math.cos(it.a.H*Math.PI/180)*HW,Math.sin(it.a.H*Math.PI/180)*HW];
+ const F=items.map(feat);
+ const d2=(p,q)=>p.reduce((s,_,i)=>s+(p[i]-q[i])**2,0);
+ const meanF=ix=>{const m=[0,0,0,0];ix.forEach(i=>F[i].forEach((v,k)=>m[k]+=v));return m.map(v=>v/ix.length);};
+ // init centroids = farthest pair
+ let ai=0,bi=1,bestD=-1;
+ for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const dd=d2(F[i],F[j]);if(dd>bestD){bestD=dd;ai=i;bi=j;}}
+ let cent=[F[ai].slice(),F[bi].slice()],assign=F.map(()=>0);
+ for(let iter=0;iter<14;iter++){let changed=false;
+  F.forEach((f,i)=>{const g=d2(f,cent[1])<d2(f,cent[0])?1:0;if(g!==assign[i]){assign[i]=g;changed=true;}});
+  for(let g=0;g<2;g++){const ix=assign.map((a,i)=>a===g?i:-1).filter(i=>i>=0);if(ix.length)cent[g]=meanF(ix);}
+  if(!changed&&iter>0)break;}
+ let i0=assign.map((a,i)=>a===0?i:-1).filter(i=>i>=0);
+ let i1=assign.map((a,i)=>a===1?i:-1).filter(i=>i>=0);
+ if(!i0.length||!i1.length){ // all identical → single farthest as contrast
+  const c=meanF(items.map((_,i)=>i));
+  const far=items.map((_,i)=>({i,d:d2(F[i],c)})).sort((p,q)=>q.d-p.d)[0].i;
+  i1=[far];i0=items.map((_,i)=>i).filter(i=>i!==far);}
+ const mainIx = i0.length>=i1.length?i0:i1;
+ const contIx = i0.length>=i1.length?i1:i0;
+ state.today = mainIx.map(i=>items[i]);
+ state.hidden = contIx.map(i=>items[i]);
+ // mode: 두 군집이 톤에서 더 갈렸는지 색상에서 더 갈렸는지 (설명문용)
+ const hmean=ix=>{let x=0,y=0;ix.forEach(i=>{const r=items[i].a.H*Math.PI/180;x+=Math.cos(r);y+=Math.sin(r);});return(Math.atan2(y,x)*180/Math.PI+360)%360;};
+ const tmean=ix=>{let v=0,s=0;ix.forEach(i=>{v+=items[i].a.Vn;s+=items[i].a.Sn;});return[v/ix.length,s/ix.length];};
+ const tM=tmean(mainIx),tC=tmean(contIx);
+ const toneDiff=(Math.abs(tM[0]-tC[0])+Math.abs(tM[1]-tC[1]))/2;
+ const hueDiff=circDist(hmean(mainIx),hmean(contIx))/180;
+ state.mode = toneDiff>=hueDiff?"tone":"hue";
+ // dominant family among MAIN group
+ const cnt={},order=[];
+ state.today.forEach(it=>{cnt[it.c.family]=(cnt[it.c.family]||0)+1;if(!order.includes(it.c.family))order.push(it.c.family);});
+ let dom=order[0],best=0;order.forEach(f=>{if(cnt[f]>best){best=cnt[f];dom=f;}});
+ state.domFam=dom;
+ // 일치형/보완형: 타고난 오행 ↔ 오늘 주조 계열
+ const E2F={wood:"green",fire:"red_yellow",earth:"earth",metal:"earth",water:"blue"};
+ state.match = E2F[state.element]===dom;
+ recommendSpots();
+}
+function recommendSpots(){
+ const rng=mulberry32(hashStr(state.nick+state.birth+state.picks.join("")));
+ const pickedCodes=new Set([...state.picks,state.dna.code]);
+ const hiddenFam=state.hidden.length?state.hidden[0].c.family:state.domFam;
+ const slots=[state.domFam,state.domFam,state.dna.family,hiddenFam];
+ // 조후: 여름생→수(blue) 냉각, 겨울생→화(red_yellow) 온기 한 곳 추가
+ if(state.heat==="hot")slots[3]="blue";else if(state.heat==="cold")slots[3]="red_yellow";
+ const used=new Set();const chosen=[];
+ function choose(fam){
+  let pool=SPOTS.filter(s=>s.f===fam&&!used.has(s.n));
+  if(!pool.length)pool=SPOTS.filter(s=>!used.has(s.n));
+  const pref=pool.filter(s=>pickedCodes.has(s.code));
+  const arr=pref.length?pref:pool;
+  const pick=arr[Math.floor(rng()*arr.length)];
+  used.add(pick.n);return pick;}
+ slots.forEach(f=>chosen.push(choose(f)));
+ state.spots=chosen;
+}
+
+/* ============ PALETTE MESSAGE ============ */
+const PAL={
+ ko:{title:"색들이 전하는 메시지",
+  core:{red_yellow:"활력과 열정",green:"회복과 성장",blue:"맑은 성찰",earth:"깊은 안정"},
+  temp:{warm:"따뜻한",cool:"서늘하고 맑은",mixed:"따뜻함과 서늘함이 어우러진"},
+  energy:{bright:"선명하게 살아 있습니다",deep:"깊고 차분하게 가라앉아 있습니다",soft:"부드럽고 잔잔하게 흐릅니다",balanced:"안정적으로 균형을 이룹니다"},
+  s1:(tp,en,dc)=>`오늘 고른 다섯 색은 ${tp} 인상 속에서 ${en}. 그 중심에는 ${dc}을 향한 마음이 자리합니다.`,
+  s2:{sh:dc=>`타고난 ${dc}의 기질과 오늘의 마음이 같은 방향을 가리키면서도 대비되는 결을 함께 품고 있어, 한쪽으로 치우치지 않는 균형이 느껴집니다.`,
+   sn:dc=>`타고난 ${dc}의 기질과 오늘의 선택이 또렷이 한 방향으로 모여, 지금은 본래의 자신과 결이 잘 맞아떨어지는 시기로 보입니다.`,
+   dh:dc=>`타고난 ${dc}의 기질과는 다른 쪽을 향하면서도 대비되는 결을 함께 지니고 있어, 평소와 다른 면을 살피며 균형을 찾아가는 시기로 읽힙니다.`,
+   dn:dc=>`타고난 ${dc}의 기질과는 다른 한 방향으로 마음이 모여, 지금은 익숙함에서 한 걸음 나와 새로운 결을 탐색하고 있는 듯합니다.`}},
+ en:{title:"What your colors say",
+  core:{red_yellow:"vitality and passion",green:"recovery and growth",blue:"clear reflection",earth:"deep steadiness"},
+  temp:{warm:"warm",cool:"cool and clear",mixed:"a blend of warm and cool"},
+  energy:{bright:"feel vivid and alive",deep:"settle deep and calm",soft:"flow soft and quiet",balanced:"hold a steady balance"},
+  s1:(tp,en,dc)=>`The five colors you chose ${en}, in ${tp} light. At their heart runs a quiet pull toward ${dc}.`,
+  s2:{sh:dc=>`This echoes your innate sense of ${dc}, yet you also hold its contrast — a balance that leans to no single side.`,
+   sn:dc=>`This aligns with your innate sense of ${dc}, suggesting a moment when you feel close to your truer self.`,
+   dh:dc=>`This differs from your innate sense of ${dc}, yet carries its contrast too — perhaps a time of exploring another side and finding balance.`,
+   dn:dc=>`This leans away from your innate sense of ${dc}, as if you’re stepping beyond the familiar toward something new.`}},
+ zh:{title:"色彩想对你说",
+  core:{red_yellow:"活力与热情",green:"恢复与成长",blue:"清明的省思",earth:"深沉的安定"},
+  temp:{warm:"温暖的",cool:"清冷的",mixed:"冷暖交织的"},
+  energy:{bright:"鲜明而充满生气",deep:"沉静而深远",soft:"柔和而平静",balanced:"安稳而均衡"},
+  s1:(tp,en,dc)=>`你今天挑选的五种颜色，在${tp}氛围中${en}。其核心，流动着对${dc}的向往。`,
+  s2:{sh:dc=>`这与你与生俱来的${dc}相呼应，却也并存着对比的一面——一种不偏向任何一方的平衡。`,
+   sn:dc=>`这与你与生俱来的${dc}相一致，此刻的你，似乎正贴近更真实的自己。`,
+   dh:dc=>`这与你与生俱来的${dc}有所不同，却也兼具对比的一面——也许正是探索另一面、寻找平衡的时候。`,
+   dn:dc=>`这偏离了你与生俱来的${dc}，仿佛你正走出熟悉，迈向新的可能。`}},
+ zhTW:{title:"色彩想對你說",
+  core:{red_yellow:"活力與熱情",green:"恢復與成長",blue:"清明的省思",earth:"深沉的安定"},
+  temp:{warm:"溫暖的",cool:"清冷的",mixed:"冷暖交織的"},
+  energy:{bright:"鮮明而充滿生氣",deep:"沉靜而深遠",soft:"柔和而平靜",balanced:"安穩而均衡"},
+  s1:(tp,en,dc)=>`你今天挑選的五種顏色，在${tp}氛圍中${en}。其核心，流動著對${dc}的嚮往。`,
+  s2:{sh:dc=>`這與你與生俱來的${dc}相呼應，卻也並存著對比的一面——一種不偏向任何一方的平衡。`,
+   sn:dc=>`這與你與生俱來的${dc}相一致，此刻的你，似乎正貼近更真實的自己。`,
+   dh:dc=>`這與你與生俱來的${dc}有所不同，卻也兼具對比的一面——也許正是探索另一面、尋找平衡的時候。`,
+   dn:dc=>`這偏離了你與生俱來的${dc}，彷彿你正走出熟悉，邁向新的可能。`}},
+ fr:{title:"Ce que disent vos couleurs",
+  core:{red_yellow:"la vitalité et la passion",green:"le renouveau et la croissance",blue:"la clarté et la réflexion",earth:"la profondeur et la stabilité"},
+  temp:{warm:"chaleureuse",cool:"fraîche et claire",mixed:"à la fois chaude et fraîche"},
+  energy:{bright:"paraissent vives et pleines de vie",deep:"se posent, profondes et calmes",soft:"s’écoulent, douces et paisibles",balanced:"gardent un équilibre stable"},
+  s1:(tp,en,dc)=>`Les cinq couleurs choisies aujourd’hui ${en}, dans une lumière ${tp}. En leur cœur circule un élan vers ${dc}.`,
+  s2:{sh:dc=>`Cela fait écho à votre tempérament inné, porté vers ${dc}, tout en gardant son contraste — un équilibre qui ne penche d’aucun côté.`,
+   sn:dc=>`Cela s’accorde à votre tempérament inné, porté vers ${dc} : un moment où vous semblez proche de votre vrai vous.`,
+   dh:dc=>`Cela diffère de votre tempérament inné, porté vers ${dc}, mais en porte aussi le contraste — peut-être un temps pour explorer une autre facette et trouver l’équilibre.`,
+   dn:dc=>`Cela s’éloigne de votre tempérament inné, porté vers ${dc}, comme si vous quittiez le familier vers quelque chose de neuf.`}},
+ ja:{title:"色が伝えるメッセージ",
+  core:{red_yellow:"活力と情熱",green:"回復と成長",blue:"澄んだ洞察",earth:"深い安定"},
+  temp:{warm:"温かな",cool:"涼やかで澄んだ",mixed:"暖と涼が混じり合う"},
+  energy:{bright:"鮮やかに息づいています",deep:"深く静かに沈んでいます",soft:"やわらかく穏やかに流れています",balanced:"安定した均衡を保っています"},
+  s1:(tp,en,dc)=>`今日選んだ5色は、${tp}印象の中で${en}。その中心には${dc}へ向かう心が宿っています。`,
+  s2:{sh:dc=>`生まれ持った${dc}の気質と今日の心が同じ方向を指しながらも、対比する色も併せ持ち、どちらにも偏らない均衡が感じられます。`,
+   sn:dc=>`生まれ持った${dc}の気質と今日の選択がはっきりと一つの方向に集まり、いまは本来の自分と重なりやすい時期のようです。`,
+   dh:dc=>`生まれ持った${dc}の気質とは違う方へ向かいながらも対比する色を併せ持ち、いつもと違う一面を探りながら均衡を求める時期と読めます。`,
+   dn:dc=>`生まれ持った${dc}の気質とは違う一つの方向へ心が集まり、いまは慣れから一歩出て新しい色を探しているようです。`}}
+};
+function paletteParams(){
+ const its=state.picks.map(c=>attrs(COLORS.find(x=>x.code===c)));
+ let warm=0,cool=0,sv=0,ss=0;
+ its.forEach(a=>{if(a.temp==="warm")warm++;else if(a.temp==="cool")cool++;sv+=a.Vn;ss+=a.Sn;});
+ const aV=sv/its.length,aS=ss/its.length;
+ const temp=warm>cool?"warm":cool>warm?"cool":"mixed";
+ let energy;if(aV<=0.4)energy="deep";else if(aV>=0.55&&aS>=0.5)energy="bright";else if(aS<=0.32)energy="soft";else energy="balanced";
+ return{temp,energy,domFam:state.domFam,dnaFam:state.dna.family,same:state.domFam===state.dna.family,hidden:state.hidden.length>0};}
+function paletteMessage(){const p=paletteParams();const P=PAL[state.lang]||PAL.en;
+ const s1=P.s1(P.temp[p.temp],P.energy[p.energy],P.core[p.domFam]);
+ const key=(p.same?"s":"d")+(p.hidden?"h":"n");
+ const s2=P.s2[key](P.core[p.dnaFam]);
+ return `<span class="pt">${P.title}</span><span class="pm">${s1} ${s2}</span>`;}
+
+/* ============ EMOTION IMAGE (색상 계열 × 톤) + TONE MAP ============ */
+function hueFam(a){const hl=a.hl;
+ if(hl==="NT"||a.Sn<=0.12)return"neutral";
+ if(hl==="ER")return"earth";
+ return {RR:"red",YR:"orange",YY:"yellow",GY:"ygreen",GG:"green",BG:"teal",BB:"blue",PB:"vblue",PP:"violet",RP:"magenta"}[hl]||"neutral";}
+function toneLevel(a){const V=a.Vn;return V<=0.34?"deep":V>=0.62?"light":"mid";}
+const EMO={
+ ko:{red:{light:"설레는 화사함",mid:"선명한 열정",deep:"묵직한 정열"},orange:{light:"발랄한 생기",mid:"따뜻한 활기",deep:"농익은 온기"},yellow:{light:"포근한 햇살",mid:"환한 생기",deep:"무르익은 풍요"},ygreen:{light:"싱그러운 설렘",mid:"상큼한 생동",deep:"차분한 풋풋함"},green:{light:"산뜻한 회복",mid:"균형의 안정",deep:"깊은 사려"},teal:{light:"청량한 맑음",mid:"잔잔한 평온",deep:"고요한 사색"},blue:{light:"시원한 청명",mid:"이성적 신뢰",deep:"깊은 침잠"},vblue:{light:"몽환적 여유",mid:"신비로운 차분함",deep:"고요한 깊이"},violet:{light:"우아한 설렘",mid:"고혹적 품격",deep:"진중한 신비"},magenta:{light:"화사한 매혹",mid:"고혹적 정열",deep:"농밀한 기품"},earth:{light:"포근한 대지",mid:"단단한 안정",deep:"묵직한 뿌리"},neutral:{light:"순수한 여백",mid:"절제된 세련",deep:"단단한 무게"}},
+ en:{red:{light:"Tender glow",mid:"Vivid passion",deep:"Smoldering ardor"},orange:{light:"Playful spark",mid:"Warm vigor",deep:"Mellow warmth"},yellow:{light:"Cozy sunlight",mid:"Bright vitality",deep:"Ripe abundance"},ygreen:{light:"Fresh flutter",mid:"Crisp liveliness",deep:"Calm greenness"},green:{light:"Clean renewal",mid:"Balanced calm",deep:"Deep contemplation"},teal:{light:"Clear coolness",mid:"Quiet serenity",deep:"Still reflection"},blue:{light:"Crisp clarity",mid:"Rational trust",deep:"Deep stillness"},vblue:{light:"Dreamy ease",mid:"Mysterious calm",deep:"Quiet depth"},violet:{light:"Graceful flutter",mid:"Alluring grace",deep:"Solemn mystery"},magenta:{light:"Bright charm",mid:"Alluring passion",deep:"Rich nobility"},earth:{light:"Warm earth",mid:"Solid stability",deep:"Deep roots"},neutral:{light:"Pure space",mid:"Refined restraint",deep:"Solid weight"}},
+ zh:{red:{light:"心动的明丽",mid:"鲜明的热情",deep:"沉郁的炽情"},orange:{light:"活泼的生气",mid:"温暖的活力",deep:"醇厚的暖意"},yellow:{light:"温煦的阳光",mid:"明亮的生机",deep:"丰熟的富足"},ygreen:{light:"清新的悸动",mid:"清爽的生动",deep:"沉静的青涩"},green:{light:"清爽的复元",mid:"均衡的安定",deep:"深沉的思虑"},teal:{light:"清澈的凉爽",mid:"宁静的平和",deep:"幽静的沉思"},blue:{light:"清冽的澄明",mid:"理性的信赖",deep:"深邃的沉潜"},vblue:{light:"梦幻的从容",mid:"神秘的沉静",deep:"幽深的深邃"},violet:{light:"优雅的悸动",mid:"蛊惑的品格",deep:"庄重的神秘"},magenta:{light:"明丽的魅惑",mid:"蛊惑的热情",deep:"浓郁的气韵"},earth:{light:"温暖的大地",mid:"坚实的安定",deep:"沉稳的根基"},neutral:{light:"纯净的留白",mid:"克制的精致",deep:"沉实的厚重"}},
+ zhTW:{red:{light:"心動的明麗",mid:"鮮明的熱情",deep:"沉鬱的熾情"},orange:{light:"活潑的生氣",mid:"溫暖的活力",deep:"醇厚的暖意"},yellow:{light:"溫煦的陽光",mid:"明亮的生機",deep:"豐熟的富足"},ygreen:{light:"清新的悸動",mid:"清爽的生動",deep:"沉靜的青澀"},green:{light:"清爽的復元",mid:"均衡的安定",deep:"深沉的思慮"},teal:{light:"清澈的涼爽",mid:"寧靜的平和",deep:"幽靜的沉思"},blue:{light:"清冽的澄明",mid:"理性的信賴",deep:"深邃的沉潛"},vblue:{light:"夢幻的從容",mid:"神秘的沉靜",deep:"幽深的深邃"},violet:{light:"優雅的悸動",mid:"蠱惑的品格",deep:"莊重的神秘"},magenta:{light:"明麗的魅惑",mid:"蠱惑的熱情",deep:"濃郁的氣韻"},earth:{light:"溫暖的大地",mid:"堅實的安定",deep:"沉穩的根基"},neutral:{light:"純淨的留白",mid:"克制的精緻",deep:"沉實的厚重"}},
+ fr:{red:{light:"éclat tendre",mid:"passion vive",deep:"ardeur profonde"},orange:{light:"étincelle vive",mid:"vigueur chaleureuse",deep:"chaleur mûrie"},yellow:{light:"lumière douce",mid:"vitalité claire",deep:"abondance mûre"},ygreen:{light:"frisson frais",mid:"vivacité acidulée",deep:"verdeur paisible"},green:{light:"renouveau frais",mid:"calme équilibré",deep:"réflexion profonde"},teal:{light:"fraîcheur claire",mid:"sérénité tranquille",deep:"contemplation silencieuse"},blue:{light:"clarté vive",mid:"confiance rationnelle",deep:"calme profond"},vblue:{light:"aisance onirique",mid:"calme mystérieux",deep:"profondeur tranquille"},violet:{light:"frisson gracieux",mid:"grâce envoûtante",deep:"mystère solennel"},magenta:{light:"charme éclatant",mid:"passion envoûtante",deep:"noblesse intense"},earth:{light:"terre douce",mid:"stabilité solide",deep:"racines profondes"},neutral:{light:"espace pur",mid:"sobriété raffinée",deep:"poids solide"}},
+ ja:{red:{light:"ときめく華やぎ",mid:"鮮明な情熱",deep:"重厚な情念"},orange:{light:"はつらつとした生気",mid:"温かな活気",deep:"熟した温もり"},yellow:{light:"やわらかな陽ざし",mid:"明るい生気",deep:"熟した豊かさ"},ygreen:{light:"みずみずしいときめき",mid:"爽やかな躍動",deep:"落ち着いた若葉"},green:{light:"すがすがしい回復",mid:"均衡のとれた安定",deep:"深い思慮"},teal:{light:"清涼な澄明",mid:"穏やかな平穏",deep:"静かな思索"},blue:{light:"爽快な清明",mid:"理性的な信頼",deep:"深い沈潜"},vblue:{light:"幻想的なゆとり",mid:"神秘的な静けさ",deep:"静かな深み"},violet:{light:"優雅なときめき",mid:"蠱惑的な品格",deep:"荘重な神秘"},magenta:{light:"華やかな魅惑",mid:"蠱惑的な情熱",deep:"濃密な気品"},earth:{light:"あたたかな大地",mid:"堅実な安定",deep:"重厚な根"},neutral:{light:"純粋な余白",mid:"抑制された洗練",deep:"堅い重み"}}};
+function emotionOf(a){const E=EMO[state.lang]||EMO.en;return (E[hueFam(a)]||E.neutral)[toneLevel(a)];}
+const HUE_ORDER=["RR","YR","YY","GY","GG","BG","BB","PB","PP","RP"];
+const HUE_REP={RR:"#ed2630",YR:"#f57f1f",YY:"#ffd11a",GY:"#9bc83c",GG:"#1ba84c",BG:"#1fae9e",BB:"#2a6cc0",PB:"#4a3f9e",PP:"#7b3f8c",RP:"#c52f6e"};
+function toneMapSVG(){const t=T[state.lang];const W=320,mL=42,mR=18,mT=16;
+ const pw=W-mL-mR,ph=190;const pb=mT+ph;const hiddenCodes=state.hidden.map(h=>h.c.code);
+ const items=state.picks.map(code=>{const c=COLORS.find(x=>x.code===code);return{c,a:attrs(c)};});
+ // --- tone plot (V·S) ---
+ let dots="";
+ items.forEach(it=>{const x=mL+it.a.Sn*pw;const y=mT+(1-it.a.Vn)*ph;
+  const con=hiddenCodes.includes(it.c.code);const r=con?11:8;
+  dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${it.c.hex}" stroke="${con?'#cdab63':'#ffffff'}" stroke-width="${con?3:2}"/>`;
+  if(con)dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+4}" fill="none" stroke="#cdab63" stroke-width="1.4" stroke-dasharray="3 3"/>`;});
+ const grid=[0.25,0.5,0.75].map(g=>`<line x1="${mL+g*pw}" y1="${mT}" x2="${mL+g*pw}" y2="${pb}" stroke="#ece6da"/><line x1="${mL}" y1="${mT+g*ph}" x2="${mL+pw}" y2="${mT+g*ph}" stroke="#ece6da"/>`).join("");
+ const legY=pb+22;
+ // --- hue scale ---
+ const hb=pb+74, hbH=14, segW=pw/10;          // hue bar top y
+ let bar="",ticks="";
+ HUE_ORDER.forEach((hl,i)=>{bar+=`<rect x="${(mL+i*segW).toFixed(1)}" y="${hb}" width="${segW.toFixed(2)}" height="${hbH}" fill="${HUE_REP[hl]}"/>`;
+  ticks+=`<text x="${(mL+(i+0.5)*segW).toFixed(1)}" y="${hb+hbH+11}" text-anchor="middle" font-size="6.5" fill="#9aa39c">${hl}</text>`;});
+ let hmark="",neutrals=[],famCount={};
+ items.forEach(it=>{const hl=it.a.hl;
+  if(!HUE_ORDER.includes(hl)||it.a.Sn<=0.08){neutrals.push(it);return;}
+  const idx=HUE_ORDER.indexOf(hl);const x=mL+(idx+0.5)*segW;
+  const k=(famCount[hl]=(famCount[hl]||0)+1);const yo=hb-9-(k-1)*9; // stack if same family
+  const con=hiddenCodes.includes(it.c.code);
+  hmark+=`<path d="M ${(x-5).toFixed(1)} ${(yo-9).toFixed(1)} L ${(x+5).toFixed(1)} ${(yo-9).toFixed(1)} L ${x.toFixed(1)} ${yo.toFixed(1)} Z" fill="${it.c.hex}" stroke="${con?'#cdab63':'#fff'}" stroke-width="${con?2:1.2}"/>`;});
+ let neutralRow="";
+ if(neutrals.length){const ny=hb+hbH+24;let chips="";
+  neutrals.forEach((it,i)=>{const con=hiddenCodes.includes(it.c.code);
+   chips+=`<circle cx="${mL+60+i*17}" cy="${ny-3}" r="6" fill="${it.c.hex}" stroke="${con?'#cdab63':'#c9c2b5'}" stroke-width="1.6"/>`;});
+  neutralRow=`<text x="${mL}" y="${ny}" font-size="9.5" fill="#6f7b72">${t.tmNeutral}</text>${chips}`;}
+ const H=hb+hbH+ (neutrals.length?34:18);
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:380px;display:block;margin:0 auto">
+  <rect x="${mL}" y="${mT}" width="${pw}" height="${ph}" fill="#fbf8f2" stroke="#e7ded0"/>
+  ${grid}
+  <text x="${mL+pw/2}" y="${pb+16}" text-anchor="middle" font-size="11" fill="#6f7b72">${t.lblSat} →</text>
+  <text x="13" y="${mT+ph/2}" text-anchor="middle" font-size="11" fill="#6f7b72" transform="rotate(-90 13 ${mT+ph/2})">${t.lblVal} ↑</text>
+  ${dots}
+  <g font-size="10.5" fill="#6f7b72">
+   <circle cx="${mL+6}" cy="${legY}" r="6" fill="#9bb3a8" stroke="#fff" stroke-width="2"/><text x="${mL+17}" y="${legY+3}">${t.tmMain}</text>
+   <circle cx="${mL+72}" cy="${legY}" r="6" fill="#9bb3a8" stroke="#cdab63" stroke-width="2.5"/><text x="${mL+83}" y="${legY+3}">${t.tmContrast}</text>
+  </g>
+  <text x="${mL}" y="${hb-22}" font-size="11" fill="#6f7b72">${t.lblHue}</text>
+  ${bar}${ticks}${hmark}${neutralRow}
+ </svg>`;}
+
+/* ============ RESULT RENDER ============ */
+function crowHTML(it){const c=it.c,a=it.a;
+ return `<div class="crow"><div class="chip" style="background:${c.hex}"></div><div class="info">
+  <div class="top"><h4>${nameOf(c,state.lang)} <span class="csub">${subOf(c,state.lang)}</span></h4><span class="code">${c.code}</span></div>
+  <div class="emo">${emotionOf(a)}</div></div></div>`;}
+function renderResult(){const t=T[state.lang];
+ $("rDnaBox").innerHTML=dnaBoxHTML();
+ $("palMsg").innerHTML=paletteMessage();
+ // palette strip (5 chosen colors in order)
+ $("paletteStrip").innerHTML=state.picks.map(code=>{const c=COLORS.find(x=>x.code===code);
+  return `<div class="pcell"><div class="pc" style="background:${c.hex}"></div>
+   <div class="pn">${nameOf(c,state.lang)}</div><div class="pcd">${c.code}</div></div>`;}).join("");
+ // tone map + adaptive note
+ $("toneMap").innerHTML=toneMapSVG();
+ $("toneNote").innerHTML=state.mode==="hue"?t.toneNoteHue:t.toneNoteTone;
+ const domName=t.fam[state.domFam].name;
+ $("todayNote").innerHTML=t.todayNote(domName);
+ $("todayList").innerHTML=state.today.map(crowHTML).join("");
+ $("hiddenNote").innerHTML=t.hiddenNote;
+ $("hiddenList").innerHTML=state.hidden.map(crowHTML).join("");
+ const heatNote=state.heat==="hot"?t.heatHot:state.heat==="cold"?t.heatCold:"";
+ $("spotNote").innerHTML=(state.match?t.matchAlign:t.matchComplement)+(heatNote?" "+heatNote:"");
+ $("spotList").innerHTML=state.spots.map(s=>{const col=byCodePrefix(s.code)||{hex:"#ccc"};
+  const fam=t.fam[s.f];
+  const title=state.lang==="ko"?s.n:(s.e||s.n);
+  const sub=state.lang==="ko"?(s.e||""):s.n;
+  const catLine=sub+(state.lang==="ko"&&s.c?" · "+s.c:"");
+  return `<div class="spot"><div class="dot" style="background:${col.hex}"></div>
+   <h4>${title}</h4><div class="cat">${catLine}</div><div class="why">${fam.why}</div></div>`;}).join("");
+}
+
+/* ============ NAV ============ */
+function rerender(){applyI18n();
+ if(current==="s-pick")buildGrid();
+ if(current==="s-dna")$("dnaBox").innerHTML=dnaBoxHTML();
+ if(current==="s-result")renderResult();}
+
+$("go1").onclick=()=>{current="s-input";applyI18n();show("s-input");};
+$("back1").onclick=()=>{current="s-start";show("s-start");};
+$("go2").onclick=()=>{const nk=$("nick").value.trim();
+ const y=state.by,m=state.bm,d=state.bd;
+ if(!y||!m||!d){(!y?$("by"):!m?$("bm"):$("bd")).focus();return;}
+ const pad=n=>String(n).padStart(2,"0");
+ state.nick=nk;state.birth=`${y}-${pad(m)}-${pad(d)}`;
+ computeDNA();current="s-dna";applyI18n();$("dnaBox").innerHTML=dnaBoxHTML();show("s-dna");};
+$("back2").onclick=()=>{current="s-input";show("s-input");};
+$("go3").onclick=()=>{current="s-pick";applyI18n();buildGrid();show("s-pick");};
+$("back3").onclick=()=>{current="s-input";show("s-input");};
+$("analyze").onclick=()=>{current="s-load";show("s-load");applyI18n();
+ setTimeout(()=>{analyze();current="s-result";applyI18n();renderResult();show("s-result");},1300);};
+$("restart").onclick=()=>{state.picks=[];state.dna=null;state.today=[];state.hidden=[];state.spots=[];
+ state.nick="";state.by="";state.bm="";state.bd="";state.hour="";state.birth="";state.cal="solar";
+ $("nick").value="";buildDob();
+ $("caltog").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.getAttribute("data-cal")==="solar"));
+ current="s-start";show("s-start");};
+
+$("dl").onclick=()=>{const node=$("capture");const btns=$("dl");btns.textContent="…";
+ html2canvas(node,{backgroundColor:"#fffdf8",scale:2,useCORS:true}).then(canvas=>{
+  const a=document.createElement("a");a.download="jeju-color-report.png";a.href=canvas.toDataURL("image/png");a.click();
+  applyI18n();}).catch(()=>{applyI18n();});};
+
+/* ============ INIT ============ */
+$("by").addEventListener("change",e=>state.by=e.target.value);
+$("bm").addEventListener("change",e=>state.bm=e.target.value);
+$("bd").addEventListener("change",e=>state.bd=e.target.value);
+$("bh").addEventListener("change",e=>state.hour=e.target.value);
+$("caltog").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+ state.cal=b.getAttribute("data-cal");
+ $("caltog").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));}));
+applyI18n();buildLangbar();
+</script>
+</body>
+</html>
