@@ -830,6 +830,17 @@ a.spot:hover b,a.spot:focus-visible b{text-decoration:underline;text-underline-o
 .L-foot .tm a{color:var(--e-ink);font-weight:600;text-decoration:none;white-space:nowrap}
 .L-foot .tm a:hover{text-decoration:underline;text-underline-offset:4px}
 /* 랜딩 «컬러헌터스는» 칸 */
+/* 주민과 함께하는 미션이 비공개인 이유 — 미션 카드 바로 아래. 글은 동의 화면(vConsent·share)과 About «기록을 대하는 원칙»에 있는 내용만 */
+.L-why{border:1px solid var(--e-line);border-radius:12px;background:#fff;padding:clamp(20px,2.6vw,30px) clamp(18px,3vw,32px);word-break:keep-all}
+.L-why h3{margin:0 0 10px;font-size:clamp(18px,1.8vw,22px);line-height:1.4;font-weight:700;letter-spacing:-.01em}
+.L-why p{margin:0;font-size:15.5px;line-height:1.75;color:var(--e-ink2)}
+.L-why ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px clamp(20px,3vw,36px)}
+.L-why li b{display:block;margin-bottom:3px;font-size:15.5px}
+.L-why li>span{display:block;font-size:15px;line-height:1.65;color:var(--e-ink2)}
+.L-why .go{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:18px;padding-top:12px;border-top:1px solid var(--e-line)}
+.L-why .go a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--e-ink)}
+@media(max-width:820px){ .L-why ul{grid-template-columns:1fr} }
+@media(max-width:699px){ .L-missions .L-why{margin:0 var(--e-pad)} }
 .L-intro .wrap{padding-top:clamp(20px,3vw,36px)}
 .L-intro .box{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px clamp(20px,3vw,40px);padding:clamp(20px,2.6vw,30px) clamp(20px,3vw,36px);border-radius:12px;background:var(--e-sand)}
 .L-intro b{font-size:clamp(18px,1.8vw,22px);font-weight:700;letter-spacing:-.01em;white-space:nowrap}
@@ -3192,6 +3203,16 @@ function vNoInvite(){
         <span class="body"><b>${h(x.title)}${LEN(c.te)}</b><span class="d">${h(c.d||x.card)}${LEN(c.de)}</span></span>
         <span class="acc">${LAND_ICON[c.icon]||''}${h(c.acc||'')}${c.note?` <small>${h(c.note)}</small>`:''}${LEN(c.ae, true)}</span>
       </button>`; }).join('')}</div>
+    <section class="L-why" aria-labelledby="why-h">
+      <h3 id="why-h">주민과 함께하는 미션은 왜 비공개인가요?${LEN('Why are some missions private?')}</h3>
+      <p>울릉처럼 주민이 직접 기록하는 미션은 참여한 주민끼리 먼저 봅니다. 무엇을 바깥에 내보일지는 주민의 동의를 바탕으로 정합니다.${LEN('In missions recorded by residents, such as Ulleung, participants see the records first. What is shown publicly is based on their consent.')}</p>
+      <ul>
+        <li><b>동의한 만큼만 공개합니다</b><span>주민은 기록을 수집단과 함께 보고, 그중 골라서 도감과 지도에 싣는 데 동의했습니다.${LEN('Shared only as far as residents agreed.')}</span></li>
+        <li><b>지켜야 할 자리가 있습니다</b><span>나물 나는 곳, 텃밭, 사유지가 알려지지 않도록 정확한 위치는 드러내지 않습니다.${LEN('Exact locations of foraging spots, gardens and private land are not shown.')}</span></li>
+        <li><b>지역에 먼저 돌려드립니다</b><span>모인 기록은 도감과 전시로 정리해 그 지역과 먼저 나눕니다.${LEN('The results go back to the community first.')}</span></li>
+      </ul>
+      <p class="go"><a href="#/about/ulleung">울릉 프로젝트 소개 →</a><a href="https://colorhunting.org" target="_blank" rel="noopener">우리 지역에서도 해 보고 싶다면 ↗</a></p>
+    </section>
   </div></section>
 
   <section id="journal" aria-labelledby="journal-h"><div class="wrap sec line L-journal">
@@ -3731,7 +3752,7 @@ function uwDraw(){
   const more = $('#uwmore'), show = list.slice(0, U.shown);
   if(U.err){ box.innerHTML = '<div class="card muted small" style="margin-top:14px">기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; more.innerHTML = ''; return; }
   if(!show.length){ more.innerHTML = '';
-    box.innerHTML = `<div class="card stack" style="gap:6px;margin-top:14px">${all.length ? '<p class="small">이 조건에 맞는 기록이 없어요.</p>' : m ? '<p class="small">아직 함께 볼 기록이 없어요.</p>' : '<p class="small">아직 공개된 기록이 없어요.</p><p class="small muted">수집단이 올린 기록은 컬러랩제주의 확인을 거쳐 이곳에 차례로 쌓입니다.</p>'}</div>`; return; }
+    box.innerHTML = `<div class="card stack" style="gap:6px;margin-top:14px">${all.length ? '<p class="small">이 조건에 맞는 기록이 없어요.</p>' : m ? '<p class="small">아직 함께 볼 기록이 없어요.</p>' : '<p class="small"><b>주민끼리 먼저 보는 기록이에요.</b></p><p class="small muted">기록은 모이고 있지만, 주민의 동의를 바탕으로 고른 것만 이곳에 공개합니다. 나물 나는 곳이나 텃밭처럼 지켜야 할 자리는 정확한 위치를 드러내지 않습니다.</p>'}</div>`; return; }
   box.innerHTML = `<div class="abU-gal">${show.map(r=>uwCard(U, r)).join('')}</div>`;
   /* 마지막 이야기 미리보기: 글자 그대로(textContent) */
   if(m) box.querySelectorAll('[data-prev]').forEach(el=>{ const r = all.find(x=>x.id===el.dataset.prev); if(r) el.textContent = `${r.last_talk_nick||'수집단원'}: ${r.last_talk_body}`; });
